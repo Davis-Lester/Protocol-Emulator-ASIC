@@ -1,5 +1,49 @@
 # Current handoff
 
+## PS/2 receive gate-level and physical review
+
+Local Codex reviewed the four uploaded archives for commit
+`52a0d81ff6d4066cee2320bdd4970198354533e3`, identified by
+[Actions run 46036387301](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/46036387301).
+All ZIP integrity checks pass. Archived sources match that commit after newline
+normalization, and hardware inputs match the frozen-engine manifest.
+LibreLane 3.1.0.dev4 used CMOS5L PDK revision
+`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`.
+
+| Corner | Setup slack | Hold slack | Slew / fanout / capacitance violations |
+| --- | ---: | ---: | --- |
+| Fast | +29.000325 ns | +0.107663 ns | 0 / 0 / 0 |
+| Typical | +28.605048 ns | +0.284878 ns | 0 / 0 / 0 |
+| Slow | +27.936758 ns | +0.603969 ns | 0 / 0 / 0 |
+
+At the constrained 50 ns period, setup and hold TNS are zero. Final detailed
+routing DRC, Magic DRC, antenna and LVS error counts are zero. Netgen reports
+a unique match. All ten prechecks pass, including CMOS5L KLayout DRC, with
+zero items in all three DRC XML reports. The flow completes with an empty
+error log. The warning log matches the reviewed SPI baseline. Five unused
+inputs ui_in[3:7] are disconnected, with zero critical disconnected pins.
+
+The submitted routed netlist and OASIS match the reviewed I2C baseline byte
+for byte. All metrics rows match, although CSV row order differs. This is a
+software protocol extension on the frozen hardware.
+
+The gate-level test_engine_pins passes at 63,775,550 ns. The submitted bench
+calls the receive test before its completion signal. It checks scan-code FIFO
+readback, parity and stop rejection, clock-stall detection, and CLEAR/START
+recovery alongside earlier protocols. Echo is introduced at 759216b and
+requires its own gate-level result. Physical keyboard interoperability is
+pending for both programs.
+
+Gate-level and precheck XML carry no embedded source commit, so their
+association follows the uploaded bundle. The gate-level job uses functional
+cell models, with corner timing supplied by extracted STA. Top-level job
+transcripts and exit codes are absent. Physical step COMMANDS and reports
+are present. The waveform was preserved without additional decoding.
+
+Reproduce from the outer checkout with
+`python runs/ps2-host/runs/receive-gds-review/review.py`. Archive hashes and
+parsed evidence are saved beside it in reviewed-results.json.
+
 ## PS/2 host-to-keyboard Echo
 
 Local Codex extended the PS/2 branch with a 60-word Echo image and a pin-level
@@ -33,8 +77,8 @@ image caused the SPI scoreboard to report 38 instead of 1C.
 The local result.json under runs/verilator-engine-rdc16flr records the
 source hashes, simulator/compiler versions, commands and exit statuses.
 All 45 baseline Python tests passed. The shared bench also feeds the
-official RTL and gate-level jobs. Gate-level replay and physical keyboard
-interoperability are pending. The Echo milestone above extends this receive-only checkpoint.
+official RTL and gate-level jobs. Gate-level receive passed the uploaded
+52a0d81 review above. Physical keyboard interoperability is pending. The Echo milestone above extends this receive-only checkpoint.
 
 ## Frozen engine for the PS/2 and SWD demonstrations
 
