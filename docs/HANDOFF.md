@@ -1,5 +1,53 @@
 # Current handoff
 
+## PS/2 Echo gate-level and physical review
+
+Local Codex reviewed all four uploaded archives for
+`759216b22232a334da60b23c04dc9e33265b1693`, identified by
+[Actions run 46066892579](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/46066892579).
+ZIP integrity checks pass, archived sources match the submitted commit after
+newline normalization, and every frozen-engine source hash matches.
+LibreLane 3.1.0.dev4 used ihp-sg13cmos5l revision
+`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`.
+
+The functional gate-level test_engine_pins passes at 127,869,750 ns. The
+submitted bench executes both PS/2 receive and Echo before signaling completion.
+Echo coverage includes request-to-send inhibit, open-drain ownership, eight
+command bits, odd parity, stop, electrical ACK, SPI readback of EE and a
+following scan code, high ACK rejection, mid-command clock stall, an absent
+first clock, a silent response stopped by the SPI host, and a successful
+retry with the first keyboard clock delayed by 14 ms. Earlier UART, SPI,
+I2C and JTAG checks run in the same bench.
+
+| Corner | Setup slack | Hold slack | Slew / fanout / capacitance violations |
+| --- | ---: | ---: | --- |
+| Fast | +29.000325 ns | +0.107663 ns | 0 / 0 / 0 |
+| Typical | +28.605048 ns | +0.284878 ns | 0 / 0 / 0 |
+| Slow | +27.936758 ns | +0.603969 ns | 0 / 0 / 0 |
+
+At the 50 ns clock period, setup and hold TNS are zero. Routing and Magic DRC,
+antenna, and LVS error counts are zero, and Netgen reports a unique match.
+All ten prechecks pass, with zero items in all three KLayout DRC XML files.
+The flow completes with an empty error log, and its warnings match the
+previously reviewed SPI baseline. There are zero critical disconnected pins.
+The five disconnected pins are unused ui_in[3:7].
+
+Routed Verilog, OASIS and the metrics CSV match the reviewed I2C baseline byte
+for byte. The saved local 759216b Verilator run passed, and all recorded input
+hashes still match. PS/2 receive and Echo now have local RTL and uploaded
+functional gate-level evidence on the frozen hardware. Physical keyboard
+interoperability remains pending.
+
+Gate-level and precheck XML contain no embedded commit, so their attribution
+follows the supplied bundle. Functional cell-model simulation and extracted
+three-corner STA provide separate evidence. Top-level job transcripts and
+exit codes are absent, while physical step COMMANDS and reports are present.
+The waveform was preserved without additional decoding.
+
+Reproduce from the outer checkout with
+`python runs/ps2-host/runs/echo-gds-review/review.py`. Parsed results, archive
+hashes and scope limits are saved beside it in reviewed-results.json.
+
 ## PS/2 receive gate-level and physical review
 
 Local Codex reviewed the four uploaded archives for commit
@@ -30,8 +78,8 @@ software protocol extension on the frozen hardware.
 The gate-level test_engine_pins passes at 63,775,550 ns. The submitted bench
 calls the receive test before its completion signal. It checks scan-code FIFO
 readback, parity and stop rejection, clock-stall detection, and CLEAR/START
-recovery alongside earlier protocols. Echo is introduced at 759216b and
-requires its own gate-level result. Physical keyboard interoperability is
+recovery alongside earlier protocols. Echo is introduced at 759216b and its
+passing gate-level result is reviewed above. Physical keyboard interoperability is
 pending for both programs.
 
 Gate-level and precheck XML carry no embedded source commit, so their
@@ -60,8 +108,8 @@ host-side reply deadline. The normal sequence and fault codes are in the
 [Echo instructions](../README.md#send-a-ps2-keyboard-echo).
 
 The shared harness feeds the official RTL and gate-level jobs. Local
-behavioral simulation covers the frozen engine. This milestone still needs
-gate-level replay and physical keyboard testing.
+behavioral simulation covers the frozen engine. Gate-level replay passed
+the 759216b review above. Physical keyboard testing remains pending.
 
 ## PS/2 receive milestone
 
