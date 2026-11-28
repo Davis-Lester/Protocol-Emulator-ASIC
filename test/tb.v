@@ -47,11 +47,8 @@ module tb ();
   reg p7_feedback = 0;
   always @(negedge clk) p7_feedback <= uio_oe[7] && uio_out[7];
   reg swd_checking = 0, swd_target_oe = 0, swd_target_bit = 0;
-  wire swd_pin_bit, swd_pin_oe;
   wire swd_clock = uio_oe[3] && uio_out[3];
-  assign #175 swd_pin_oe = swd_target_oe;
-  assign #175 swd_pin_bit = swd_target_bit;
-  wire swd_line = uio_oe[2] ? uio_out[2] : swd_pin_oe ? swd_pin_bit : 1'b1;
+  wire swd_line = uio_oe[2] ? uio_out[2] : swd_target_oe ? swd_target_bit : 1'b1;
   wire serial_input = jtag_checking ? tap_tdo_delayed
                     : spi_checking ? target_miso_delayed : uio_in[2];
   wire [7:0] protocol_inputs = (i2c_checking || ps2_active || ps2_echo_active) ? {p7_feedback, uio_in[6:4], bus_sda, bus_scl, uio_in[1:0]}

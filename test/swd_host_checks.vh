@@ -9,7 +9,7 @@ time swd_rise, swd_fall;
 always @(negedge clk) begin
     if (swd_checking) begin
         if ((uio_oe & 8'hf3) !== 0) fail("SWD drove unrelated pin");
-        if (swd_pin_oe && uio_oe[2]) fail("SWDIO bus contention");
+        if (swd_target_oe && uio_oe[2]) fail("SWDIO bus contention");
     end
 end
 
@@ -31,7 +31,7 @@ always @(posedge swd_clock) begin
             end
         end else if (swd_edges <= 67+target_bits) begin
             if (uio_oe[2] !== 0) fail("host drove target or turnaround slot");
-            if (swd_pin_oe !== (swd_edges >= 67 && swd_edges < 67+target_bits))
+            if (swd_target_oe !== (swd_edges >= 67 && swd_edges < 67+target_bits))
                 fail("SWD target or turnaround drive interval");
         end else if (swd_edges >= 76+target_bits || uio_oe[2] !== 1 || swd_line !== 0)
             fail("SWD recovery idle clocks");
@@ -39,11 +39,11 @@ always @(posedge swd_clock) begin
         // ADIv5 B4.3.1: the target samples and launches on rising edges.
         // The host samples the previous target bit during the preceding low phase.
         response_bit = swd_edges-67;
-        swd_target_oe = response_bit >= 0 && response_bit < target_bits;
-        if (swd_target_oe) begin
-            if (response_bit < 3) swd_target_bit = target_ack[response_bit];
-            else if (response_bit < 35) swd_target_bit = target_id[response_bit-3];
-            else swd_target_bit = (^target_id) ^ inject_bad_parity;
+        swd_target_oe <= #175 (response_bit >= 0 && response_bit < target_bits);
+        if (response_bit >= 0 && response_bit < target_bits) begin
+            if (response_bit < 3) swd_target_bit <= #175 target_ack[response_bit];
+            else if (response_bit < 35) swd_target_bit <= #175 target_id[response_bit-3];
+            else swd_target_bit <= #175 (^target_id) ^ inject_bad_parity;
         end
     end
 end
@@ -86,7 +86,6 @@ task run_swd_dpidr;
             target_bits = (target_ack == 2 || target_ack == 4) ? 3 : 36;
             swd_edges = 0;
             swd_fall = $time;
-            swd_target_oe = 0;
             swd_checking = 1;
             command(6,0,0,0);
             nbits = 3;
