@@ -9,6 +9,7 @@ from model.engine import Engine
 from tools.assembler import assemble, hex_text
 from tools.i2c import program as i2c_program, transaction
 
+from tools.swd import read_dpidr, SWDError
 from tools.ps2 import echo_program
 from tools.jtag import decode_scan, reset_to_idle, scan
 
@@ -58,6 +59,8 @@ def prepare(directory):
             stream.write(f"{len(data):x} " + data.hex(" ") + "\n")
     ps2 = assemble((ROOT / "programs/ps2_rx.asm").read_text())
     (directory / "ps2_rx.hex").write_text(f"{len(ps2):x}\n" + hex_text(ps2))
+    swd = assemble((ROOT / "programs/swd_dpidr.asm").read_text())
+    (directory / "swd_dpidr.hex").write_text(f"{len(swd):x}\n" + hex_text(swd))
     echo = echo_program()
     (directory / "ps2_echo.hex").write_text(f"{len(echo):x}\n" + hex_text(echo))
     jtag_image = assemble((ROOT / "programs/jtag.asm").read_text())
@@ -82,7 +85,36 @@ def read_samples(path):
                    int(r["running"]), int(r["fault"])) for r in csv.DictReader(stream)]
 
 
+def check_swd(directory):
+    # Reapply the host decoder to bytes actually read via SPI. The token
+    # stream must request exactly one sample per returned byte, then finish.
+    expected = (0x2BA01477, "WAIT", "FAULT", "Invalid ACK 0b111",
+                "DPIDR parity error", 0x6BA01477)
+    lines = (directory / "swd_replies.hex").read_text().splitlines()
+    if len(lines) != len(expected):
+        raise AssertionError("Missing SWD transaction")
+    for line, wanted in zip(lines, expected):
+        samples = bytes.fromhex(line)
+        tokens = []
+        consumed = 0
+
+        def read_sample():
+            nonlocal consumed
+            if len(tokens) != consumed + 1 or tokens[-1] != 1 or consumed >= len(samples):
+                raise AssertionError("SWD FIFO read must follow one sample token")
+            consumed += 1
+            return samples[consumed - 1]
+
+        try:
+            got = read_dpidr(tokens.append, read_sample)
+        except SWDError as exc:
+            got = str(exc)
+        if got != wanted or tokens != [1] * len(samples) + [0]:
+            raise AssertionError(f"SWD expected {wanted!r}, received {got!r}")
+
+
 def compare(directory, expected):
+    check_swd(directory)
     replies = bytes.fromhex((directory / "jtag_replies.hex").read_text())
     offset = 6  # Five reset clocks and one idle clock.
     for register, width, value, wanted in JTAG_SCANS:

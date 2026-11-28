@@ -1,5 +1,26 @@
 # Current handoff
 
+## SWD debug-port ID read
+
+Local Codex implemented the first SWD host program on `local/swd-host` from
+the reviewed PS/2 tip `631b137`. Fetching the remote main reference failed
+with a connection reset. The local base includes the verified PS/2 and JTAG
+test suites. Hardware and ISA inputs match the frozen revision `a44dfb0`.
+
+The 50-word image reads DPIDR from a single target already in SWD mode.
+The shared pin regression exercises two synthetic IDs with opposite data
+parity, injected WAIT and FAULT, a malformed ACK with a possible data phase,
+and an inverted parity bit. Each transaction starts with line reset. The
+target decodes the request independently and launches data and output enable
+on rising SWCLK edges with 175 ns of modeled pin delay. The host decoder is
+checked against the actual SPI readback, including FIFO command order.
+
+Use the README's SWD instructions to load the program and service the FIFOs.
+WAIT, FAULT and parity failures are surfaced to the caller. A new START
+resets the line for a retry. The milestone covers a DPIDR read with the
+default turnaround and overrun detection disabled. Gate-level and physical
+target testing remain pending.
+
 ## PS/2 Echo gate-level and physical review
 
 Local Codex reviewed all four uploaded archives for

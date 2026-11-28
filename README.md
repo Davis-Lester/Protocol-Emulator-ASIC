@@ -33,6 +33,37 @@ waiting, sends each byte as 8N1 and loops until STOP. To finish the last
 frame, wait for its stop bit before sending STOP. The TX count covers
 queued bytes and excludes the byte already in the shifter.
 
+## Read a Serial Wire Debug port ID
+
+The 50-word DPIDR image uses P3 for SWCLK and P2 for bidirectional SWDIO.
+It assumes a single target already in SWD mode, one turnaround cycle and
+overrun detection disabled. SWJ mode selection and multidrop activation are
+outside this example. Use compatible I/O levels, a weak pull-up on SWDIO,
+and a defined low SWCLK when released. P3 must read back its driven level
+through the chip input. The testbench models this connection.
+
+1. Assemble with `python -m tools.assembler programs/swd_dpidr.asm -o runs/swd.hex`
+   after creating the output directory. Issue CLEAR, load and commit the
+   image through SPI, configure push-pull with CONFIG_OD 0, and issue START.
+2. Call `tools.swd.read_dpidr(write_tx, read_rx)`. Supply callbacks that write
+   one FIFO byte with SPI WRITE_TX and return one byte with READ_RX, waiting
+   for TX_READY or RX_VALID respectively. Apply a transport timeout and check
+   FAULT while polling. The helper returns a 32-bit integer after an OK ACK
+   and even parity, or raises SWDError with the rejected response.
+3. Wait for RUNNING to clear before starting another transfer. After a WAIT
+   or a failed transfer, a fresh START repeats line reset and the request.
+   If the SPI transport fails mid-transfer, STOP and CLEAR before retrying.
+
+The program sends 56 reset clocks, two low-data idle clocks, and request
+byte `A5` LSB first. It releases SWDIO for one turnaround clock. During
+reception, each FIFO byte `01` clocks one bit and queues its value (0 or 1).
+SWCLK waits low while the host services the FIFOs. The helper reads the three
+ACK bits, then 32 data bits and one parity bit on OK. WAIT and FAULT end
+after ACK. For an invalid ACK, the host clocks out a possible data phase
+with SWDIO released before reporting the error. A final FIFO byte `00`
+selects turnaround, eight low-data idle clocks and HALT. Pin timing assumes
+a 20 MHz engine clock. [Arm ADIv5 specification, chapter B4](https://documentation-service.arm.com/static/622222b2e6f58973271ebc21)
+
 ## Receive PS/2 keyboard scan codes
 
 Load [the 28-word PS/2 receiver](programs/ps2_rx.asm) over the mode-0 host SPI
