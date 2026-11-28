@@ -3,7 +3,7 @@
 This Tiny Tapeout project targets IHP CMOS5L and 8x4 tiles. The Python assembler
 and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,
-drive a full-duplex SPI peripheral, and control a 7-bit I2C target. See [the architecture](docs/ARCHITECTURE.md).
+drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
 
 ## Run the pin tests
 
@@ -32,6 +32,61 @@ a full write once space is available. The program drives P1 high while
 waiting, sends each byte as 8N1 and loops until STOP. To finish the last
 frame, wait for its stop bit before sending STOP. The TX count covers
 queued bytes and excludes the byte already in the shifter.
+
+## Receive PS/2 keyboard scan codes
+
+Load [the 28-word PS/2 receiver](programs/ps2_rx.asm) over the mode-0 host SPI
+port. P2 is keyboard clock and P3 is keyboard data. The program leaves both
+pins released throughout. For a physical keyboard, use pull-ups and an interface
+compatible with both the keyboard and the chip I/O voltage.
+
+1. While the bus is idle high and the engine stopped, issue CLEAR, BEGIN_LOAD
+   with length 28, all WRITE_WORD commands, COMMIT_LOAD, then START.
+2. The keyboard supplies each clock. At the falling edges the engine checks a
+   low start bit, shifts eight data bits LSB first, checks odd parity, and
+   checks a high stop bit. Only a complete valid byte enters the RX FIFO.
+3. While RX_VALID is high, send `08 00 00 00 00` under one CS assertion.
+   The final three reply bytes are status, payload length and scan code. A
+   press/release sequence can return `1C F0 1C` across three reads.
+4. Drain the four-byte FIFO in time for each new frame. Fault codes are 0x81
+   for bad framing, 0x82 for bad parity, 0x03 for a missing in-frame clock
+   level (4,000 clocks, 200 us at 20 MHz), and 0x05 for RX overflow. Drain
+   previously accepted bytes before CLEAR. After the keyboard returns to idle,
+   issue CLEAR and START to receive again.
+
+The program listens indefinitely between frames. This milestone covers
+keyboard-to-host traffic. The simulated keyboard supplies the eleven-bit
+frame independently of the receiver program. See the PS/2 section of the
+[Digilent reference manual](https://digilent.com/reference/_media/reference/programmable-logic/nexys-2/nexys2_rm.pdf).
+
+## Send a PS/2 keyboard Echo
+
+With the engine clock at 20 MHz, run `python -m tools.ps2` to print the 60
+24-bit words in load order. The image sends one Echo command and then runs
+the scan-code receiver above. P2 is clock and P3 is data. Both lines need
+pull-ups to a compatible interface voltage.
+
+1. With the keyboard idle and the engine stopped, send CLEAR, BEGIN_LOAD with
+   length 60, each WRITE_WORD, then COMMIT_LOAD. Set CONFIG_OD to `0x0C` (SPI
+   request bytes `05 01 0C`) before START.
+2. START inhibits clock for at least 110 us, asserts data low and releases
+   clock. The keyboard clocks in `EE` LSB first, odd parity and stop. It then
+   pulls data low in the electrical ACK clock slot.
+3. Poll RX_VALID and FAULT. Read the first valid reply with READ_RX
+   (`08 00 00 00 00`) and compare the returned byte with `EE`. Report any
+   other byte as an unexpected response. Subsequent valid scan codes also
+   enter the FIFO. Use STOP when finished.
+4. Allow for the keyboard to start clocking (about 16 ms maximum in this
+   image), then for the command and reply. A high electrical ACK bit faults
+   with `83`. A missing first clock or stalled in-frame transition faults
+   with `03`. After ACK the receiver can wait indefinitely for a new frame.
+   Use a host deadline, for example 40 ms from START, and issue STOP if the
+   reply is still missing. With the bus back at idle, CLEAR and START retry
+   the same loaded command.
+
+The shared pin regression exercises Echo on resolved open-drain lines.
+The command framing and clock ownership follow the Freescale keyboard
+reference design. [Reference manual, section 1.5.4](https://www.nxp.com/docs/en/reference-manual/DRM014.pdf)
 
 ## Receive UART bytes
 
@@ -118,6 +173,42 @@ the address, payload, and length on each transaction using
 transaction ends in a read. Host SPI bandwidth, FIFO waits and clock stretching
 can reduce transaction throughput. Arbitration, target mode and 10-bit
 addressing are outside this program's scope.
+
+## Scan a JTAG target
+
+Connect P0 to TMS, P1 to TDI, P2 to the target's TDO and P3 to TCK.
+The host loads the 14-word controller image through the existing SPI port.
+The examples below generate the image and host FIFO bytes.
+
+```sh
+python -m tools.assembler programs/jtag.asm -o runs/jtag.hex
+python -m tools.jtag reset
+python -m tools.jtag ir 4 0x2
+python -m tools.jtag dr 13 0x1791
+```
+
+With the engine stopped, send CLEAR, CONFIG_OD with mask zero, then BEGIN_LOAD,
+WRITE_WORD for each word, COMMIT_LOAD and START. For each byte printed by the
+three JTAG commands, send WRITE_TX. Bit 0 drives TMS and bit 1 drives TDI.
+Each byte produces exactly one rising TCK edge and one READ_RX reply containing
+TDO in bit 0. Service TX_READY and RX_VALID together when streaming. The
+four-byte FIFOs can stall the engine with TCK low. Drain every reply, including
+the six reset-sequence replies, to keep scan data aligned.
+
+The reset sequence puts an unknown TAP into Run-Test/Idle. Each IR or DR scan
+starts and ends in Idle and shifts least-significant bit first, with TMS high
+on the final data bit. Pass the entire group of replies for one scan to
+`tools.jtag.decode_scan(register, width, replies)`. Only the shift cycles
+carry register data. The example instruction and widths belong to the test
+target. Use the attached target's instruction encodings and scan lengths.
+After the last reply, send STOP to release the three driven pins. For a board
+that needs TCK to stay low through STOP or deselection, provide a pull-down
+sized for the target's input circuit.
+
+At a 20 MHz engine clock TCK stays high for 500 ns and low for at least
+600 ns between queued cycles. Host SPI transfers and FIFO servicing extend
+the low period. This implementation prioritizes arbitrary scan lengths and
+explicit TAP control. TRST is optional and the program uses TMS for reset.
 
 ## Run the software baseline
 

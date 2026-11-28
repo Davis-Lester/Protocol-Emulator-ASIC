@@ -1,6 +1,259 @@
 # Current handoff
 
+## PS/2 Echo gate-level and physical review
+
+Local Codex reviewed all four uploaded archives for
+`759216b22232a334da60b23c04dc9e33265b1693`, identified by
+[Actions run 46066892579](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/46066892579).
+ZIP integrity checks pass, archived sources match the submitted commit after
+newline normalization, and every frozen-engine source hash matches.
+LibreLane 3.1.0.dev4 used ihp-sg13cmos5l revision
+`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`.
+
+The functional gate-level test_engine_pins passes at 127,869,750 ns. The
+submitted bench executes both PS/2 receive and Echo before signaling completion.
+Echo coverage includes request-to-send inhibit, open-drain ownership, eight
+command bits, odd parity, stop, electrical ACK, SPI readback of EE and a
+following scan code, high ACK rejection, mid-command clock stall, an absent
+first clock, a silent response stopped by the SPI host, and a successful
+retry with the first keyboard clock delayed by 14 ms. Earlier UART, SPI,
+I2C and JTAG checks run in the same bench.
+
+| Corner | Setup slack | Hold slack | Slew / fanout / capacitance violations |
+| --- | ---: | ---: | --- |
+| Fast | +29.000325 ns | +0.107663 ns | 0 / 0 / 0 |
+| Typical | +28.605048 ns | +0.284878 ns | 0 / 0 / 0 |
+| Slow | +27.936758 ns | +0.603969 ns | 0 / 0 / 0 |
+
+At the 50 ns clock period, setup and hold TNS are zero. Routing and Magic DRC,
+antenna, and LVS error counts are zero, and Netgen reports a unique match.
+All ten prechecks pass, with zero items in all three KLayout DRC XML files.
+The flow completes with an empty error log, and its warnings match the
+previously reviewed SPI baseline. There are zero critical disconnected pins.
+The five disconnected pins are unused ui_in[3:7].
+
+Routed Verilog, OASIS and the metrics CSV match the reviewed I2C baseline byte
+for byte. The saved local 759216b Verilator run passed, and all recorded input
+hashes still match. PS/2 receive and Echo now have local RTL and uploaded
+functional gate-level evidence on the frozen hardware. Physical keyboard
+interoperability remains pending.
+
+Gate-level and precheck XML contain no embedded commit, so their attribution
+follows the supplied bundle. Functional cell-model simulation and extracted
+three-corner STA provide separate evidence. Top-level job transcripts and
+exit codes are absent, while physical step COMMANDS and reports are present.
+The waveform was preserved without additional decoding.
+
+Reproduce from the outer checkout with
+`python runs/ps2-host/runs/echo-gds-review/review.py`. Parsed results, archive
+hashes and scope limits are saved beside it in reviewed-results.json.
+
+## PS/2 receive gate-level and physical review
+
+Local Codex reviewed the four uploaded archives for commit
+`52a0d81ff6d4066cee2320bdd4970198354533e3`, identified by
+[Actions run 46036387301](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/46036387301).
+All ZIP integrity checks pass. Archived sources match that commit after newline
+normalization, and hardware inputs match the frozen-engine manifest.
+LibreLane 3.1.0.dev4 used CMOS5L PDK revision
+`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`.
+
+| Corner | Setup slack | Hold slack | Slew / fanout / capacitance violations |
+| --- | ---: | ---: | --- |
+| Fast | +29.000325 ns | +0.107663 ns | 0 / 0 / 0 |
+| Typical | +28.605048 ns | +0.284878 ns | 0 / 0 / 0 |
+| Slow | +27.936758 ns | +0.603969 ns | 0 / 0 / 0 |
+
+At the constrained 50 ns period, setup and hold TNS are zero. Final detailed
+routing DRC, Magic DRC, antenna and LVS error counts are zero. Netgen reports
+a unique match. All ten prechecks pass, including CMOS5L KLayout DRC, with
+zero items in all three DRC XML reports. The flow completes with an empty
+error log. The warning log matches the reviewed SPI baseline. Five unused
+inputs ui_in[3:7] are disconnected, with zero critical disconnected pins.
+
+The submitted routed netlist and OASIS match the reviewed I2C baseline byte
+for byte. All metrics rows match, although CSV row order differs. This is a
+software protocol extension on the frozen hardware.
+
+The gate-level test_engine_pins passes at 63,775,550 ns. The submitted bench
+calls the receive test before its completion signal. It checks scan-code FIFO
+readback, parity and stop rejection, clock-stall detection, and CLEAR/START
+recovery alongside earlier protocols. Echo is introduced at 759216b and its
+passing gate-level result is reviewed above. Physical keyboard interoperability is
+pending for both programs.
+
+Gate-level and precheck XML carry no embedded source commit, so their
+association follows the uploaded bundle. The gate-level job uses functional
+cell models, with corner timing supplied by extracted STA. Top-level job
+transcripts and exit codes are absent. Physical step COMMANDS and reports
+are present. The waveform was preserved without additional decoding.
+
+Reproduce from the outer checkout with
+`python runs/ps2-host/runs/receive-gds-review/review.py`. Archive hashes and
+parsed evidence are saved beside it in reviewed-results.json.
+
+## PS/2 host-to-keyboard Echo
+
+Local Codex extended the PS/2 branch with a 60-word Echo image and a pin-level
+keyboard peer. The SPI host configures open drain and loads the image. The
+keyboard model samples the host command and parity on keyboard-generated
+rising edges, supplies the electrical ACK and returns the sampled byte.
+The host reads the Echo response and a following scan code through SPI.
+
+The regression covers a released ACK bit, a mid-command clock stall, no
+first clock, and a missing reply after ACK. On the final retry the keyboard
+delays its first clock by 14 ms. Faulted transactions release the pins, and
+CLEAR/START retries the loaded program. An idle receiver after ACK uses a
+host-side reply deadline. The normal sequence and fault codes are in the
+[Echo instructions](../README.md#send-a-ps2-keyboard-echo).
+
+The shared harness feeds the official RTL and gate-level jobs. Local
+behavioral simulation covers the frozen engine. Gate-level replay passed
+the 759216b review above. Physical keyboard testing remains pending.
+
+## PS/2 receive milestone
+
+Local Codex added a 28-word receive image and an independent keyboard pin
+driver on local/ps2-host. The Verilator 5.026 behavioral RTL regression
+loaded the assembled image over the host SPI pins. It recovered 1C F0 1C
+in FIFO order, retained the earlier bytes after a parity fault, rejected
+a bad stop bit, and detected a stalled keyboard clock. CLEAR and START
+rearmed reception and the host read A3. The preceding SPI, UART, I2C and
+JTAG regression also passed. Reversing only RXBIT order in a temporary
+image caused the SPI scoreboard to report 38 instead of 1C.
+
+The local result.json under runs/verilator-engine-rdc16flr records the
+source hashes, simulator/compiler versions, commands and exit statuses.
+All 45 baseline Python tests passed. The shared bench also feeds the
+official RTL and gate-level jobs. Gate-level receive passed the uploaded
+52a0d81 review above. Physical keyboard interoperability is pending. The Echo milestone above extends this receive-only checkpoint.
+
+## Frozen engine for the PS/2 and SWD demonstrations
+
+The hardware baseline is merged main at `a44dfb0`. Both protocol workspaces
+start from the reviewed JTAG software at `33e73d7` so existing JTAG pin tests
+are available. Local Codex owns programs, host tools and verification in the
+`local/ps2-host` and `local/swd-host` worktrees.
+
+[The freeze manifest](../config/frozen-engine.json) records the full commits,
+source hashes, and reviewed submission identities. The ISA specification,
+assembler and cycle model are recorded as reference versions. Source hashes
+use Git blob bytes to avoid checkout-specific CRLF differences. Archived
+routed Verilog and OASIS match byte for byte between the two listed runs.
+
+From either worktree, compare hardware inputs with the frozen revision before
+reporting a new program running on this hardware:
+
+```sh
+git diff --exit-code a44dfb0 -- src info.yaml .github/workflows/gds.yaml
+```
+
+First PS/2 milestone: load a keyboard receive program through SPI and verify
+its pins and host readback against an independent keyboard model. First SWD
+milestone: verify line turnaround and a debug-port ID read against an
+independent target model. This checkpoint establishes the shared baseline
+for both tests.
+
+
 Updated 2026-11-23.
+
+## JTAG gate-level and physical review
+
+Local Codex reviewed the four supplied archives for
+[Actions run 45207561284](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/45207561284).
+Submission provenance identifies `e43fd6c627526a69138462fc3dcaabd901254c45`.
+All archives pass ZIP integrity checks. Archived RTL, configuration, constraints,
+documentation and info.yaml match that commit after newline normalization.
+LibreLane 3.1.0.dev4 used ihp-sg13cmos5l revision
+`89d42ee6d2fd9b50b86a1aada6fee6673c3e6008`.
+
+| Corner | Setup slack | Hold slack | Slew / fanout / capacitance violations |
+| --- | ---: | ---: | --- |
+| Fast | +29.000325 ns | +0.107663 ns | 0 / 0 / 0 |
+| Typical | +28.605048 ns | +0.284878 ns | 0 / 0 / 0 |
+| Slow | +27.936758 ns | +0.603969 ns | 0 / 0 / 0 |
+
+Final extracted STA agrees with submission metrics at a 50 ns clock period.
+Setup and hold total negative slack are zero. Final routing and Magic DRC,
+antenna and LVS error metrics are zero. Netgen reports a unique circuit
+match. All ten prechecks pass and all three KLayout DRC XML files contain
+zero items. Lint reports zero errors and warnings. The flow error log is
+empty, and its warning log matches the previously reviewed SPI run.
+
+The gate-level test_engine_pins passes at 55,529,000 ns. Its shared testbench
+runs the 81-clock JTAG sequence after the earlier UART, SPI and I2C tests.
+It verifies reset, instruction selection, 13-bit register updates, BYPASS,
+FIFO stalls and STOP. The cocotb comparison checks scan data read through
+host SPI. The local regression and both negative controls were also
+rechecked against their saved input hashes and replies. Executable test
+inputs match between local tested commit c1aa491 and the submitted commit.
+
+The routed netlist, OASIS and metrics match the reviewed I2C artifacts byte
+for byte. Standard-cell area is 261800 square micrometers and core utilization
+is 21.6691%. JTAG runs through a new program and host software on the frozen
+hardware implementation. Physical hardware validation remains pending.
+
+Gate-level and precheck XML contain no embedded commit, so association follows
+the supplied bundle. The gate-level job uses functional cell models.
+Per-corner timing acceptance follows extracted STA. Top-level job transcripts
+and exit codes are absent from the supplied ZIPs. Physical step COMMANDS,
+final reports and the gate-level waveform are present.
+
+Reproduce this review from the outer checkout with
+`python runs/jtag-controller-gds/review.py`. Parsed results and archive hashes
+are in `runs/jtag-controller-gds/reviewed-results.json`.
+The JTAG milestone is ready for integration review. The merged-main I2C review is recorded below.
+
+## Merged I2C baseline review
+
+Local Codex reviewed the four supplied archives for
+[Actions run 45205787143](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/45205787143).
+The submission identifies merged main commit
+`a44dfb0d8bd59d4eff65dcbb6729176af8b9ada4`. Archived source matches the
+commit after newline normalization and all ZIP integrity checks pass.
+
+The routed netlist, OASIS layout and metrics are byte-identical to the reviewed
+I2C branch artifacts. Fast, typical and slow setup/hold slack match the I2C
+table below, with zero setup/hold total negative slack and zero fanout, slew
+and capacitance violations. DRC, LVS and antenna checks pass. All ten prechecks
+pass and the three KLayout DRC XML files contain zero items. The gate-level
+test_engine_pins passes at 47,107,000 ns. Executable test inputs match the
+locally verified I2C commit 94f9c75.
+
+This confirms the merged I2C baseline used for the JTAG demonstration.
+The archive association and functional-model limitations described above also
+apply here. Reproduce the review from the outer checkout with
+`python runs/i2c-main-gds/review.py`. Parsed results and archive hashes are
+in `runs/i2c-main-gds/reviewed-results.json`.
+
+## JTAG on the frozen pin engine
+
+The baseline is merged main commit `a44dfb0d8bd59d4eff65dcbb6729176af8b9ada4`.
+Its RTL, constraints, physical configuration, assembler and cycle model match
+the reviewed I2C design at `94f9c75`. The src tree is
+`e05ebe7a249038f1658cc626f23a21c1d9dc97af`. Keep this baseline for the
+program-only demonstration. The merged-main physical run passes the review below.
+
+Local Codex implemented four-wire JTAG on `local/jtag-controller` at
+`c1aa491`. The controller image occupies 14 of the 64 available words.
+Host software selects the scan path, length and shifted value. See the
+[host instructions and wiring](../README.md#scan-a-jtag-target).
+
+The behavioral RTL regression passed on that commit with Verilator 5.026
+and GCC 14.2.0. All 26 recorded commands returned zero, all recorded input
+hashes match, and simulation finished at approximately 56 ms. The TAP saw
+81 clocks. From Pause-DR it reached Reset and then Idle. Both four-bit IR
+captures returned 0x5. Two 13-bit scans returned 0x1357 and then 0x1791.
+Eight-bit BYPASS returned 0x2C for 0x96 input, and one-bit BYPASS returned
+zero. Empty TX and full RX both held TCK low. All preceding protocol
+regressions and all 45 software tests passed.
+
+Two corrupted copies of the image exercised the independent checkers.
+Misrouting TMS failed the reset-sequence assertion. Sampling P0 in place
+of TDO failed the host IR readback comparison. Full logs and command
+records are in this worktree's ignored `runs/verilator-engine-_utcqjpj/`,
+`runs/drop_tms-r161jzf0/` and `runs/sample_tms-uai63jyg/`. The next
+acceptance step is the JTAG branch's official gate-level and physical review.
 
 ## I2C controller physical and gate-level review
 
