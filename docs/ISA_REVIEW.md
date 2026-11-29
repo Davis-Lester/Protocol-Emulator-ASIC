@@ -60,3 +60,42 @@ Memory technology evaluation follows the selected program capacity, fetch latenc
 ## Next concrete deliverable
 
 Build a reproducible workload census and cycle/transport measurement harness for existing programs. Use its results to select the first two candidates and write their encoding and timing semantics before changing production RTL.
+
+## First reproducible timing and transport benchmark
+
+Run from the repository root with Python using
+`python -m tools.isa_benchmark --output runs/isa-benchmark.json`.
+The JSON records the Git revision, input hashes, assumptions, program census,
+retired instruction counts, and all event interval distributions.
+
+At an assumed 20 MHz engine clock, the 20,000-cycle runs measured:
+
+| Workload | Repeating interval | Derived ideal rate |
+| --- | --- | --- |
+| UART FIFO TX | 1,740 cycles per byte | 11,494 bytes/s including 8N1 framing |
+| SPI modes 0-3 | 184 cycles per byte | 108,696 byte pairs/s |
+| JTAG | 22 cycles per clock/token | 909,091 clocks/s |
+
+SPI within-byte rising-edge spacing is 20 cycles. The interval distribution
+also records initialization and inter-byte gaps. Constant-zero external inputs
+provide execution timing, without independently checking a responding device.
+The model host supplies and drains FIFOs atomically at engine-clock speed.
+
+Separately, the existing framed host transport needs 40 SPI clocks to write
+one TX byte and another 40 to read one RX byte. At 1 MHz this caps duplex
+throughput at 12,500 byte pairs/s before CS gaps, polling, and software latency.
+JTAG uses one such pair per wire clock. SWD response sampling uses one pair per
+response bit, excluding setup and cleanup. These are analytical ceilings for
+the current host framing, rather than measured Linux throughput.
+
+Prioritize burst FIFO transport together with packed autonomous serial
+transfers for the first candidate specification. Burst transport amortizes
+framing; packing multiple wire bits per FIFO item addresses per-bit traffic.
+Measure both independently and in combination. Timing-table and FIFO-depth
+changes alone cannot remove this sustained bandwidth mismatch.
+
+The benchmark currently covers the static program census and ideal-service
+UART TX, four SPI modes and JTAG timing. Timed host service, RX jitter,
+SWD ACK handling, PS/2, generated I2C variants and candidate implementations
+remain follow-up work. Existing 52 Python checks and infrastructure checks
+passed after introducing the harness.
