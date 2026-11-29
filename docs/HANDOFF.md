@@ -1,5 +1,23 @@
 # Current handoff
 
+## SWJ selection before the SWD ID read
+
+`local/swj-select` starts at the SWD GDS candidate `37bdef5`. The optional
+64-word image combines the JTAG-to-SWD selection prefix with the original
+DPIDR program. Follow the two image/host pairings in the README. The shared
+regression starts a single-drop simulated SWJ-DP in JTAG mode, samples the
+key on SWCLK, and expects DPIDR `0x2BA01477`. A second run flips one key bit.
+The target then stays released and the host reports `Invalid ACK 0b111`.
+The six SWD-only cases still exercise the 50-word image. The milestone covers
+direct SWJ selection. Dormant-state activation and multidrop are outside its scope.
+
+The complete Verilator 5.026 pin regression passed in 158 ms of simulated
+time. All eight SWD/SWJ SPI readbacks matched the expected ID or error. The
+45 assembler/model/host tests and repository structure check passed. The
+assembled 50-word image is byte-identical to the one at `37bdef5`. Local
+Questa could not launch `vlog` (Windows error 623). Gate-level simulation
+of the new sequence and physical-target interoperability remain pending.
+
 ## SWD debug-port ID read
 
 Local Codex implemented the first SWD host program on `local/swd-host` from

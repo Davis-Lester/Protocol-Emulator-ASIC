@@ -2,6 +2,7 @@
 ; P3 = SWCLK (read back at pin), P2 = SWDIO.
     OUT 12,4
     OE 12,12
+; @SWJ_SELECT@
     LOOP 56
 line_reset:
     DELAY 8

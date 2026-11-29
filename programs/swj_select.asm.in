@@ -1,0 +1,17 @@
+; Insert after pin initialization. The following SWD image supplies the second reset.
+    LOOP 56
+jtag_reset:
+    DELAY 8
+    OUT 8,8
+    DELAY 9
+    OUT 8,0
+    DJNZ jtag_reset
+    LOOP 16
+select_bit:
+    GET_TX 0              ; One key bit per FIFO byte, wait with SWCLK low.
+    TXBIT P2,LSB
+    DELAY 8
+    OUT 8,8
+    DELAY 9
+    OUT 8,0
+    DJNZ select_bit

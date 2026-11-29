@@ -9,7 +9,7 @@ from model.engine import Engine
 from tools.assembler import assemble, hex_text
 from tools.i2c import program as i2c_program, transaction
 
-from tools.swd import read_dpidr, SWDError
+from tools.swd import read_dpidr, SWDError, swj_program, swj_select_tokens
 from tools.ps2 import echo_program
 from tools.jtag import decode_scan, reset_to_idle, scan
 
@@ -61,6 +61,9 @@ def prepare(directory):
     (directory / "ps2_rx.hex").write_text(f"{len(ps2):x}\n" + hex_text(ps2))
     swd = assemble((ROOT / "programs/swd_dpidr.asm").read_text())
     (directory / "swd_dpidr.hex").write_text(f"{len(swd):x}\n" + hex_text(swd))
+    swj = swj_program()
+    (directory / "swj_dpidr.hex").write_text(f"{len(swj):x}\n" + hex_text(swj))
+    (directory / "swj_key.hex").write_text(swj_select_tokens().hex(" "))
     echo = echo_program()
     (directory / "ps2_echo.hex").write_text(f"{len(echo):x}\n" + hex_text(echo))
     jtag_image = assemble((ROOT / "programs/jtag.asm").read_text())
@@ -89,27 +92,28 @@ def check_swd(directory):
     # Reapply the host decoder to bytes actually read via SPI. The token
     # stream must request exactly one sample per returned byte, then finish.
     expected = (0x2BA01477, "WAIT", "FAULT", "Invalid ACK 0b111",
-                "DPIDR parity error", 0x6BA01477)
+                "DPIDR parity error", 0x6BA01477, 0x2BA01477, "Invalid ACK 0b111")
     lines = (directory / "swd_replies.hex").read_text().splitlines()
     if len(lines) != len(expected):
         raise AssertionError("Missing SWD transaction")
-    for line, wanted in zip(lines, expected):
+    for case, (line, wanted) in enumerate(zip(lines, expected)):
+        selection = list(swj_select_tokens()) if case >= 6 else []
         samples = bytes.fromhex(line)
         tokens = []
         consumed = 0
 
         def read_sample():
             nonlocal consumed
-            if len(tokens) != consumed + 1 or tokens[-1] != 1 or consumed >= len(samples):
+            if len(tokens) != len(selection) + consumed + 1 or tokens[-1] != 1 or consumed >= len(samples):
                 raise AssertionError("SWD FIFO read must follow one sample token")
             consumed += 1
             return samples[consumed - 1]
 
         try:
-            got = read_dpidr(tokens.append, read_sample)
+            got = read_dpidr(tokens.append, read_sample, select_swj=bool(selection))
         except SWDError as exc:
             got = str(exc)
-        if got != wanted or tokens != [1] * len(samples) + [0]:
+        if got != wanted or tokens != selection + [1] * len(samples) + [0]:
             raise AssertionError(f"SWD expected {wanted!r}, received {got!r}")
 
 

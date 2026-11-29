@@ -33,7 +33,7 @@ def main():
                                             "tools/jtag.py", "test/jtag_controller_checks.vh",
                                             "programs/ps2_rx.asm", "programs/ps2_echo.asm.in", "tools/ps2.py",
                                             "test/ps2_keyboard_checks.vh", "programs/swd_dpidr.asm",
-                                            "tools/swd.py", "test/swd_host_checks.vh"))
+                                            "programs/swj_select.asm.in", "tools/swd.py", "test/swd_host_checks.vh"))
     record = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "git_status": subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True),
               "input_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -70,7 +70,7 @@ def main():
             raise RuntimeError(f"Pin checks did not pass. See {directory / 'simulate.log'}")
         compare(build, expected)
         record["result"] = "PASS"
-        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG scans and PS/2 receive and Echo, and SWD DPIDR")
+        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG scans, PS/2 receive and Echo, SWD DPIDR, and SWJ selection")
     except (OSError, RuntimeError, ValueError, AssertionError) as exc:
         record["error"] = str(exc)
         print(f"FAIL: {exc}", file=sys.stderr)

@@ -1,12 +1,35 @@
-"""Read DPIDR through the two FIFO callbacks for the running swd_dpidr image."""
+"""Build the SWJ-DP image and read DPIDR through SPI FIFO callbacks."""
+
+from pathlib import Path
+
+from tools.assembler import assemble, hex_text
+
+
+def swj_program():
+    """Add JTAG-to-SWD selection to the single-drop DPIDR program."""
+    programs = Path(__file__).resolve().parents[1] / "programs"
+    source = (programs / "swd_dpidr.asm").read_text()
+    hook = "; @SWJ_SELECT@"
+    if source.count(hook) != 1:
+        raise ValueError("Expected one SWJ insertion point after SWD pin initialization")
+    return assemble(source.replace(hook, (programs / "swj_select.asm.in").read_text()))
+
+
+def swj_select_tokens():
+    """One FIFO byte per selection bit, in SWCLK sampling order (ADIv5 B5.2)."""
+    return bytes((0xE79E >> bit) & 1 for bit in range(16))
 
 
 class SWDError(ValueError):
     """A target response did not complete a valid DPIDR read."""
 
 
-def read_dpidr(write_tx, read_rx):
-    """Callbacks write/read one FIFO byte over SPI, waiting for ready/valid."""
+def read_dpidr(write_tx, read_rx, *, select_swj=False):
+    """Wait for ready/valid in each callback. Use select_swj with the SWJ image."""
+    if select_swj:
+        for bit in swj_select_tokens():
+            write_tx(bit)
+
     def read_bits(width):
         value = 0
         for i in range(width):
@@ -31,3 +54,7 @@ def read_dpidr(write_tx, read_rx):
     if parity != (data.bit_count() & 1):
         raise SWDError("DPIDR parity error")
     return data
+
+
+if __name__ == "__main__":
+    print(hex_text(swj_program()), end="")
