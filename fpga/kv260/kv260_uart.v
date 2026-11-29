@@ -2,16 +2,23 @@
 `default_nettype none
 module kv260_uart (
     input wire clk, input wire resetn,
-    input wire [4:0] control, output wire [31:0] observation
+    input wire [8:0] control, output wire [31:0] observation
 );
     wire [7:0] status, pins, oe;
     wire rst_n = resetn && control[3];
     wire tx_line = oe[1] ? pins[1] : 1'b1;
     wire rx_line;
+    wire swd_mode = control[5];
+    wire swclk = oe[3] && pins[3];
+    wire peer_drive, peer_bit, peer_error, selected;
+    wire [3:0] completed;
+    wire swdio = oe[2] ? pins[2] : (peer_drive ? peer_bit : 1'b1);
+    kv260_swd_peer peer(clk, rst_n && swd_mode, swclk, oe[2], pins[2],
+                        control[8:6], peer_drive, peer_bit, peer_error, completed, selected);
     tt_um_davis_lester_protocol_emulator engine (
         .clk(clk), .ena(1'b1), .rst_n(rst_n),
         .ui_in({5'b0,control[2:0]}), .uo_out(status),
-        .uio_in({5'b0,rx_line,tx_line,1'b0}), .uio_out(pins), .uio_oe(oe)
+        .uio_in({4'b0,swclk,(swd_mode ? swdio : rx_line),tx_line,1'b0}), .uio_out(pins), .uio_oe(oe)
     );
 
     // Independent 8N1 receiver, center sampling at 20 MHz / 115200 baud.
@@ -84,7 +91,7 @@ module kv260_uart (
         if (!resetn) ticks <= 0;
         else ticks <= ticks + 1'b1;
     end
-    assign observation = {4'ha,ticks[21:10],captured,(remaining != 0),
+    assign observation = {4'hb,ticks[21:10],(swd_mode ? {2'b0,selected,peer_error,completed} : captured),(remaining != 0),
                           framing_error,valid,status[4:0]};
 endmodule
 `default_nettype wire

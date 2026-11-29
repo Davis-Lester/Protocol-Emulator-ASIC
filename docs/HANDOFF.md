@@ -842,3 +842,9 @@ implemented the SPI loader, pulse engine, Questa runner and pin-level checks.
 - Commands and observed results:
 - Acceptance criteria:
 - Blockers and next action:
+
+## KV260 combined UART and SWD fixture
+
+Local Codex extended the FPGA test fixture and Arm demo on local/kv260-swd from the UART board checkpoint 2827e5d. The ASIC RTL and protocol images are unchanged. The FPGA-side response controls exercise an internal single-drop target on the engine pins.
+
+Verilator 5.026 elaborated kv260_uart with kv260_swd_peer and all three production RTL files. Native g++ built demo.cpp and sim_main.cpp against the generated model. Execution returned 0, with all four UART vectors, five SWD outcomes (1/2/3/1/1 attempts), two matching DPIDR reads, and the final UART A6 echo. Python unittest discovery in verification passed 52 tests. The workflow.py check infrastructure check passed. The build package uses the same demo.cpp on Linux. Vivado implementation, board timing, and KV260 execution of the combined fixture remain pending on UF. Job 1796 covered the earlier UART fixture.

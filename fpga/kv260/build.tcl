@@ -12,6 +12,7 @@ proc build {out root} {
     foreach name {protocol_core protocol_spi protocol_emulator} {
         add_files -norecurse [file join $root src $name.v]
     }
+    add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     add_files -norecurse [file join $root fpga kv260 kv260_uart.v]
     update_compile_order -fileset sources_1
     create_bd_design design_1
@@ -34,7 +35,7 @@ proc build {out root} {
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:smartconnect:*] end]] axi_interconnect_0
     set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] [get_bd_cells axi_interconnect_0]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:axi_gpio:*] end]] gpio
-    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 5 CONFIG.C_ALL_OUTPUTS 1 \
+    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 9 CONFIG.C_ALL_OUTPUTS 1 \
         CONFIG.C_DOUT_DEFAULT 0x00000004 CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1] [get_bd_cells gpio]
     create_bd_cell -type module -reference kv260_uart fixture
 

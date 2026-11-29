@@ -73,6 +73,75 @@ public:
         throw std::runtime_error("Timed out waiting for status mask " + std::to_string(mask));
     }
 
+    enum class Result { ok, wait, fault, parity };
+    uint32_t read_bits(unsigned count) {
+        uint32_t value = 0;
+        for (unsigned bit = 0; bit < count; ++bit) {
+            wait_for(16);
+            command(7, {1});
+            wait_for(8);
+            const auto sample = command(8, {}, 1)[0];
+            check(sample <= 1, "Invalid SWD sample");
+            value |= uint32_t(sample) << bit;
+        }
+        return value;
+    }
+
+    Result read_id(bool select, uint32_t &id) {
+        if (select) {
+            load(swj_read);
+            for (unsigned bit = 0; bit < 16; ++bit) {
+                wait_for(16);
+                command(7, {uint8_t((0xe79e >> bit) & 1)});
+            }
+        } else load(swd_read);
+        auto ack = read_bits(3);
+        Result result;
+        if (ack == 2) result = Result::wait;
+        else if (ack == 4) result = Result::fault;
+        else {
+            id = read_bits(32);
+            auto parity = read_bits(1);
+            check(ack == 1, "Unexpected SWD ACK");
+            uint32_t bits = id;
+            while (bits) {
+                parity ^= 1;
+                bits &= bits - 1;
+            }
+            result = parity ? Result::parity : Result::ok;
+        }
+        command(7, {0});
+        const auto start = io.microseconds();
+        while (io.sample() & 2) {
+            check(io.microseconds() - start < 100000, "SWD HALT timeout");
+        }
+        return result;
+    }
+
+    void swd_case(unsigned scenario, Result expected, unsigned expected_attempts,
+                  const char *name) {
+        idle = 12 | 32 | (scenario << 6);
+        pins(idle & ~8u);
+        pins(idle);
+        uint32_t id = 0;
+        unsigned attempts = 0;
+        Result result;
+        do {
+            result = read_id(attempts == 0, id);
+            ++attempts;
+        } while (result == Result::wait && attempts < 3);
+        const auto state = io.sample();
+        check((state & 0x3000) == 0x2000, "SWJ selection or SWD wire check failed");
+        check(((state >> 8) & 15) == attempts, "Peer transaction count mismatch");
+        check(!(state & 14), "SWD engine failed to halt cleanly");
+        check(result == expected && attempts == expected_attempts, "SWD outcome mismatch");
+        if (result == Result::ok) check(id == 0x2ba01477, "DPIDR mismatch");
+        std::printf("SWD %s passed in %u attempt(s)", name, attempts);
+        if (result == Result::ok) std::printf(" DPIDR=%08X", unsigned(id));
+        std::puts("");
+        idle = 12;
+    }
+
     void loopback(uint8_t byte) {
         pins(4);  // Assert engine and peer reset with CS high.
         pins(idle);
@@ -120,15 +189,22 @@ void check_clock(Board &board) {
 }
 
 void run_demo(Board &board) {
-    check((board.sample() >> 28) == 0xa, "KV260 fixture signature missing");
+    check((board.sample() >> 28) == 0xb, "KV260 fixture signature missing");
     check_clock(board);
     Host host(board);
     try {
         for (uint8_t byte : {0x96, 0x00, 0xff, 0x53}) host.loopback(byte);
+        std::puts("PASS KV260 UART loopback");
+        host.swd_case(0, Host::Result::ok, 1, "OK");
+        host.swd_case(1, Host::Result::ok, 2, "WAIT then OK");
+        host.swd_case(2, Host::Result::wait, 3, "WAIT exhausted");
+        host.swd_case(3, Host::Result::fault, 1, "FAULT");
+        host.swd_case(4, Host::Result::parity, 1, "bad parity");
+        host.loopback(0xa6);
     } catch (...) {
         board.drive(4);
         throw;
     }
     board.drive(4);
-    std::puts("PASS KV260 UART loopback");
+    std::puts("PASS KV260 UART/SWD/UART");
 }
