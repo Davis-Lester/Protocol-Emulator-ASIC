@@ -7,6 +7,8 @@
 #include <string>
 #ifdef __linux__
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/mman.h>
 #endif
 
 namespace fs = std::filesystem;
@@ -63,5 +65,30 @@ int main() {
     probe_open("/dev/mem");
     list_class("/sys/class/uio");
     list_class("/sys/class/gpio");
+#ifdef __linux__
+    // Restrict reads to the four GPIO registers in our known peripheral window.
+    const std::string device = "/dev/uio4";
+    std::error_code ec;
+    std::cout << "Driver: " << fs::read_symlink("/sys/class/uio/uio4/device/driver", ec)
+              << " (" << ec.message() << ")\n";
+    int fd = open(device.c_str(), O_RDWR | O_SYNC);
+    if (fd >= 0) {
+        void *p = mmap(nullptr, 4096, PROT_READ, MAP_SHARED, fd, 0);
+        close(fd);
+        if (p == MAP_FAILED) std::cout << "mmap: " << std::strerror(errno) << '\n';
+        else {
+            auto regs = static_cast<volatile const unsigned *>(p);
+            for (int i = 0; i < 5; ++i) {
+                std::printf("Sample %d: %08X %08X %08X %08X\n", i,
+                            regs[0], regs[1], regs[2], regs[3]);
+                usleep(10000);
+            }
+            std::ifstream maps("/proc/self/maps");
+            while (std::getline(maps, line))
+                if (line.find("uio") != std::string::npos) std::cout << line << '\n';
+            munmap(p, 4096);
+        }
+    }
+#endif
     std::cout << "Diagnostic complete. Expected peripheral base 0xA0000000.\n";
 }
