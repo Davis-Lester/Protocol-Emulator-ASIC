@@ -22,7 +22,9 @@ proc build {out root} {
         CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ 100] [get_bd_cells ps]
 
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:clk_wiz:*] end]] clocks
-    set_property -dict [list CONFIG.PRIM_IN_FREQ 100 CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 20 \
+    # Let IP Integrator propagate the actual PS clock frequency.
+    connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
+    set_property -dict [list CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 20 \
         CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
     set_property -dict [list CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
@@ -38,7 +40,6 @@ proc build {out root} {
 
     connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_HPM0_FPD] [get_bd_intf_pins axi_interconnect_0/S00_AXI]
     connect_bd_intf_net [get_bd_intf_pins axi_interconnect_0/M00_AXI] [get_bd_intf_pins gpio/S_AXI]
-    connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
     connect_bd_net [get_bd_pins clocks/clk_out1] [get_bd_pins ps/maxihpm0_fpd_aclk] \
         [get_bd_pins axi_interconnect_0/aclk] [get_bd_pins gpio/s_axi_aclk] \
         [get_bd_pins resets/slowest_sync_clk] [get_bd_pins fixture/clk]
