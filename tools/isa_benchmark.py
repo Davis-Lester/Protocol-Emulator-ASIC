@@ -4,6 +4,7 @@ Run python -m tools.isa_benchmark --output runs/isa-benchmark.json.
 This model benchmark excludes host SPI wire timing and external target behavior.
 """
 import argparse
+import hashlib
 import json
 import subprocess
 from collections import Counter
@@ -69,6 +70,10 @@ def main():
     result = {
         "source_commit": subprocess.check_output(
             ["git", "-C", str(ROOT), "rev-parse", "HEAD"], text=True).strip(),
+        "source_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                          for p in [ROOT / "tools/isa_benchmark.py", ROOT / "model/engine.py",
+                                    ROOT / "tools/assembler.py", ROOT / "tools/swd.py",
+                                    *sorted((ROOT / "programs").glob("*"))] if p.is_file()},
         "assumptions": {
             "engine_hz": 20000000, "host_sck_hz": 1000000,
             "fifo_service": "Atomic per-cycle ideal host service, no wire overhead",
