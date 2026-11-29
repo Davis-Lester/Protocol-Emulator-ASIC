@@ -33,6 +33,81 @@ waiting, sends each byte as 8N1 and loops until STOP. To finish the last
 frame, wait for its stop bit before sending STOP. The TX count covers
 queued bytes and excludes the byte already in the shifter.
 
+## Read a Serial Wire Debug port ID
+
+Both images use P3 for SWCLK and P2 for bidirectional SWDIO. They support
+one single-drop target with a one-clock turnaround and overrun detection
+disabled. Use compatible I/O levels, a weak pull-up on SWDIO and a defined
+low SWCLK when released. P3 must read back its driven level through the chip
+input. The testbench models this connection.
+
+| Target at START | Build the hex image from the repository root | Host call after START |
+|---|---|---|
+| Already in SWD mode | `python -m tools.assembler programs/swd_dpidr.asm -o runs/swd.hex` (50 words) | `read_dpidr(write_tx, read_rx)` |
+| SWJ-DP in JTAG mode, supports direct JTAG-to-SWD selection | `python -m tools.swd > runs/swj.hex` (64 words) | `read_dpidr(write_tx, read_rx, select_swj=True)` |
+
+In Windows PowerShell 5.1 use `python -m tools.swd | Set-Content -Encoding ascii runs/swj.hex`
+for an ASCII hex file. Create the output directory first.
+
+1. Issue CLEAR, load and commit the selected image through SPI, configure
+   push-pull with CONFIG_OD 0, and issue START.
+2. Call the matching helper from `tools.swd`. Supply callbacks that write
+   one FIFO byte with SPI WRITE_TX and return one byte with READ_RX, waiting
+   for TX_READY or RX_VALID respectively. Apply a transport timeout and check
+   FAULT while polling. The helper returns a 32-bit integer after an OK ACK
+   and even parity, or raises SWDError with the rejected response.
+3. Wait for RUNNING to clear before starting another transfer. After a WAIT
+   or a failed transfer, a fresh START repeats line reset and the request.
+   If the SPI transport fails mid-transfer, STOP and CLEAR before retrying.
+
+The SWJ image first clocks SWDIO high 56 times and sends the 16-bit selection
+key `0xE79E` LSB first. The helper writes one key bit per FIFO byte. SWCLK
+can pause low between bits while the host services the FIFO. Both images
+then send 56 high reset clocks, two low-data idle clocks, and request
+byte `A5` LSB first. It releases SWDIO for one turnaround clock. During
+reception, each FIFO byte `01` clocks one bit and queues its value (0 or 1).
+SWCLK waits low while the host services the FIFOs. The helper reads the three
+ACK bits, then 32 data bits and one parity bit on OK. WAIT and FAULT end
+after ACK. For an invalid ACK, the host clocks out a possible data phase
+with SWDIO released before reporting the error. A final FIFO byte `00`
+selects turnaround, eight low-data idle clocks and HALT. Pin timing assumes
+a 20 MHz engine clock. [Arm ADIv5 specification, chapters B4 and B5](https://documentation-service.arm.com/static/622222b2e6f58973271ebc21)
+
+### Read the ID from a PC through USB
+
+The host tool loads the program over SPI, sends START, services the FIFOs,
+and prints `DPIDR=0x........` after parity and HALT checks. It assumes an
+FT232H adapter with compatible I/O levels and a working PyFtdi USB driver.
+Select the ASIC on the board, supply its 20 MHz engine clock, and clock reset
+low then release it with host CS high. Give the tool exclusive use of the
+stopped engine and its program memory.
+
+| FT232H | Emulator |
+|---|---|
+| AD0 | ui[0], host SCK |
+| AD1 | ui[1], host MOSI |
+| AD2 | uo[0], host MISO |
+| AD3 | ui[2], host CS_N (idle high) |
+| GND | Common ground with emulator and target |
+
+Connect P3 to target SWCLK and P2 to target SWDIO. For a single-drop target
+starting in JTAG mode, run these commands in the feature checkout:
+
+```sh
+python -m pip install pyftdi
+python -m tools.swd_host --swj --wait-retries 2
+```
+
+Omit `--swj` for a target already in SWD mode. The example allows three
+total attempts. Each WAIT completes turnaround and idle before the next
+START. After an initial SWJ selection, retries use the 50-word direct SWD
+image and repeat line reset and the ID request. The default retry count is
+zero. FAULT, malformed ACK, parity and transport errors end the read.
+`--timeout` bounds each engine polling wait in seconds. USB transfers also
+depend on the driver's own timeout. The adapter uses synchronous GPIO to
+clock one SPI frame per CS assertion and hold CS around the clock pulses.
+[PyFtdi host setup](https://eblot.github.io/pyftdi/installation.html)
+
 ## Receive PS/2 keyboard scan codes
 
 Load [the 28-word PS/2 receiver](programs/ps2_rx.asm) over the mode-0 host SPI

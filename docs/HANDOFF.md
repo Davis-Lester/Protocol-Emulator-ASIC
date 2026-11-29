@@ -1,5 +1,61 @@
 # Current handoff
 
+## SWD WAIT retries and USB host
+
+The host software branches from SWJ commit `5755838`. Its optional FT232H
+backend loads the direct or SWJ image, retries only explicit WAIT responses,
+and reports DPIDR after HALT. The README includes the wiring and CLI. The
+board provides reset and the 20 MHz engine clock.
+
+Eight directed cases exercised the Python host's actual SPI GPIO waveform
+against Verilator 5.026 running the frozen RTL, with an independent simulated
+SWD target. Both direct and SWJ reads recovered from WAIT. Two WAITs followed
+by OK returned `0x2BA01477` on the third attempt. Persistent WAIT stopped
+at the configured limit. FAULT, malformed ACK, and bad parity after WAIT
+each ended the read. The fixture checked the request, pin ownership, idle
+clocks, HALT and exact attempt count. Local results are in the feature
+checkout under `runs/host-check/results.json`. Physical USB and SWD hardware
+testing remains pending.
+
+## SWJ selection before the SWD ID read
+
+`local/swj-select` starts at the SWD GDS candidate `37bdef5`. The optional
+64-word image combines the JTAG-to-SWD selection prefix with the original
+DPIDR program. Follow the two image/host pairings in the README. The shared
+regression starts a single-drop simulated SWJ-DP in JTAG mode, samples the
+key on SWCLK, and expects DPIDR `0x2BA01477`. A second run flips one key bit.
+The target then stays released and the host reports `Invalid ACK 0b111`.
+The six SWD-only cases still exercise the 50-word image. The milestone covers
+direct SWJ selection. Dormant-state activation and multidrop are outside its scope.
+
+The complete Verilator 5.026 pin regression passed in 158 ms of simulated
+time. All eight SWD/SWJ SPI readbacks matched the expected ID or error. The
+45 assembler/model/host tests and repository structure check passed. The
+assembled 50-word image is byte-identical to the one at `37bdef5`. Local
+Questa could not launch `vlog` (Windows error 623). Gate-level simulation
+of the new sequence and physical-target interoperability remain pending.
+
+## SWD debug-port ID read
+
+Local Codex implemented the first SWD host program on `local/swd-host` from
+the reviewed PS/2 tip `631b137`. Fetching the remote main reference failed
+with a connection reset. The local base includes the verified PS/2 and JTAG
+test suites. Hardware and ISA inputs match the frozen revision `a44dfb0`.
+
+The 50-word image reads DPIDR from a single target already in SWD mode.
+The shared pin regression exercises two synthetic IDs with opposite data
+parity, injected WAIT and FAULT, a malformed ACK with a possible data phase,
+and an inverted parity bit. Each transaction starts with line reset. The
+target decodes the request independently and launches data and output enable
+on rising SWCLK edges with 175 ns of modeled pin delay. The host decoder is
+checked against the actual SPI readback, including FIFO command order.
+
+Use the README's SWD instructions to load the program and service the FIFOs.
+WAIT, FAULT and parity failures are surfaced to the caller. A new START
+resets the line for a retry. The milestone covers a DPIDR read with the
+default turnaround and overrun detection disabled. Gate-level and physical
+target testing remain pending.
+
 ## PS/2 Echo gate-level and physical review
 
 Local Codex reviewed all four uploaded archives for
