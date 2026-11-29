@@ -1,5 +1,9 @@
 # Current handoff
 
+## KV260 UART prototype
+
+Local Codex prepared the board fixture, AArch64 application source and Vivado batch build on local/kv260-uart from ff8c52c. Verilator 5.026 exercised the same application transactions against the frozen engine and independent UART peer. All four transmitted, captured and returned bytes matched. See fpga/kv260/README.md for deployment. Vivado implementation, Linux device access and physical board execution await the UF server run.
+
 ## SWD WAIT retries and USB host
 
 The host software branches from SWJ commit `5755838`. Its optional FT232H

@@ -1,0 +1,82 @@
+# vivado -mode batch -source build.tcl -tclargs <fresh-output-directory>
+proc build {out root} {
+    set part [lindex [lsort -dictionary [get_board_parts -quiet *:kv260_som:*:*]] end]
+    if {$part eq ""} {
+        error "Install the AMD KV260 Vision AI Starter Kit board files (kv260_som)."
+    }
+    set device [get_property PART_NAME [get_board_parts $part]]
+    create_project uart [file join $out vivado] -part $device
+    set_property board_part $part [current_project]
+    puts "Selected board $part and device $device"
+    set_property target_language Verilog [current_project]
+    foreach name {protocol_core protocol_spi protocol_emulator} {
+        add_files -norecurse [file join $root src $name.v]
+    }
+    add_files -norecurse [file join $root fpga kv260 kv260_uart.v]
+    update_compile_order -fileset sources_1
+    create_bd_design design_1
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:zynq_ultra_ps_e:*] end]] ps
+    apply_bd_automation -rule xilinx.com:bd_rule:zynq_ultra_ps_e \
+        -config {apply_board_preset "1"} [get_bd_cells ps]
+    set_property -dict [list CONFIG.PSU__USE__M_AXI_GP0 1 CONFIG.PSU__USE__M_AXI_GP1 0 \
+        CONFIG.PSU__CRL_APB__PL0_REF_CTRL__FREQMHZ 100] [get_bd_cells ps]
+
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:clk_wiz:*] end]] clocks
+    set_property -dict [list CONFIG.PRIM_IN_FREQ 100 CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 20 \
+        CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
+    set_property -dict [list CONFIG.C_EXT_RESET_HIGH 0 CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:xlconstant:*] end]] zero
+    set_property CONFIG.CONST_VAL 0 [get_bd_cells zero]
+
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:smartconnect:*] end]] bus
+    set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] [get_bd_cells bus]
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:axi_gpio:*] end]] gpio
+    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 5 CONFIG.C_ALL_OUTPUTS 1 \
+        CONFIG.C_DOUT_DEFAULT 0x00000004 CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1] [get_bd_cells gpio]
+    create_bd_cell -type module -reference kv260_uart fixture
+
+    connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_HPM0_FPD] [get_bd_intf_pins bus/S00_AXI]
+    connect_bd_intf_net [get_bd_intf_pins bus/M00_AXI] [get_bd_intf_pins gpio/S_AXI]
+    connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
+    connect_bd_net [get_bd_pins clocks/clk_out1] [get_bd_pins ps/maxihpm0_fpd_aclk] \
+        [get_bd_pins bus/aclk] [get_bd_pins gpio/s_axi_aclk] \
+        [get_bd_pins resets/slowest_sync_clk] [get_bd_pins fixture/clk]
+    connect_bd_net [get_bd_pins ps/pl_resetn0] [get_bd_pins resets/ext_reset_in]
+    connect_bd_net [get_bd_pins zero/dout] [get_bd_pins resets/aux_reset_in] [get_bd_pins resets/mb_debug_sys_rst]
+    connect_bd_net [get_bd_pins clocks/locked] [get_bd_pins resets/dcm_locked]
+    connect_bd_net [get_bd_pins resets/peripheral_aresetn] [get_bd_pins gpio/s_axi_aresetn] \
+        [get_bd_pins bus/aresetn] [get_bd_pins fixture/resetn]
+    connect_bd_net [get_bd_pins gpio/gpio_io_o] [get_bd_pins fixture/control]
+    connect_bd_net [get_bd_pins gpio/gpio2_io_i] [get_bd_pins fixture/observation]
+    assign_bd_address -offset 0xA0000000 -range 64K -target_address_space [get_bd_addr_spaces ps/Data] \
+        [get_bd_addr_segs gpio/S_AXI/Reg]
+    validate_bd_design
+    save_bd_design
+    set bd [get_files */design_1.bd]
+    generate_target all $bd
+    make_wrapper -files $bd -top -import
+    set_property top design_1_wrapper [current_fileset]
+    update_compile_order -fileset sources_1
+    set impl [get_runs impl_1]
+    set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true $impl
+    launch_runs impl_1 -to_step write_bitstream -jobs 2
+    wait_on_run impl_1
+    if {[get_property PROGRESS $impl] ne "100%"} {error [get_property STATUS $impl]}
+    open_run impl_1
+    report_utilization -file [file join $out utilization.rpt]
+    report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
+    foreach delay {max min} {
+        set path [get_timing_paths -delay_type $delay -max_paths 1]
+        if {![llength $path]} {error "No routed $delay timing path"}
+        set slack [get_property SLACK $path]
+        puts "Routed $delay slack: $slack ns"
+        if {![string is double -strict $slack] || $slack < 0} {error "Failed $delay timing"}
+    }
+    file copy [file join [get_property DIRECTORY $impl] design_1_wrapper.bin] [file join $out protocol_demo.bin]
+}
+if {[catch {build [file normalize [lindex $argv 0]] [file normalize [file join [file dirname [info script]] ../..]]} msg]} {
+    puts stderr $::errorInfo
+    exit 1
+}
+exit 0
