@@ -25,28 +25,28 @@ proc build {out root} {
     set_property -dict [list CONFIG.PRIM_IN_FREQ 100 CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 20 \
         CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
-    set_property -dict [list CONFIG.C_EXT_RESET_HIGH 0 CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
+    set_property -dict [list CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:xlconstant:*] end]] zero
     set_property CONFIG.CONST_VAL 0 [get_bd_cells zero]
 
-    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:smartconnect:*] end]] bus
-    set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] [get_bd_cells bus]
+    create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:smartconnect:*] end]] axi_interconnect_0
+    set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] [get_bd_cells axi_interconnect_0]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:axi_gpio:*] end]] gpio
     set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 5 CONFIG.C_ALL_OUTPUTS 1 \
         CONFIG.C_DOUT_DEFAULT 0x00000004 CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1] [get_bd_cells gpio]
     create_bd_cell -type module -reference kv260_uart fixture
 
-    connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_HPM0_FPD] [get_bd_intf_pins bus/S00_AXI]
-    connect_bd_intf_net [get_bd_intf_pins bus/M00_AXI] [get_bd_intf_pins gpio/S_AXI]
+    connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_HPM0_FPD] [get_bd_intf_pins axi_interconnect_0/S00_AXI]
+    connect_bd_intf_net [get_bd_intf_pins axi_interconnect_0/M00_AXI] [get_bd_intf_pins gpio/S_AXI]
     connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
     connect_bd_net [get_bd_pins clocks/clk_out1] [get_bd_pins ps/maxihpm0_fpd_aclk] \
-        [get_bd_pins bus/aclk] [get_bd_pins gpio/s_axi_aclk] \
+        [get_bd_pins axi_interconnect_0/aclk] [get_bd_pins gpio/s_axi_aclk] \
         [get_bd_pins resets/slowest_sync_clk] [get_bd_pins fixture/clk]
     connect_bd_net [get_bd_pins ps/pl_resetn0] [get_bd_pins resets/ext_reset_in]
     connect_bd_net [get_bd_pins zero/dout] [get_bd_pins resets/aux_reset_in] [get_bd_pins resets/mb_debug_sys_rst]
     connect_bd_net [get_bd_pins clocks/locked] [get_bd_pins resets/dcm_locked]
     connect_bd_net [get_bd_pins resets/peripheral_aresetn] [get_bd_pins gpio/s_axi_aresetn] \
-        [get_bd_pins bus/aresetn] [get_bd_pins fixture/resetn]
+        [get_bd_pins axi_interconnect_0/aresetn] [get_bd_pins fixture/resetn]
     connect_bd_net [get_bd_pins gpio/gpio_io_o] [get_bd_pins fixture/control]
     connect_bd_net [get_bd_pins gpio/gpio2_io_i] [get_bd_pins fixture/observation]
     assign_bd_address -offset 0xA0000000 -range 64K -target_address_space [get_bd_addr_spaces ps/Data] \
