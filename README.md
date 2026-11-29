@@ -73,6 +73,41 @@ with SWDIO released before reporting the error. A final FIFO byte `00`
 selects turnaround, eight low-data idle clocks and HALT. Pin timing assumes
 a 20 MHz engine clock. [Arm ADIv5 specification, chapters B4 and B5](https://documentation-service.arm.com/static/622222b2e6f58973271ebc21)
 
+### Read the ID from a PC through USB
+
+The host tool loads the program over SPI, sends START, services the FIFOs,
+and prints `DPIDR=0x........` after parity and HALT checks. It assumes an
+FT232H adapter with compatible I/O levels and a working PyFtdi USB driver.
+Select the ASIC on the board, supply its 20 MHz engine clock, and clock reset
+low then release it with host CS high. Give the tool exclusive use of the
+stopped engine and its program memory.
+
+| FT232H | Emulator |
+|---|---|
+| AD0 | ui[0], host SCK |
+| AD1 | ui[1], host MOSI |
+| AD2 | uo[0], host MISO |
+| AD3 | ui[2], host CS_N (idle high) |
+| GND | Common ground with emulator and target |
+
+Connect P3 to target SWCLK and P2 to target SWDIO. For a single-drop target
+starting in JTAG mode, run these commands in the feature checkout:
+
+```sh
+python -m pip install pyftdi
+python -m tools.swd_host --swj --wait-retries 2
+```
+
+Omit `--swj` for a target already in SWD mode. The example allows three
+total attempts. Each WAIT completes turnaround and idle before the next
+START. After an initial SWJ selection, retries use the 50-word direct SWD
+image and repeat line reset and the ID request. The default retry count is
+zero. FAULT, malformed ACK, parity and transport errors end the read.
+`--timeout` bounds each engine polling wait in seconds. USB transfers also
+depend on the driver's own timeout. The adapter uses synchronous GPIO to
+clock one SPI frame per CS assertion and hold CS around the clock pulses.
+[PyFtdi host setup](https://eblot.github.io/pyftdi/installation.html)
+
 ## Receive PS/2 keyboard scan codes
 
 Load [the 28-word PS/2 receiver](programs/ps2_rx.asm) over the mode-0 host SPI

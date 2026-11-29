@@ -1,5 +1,22 @@
 # Current handoff
 
+## SWD WAIT retries and USB host
+
+The host software branches from SWJ commit `5755838`. Its optional FT232H
+backend loads the direct or SWJ image, retries only explicit WAIT responses,
+and reports DPIDR after HALT. The README includes the wiring and CLI. The
+board provides reset and the 20 MHz engine clock.
+
+Eight directed cases exercised the Python host's actual SPI GPIO waveform
+against Verilator 5.026 running the frozen RTL, with an independent simulated
+SWD target. Both direct and SWJ reads recovered from WAIT. Two WAITs followed
+by OK returned `0x2BA01477` on the third attempt. Persistent WAIT stopped
+at the configured limit. FAULT, malformed ACK, and bad parity after WAIT
+each ended the read. The fixture checked the request, pin ownership, idle
+clocks, HALT and exact attempt count. Local results are in the feature
+checkout under `runs/host-check/results.json`. Physical USB and SWD hardware
+testing remains pending.
+
 ## SWJ selection before the SWD ID read
 
 `local/swj-select` starts at the SWD GDS candidate `37bdef5`. The optional

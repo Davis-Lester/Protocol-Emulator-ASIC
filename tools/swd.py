@@ -5,14 +5,20 @@ from pathlib import Path
 from tools.assembler import assemble, hex_text
 
 
-def swj_program():
-    """Add JTAG-to-SWD selection to the single-drop DPIDR program."""
+def dpidr_program(*, select_swj=False):
+    """Assemble the direct or SWJ-selecting single-drop DPIDR image."""
     programs = Path(__file__).resolve().parents[1] / "programs"
     source = (programs / "swd_dpidr.asm").read_text()
+    if not select_swj:
+        return assemble(source)
     hook = "; @SWJ_SELECT@"
     if source.count(hook) != 1:
         raise ValueError("Expected one SWJ insertion point after SWD pin initialization")
     return assemble(source.replace(hook, (programs / "swj_select.asm.in").read_text()))
+
+
+def swj_program():
+    return dpidr_program(select_swj=True)
 
 
 def swj_select_tokens():
@@ -22,6 +28,10 @@ def swj_select_tokens():
 
 class SWDError(ValueError):
     """A target response did not complete a valid DPIDR read."""
+
+
+class SWDWait(SWDError):
+    """The target explicitly requested another attempt."""
 
 
 def read_dpidr(write_tx, read_rx, *, select_swj=False):
@@ -43,7 +53,9 @@ def read_dpidr(write_tx, read_rx, *, select_swj=False):
     ack = read_bits(3)
     if ack in (2, 4):
         write_tx(0)
-        raise SWDError("WAIT" if ack == 2 else "FAULT")
+        if ack == 2:
+            raise SWDWait("WAIT")
+        raise SWDError("FAULT")
     # A malformed ACK may mask an OK. Keep the line released for a possible
     # data phase before reclaiming it. A fresh START issues a new line reset.
     data = read_bits(32)
