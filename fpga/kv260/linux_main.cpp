@@ -28,6 +28,10 @@ public:
         close(fd);
         if (p == MAP_FAILED) throw std::system_error(err, std::generic_category(), "mmap AXI GPIO");
         gpio = static_cast<volatile uint32_t *>(p);
+        std::printf("Mapped %s. GPIO DATA=%08X TRI=%08X DATA2=%08X TRI2=%08X\n",
+                    device, unsigned(gpio[0]), unsigned(gpio[1]),
+                    unsigned(gpio[2]), unsigned(gpio[3]));
+        std::fflush(stdout);
     }
     ~LinuxBoard() override { munmap(const_cast<uint32_t *>(gpio), 4096); }
     void drive(uint32_t value) override {
