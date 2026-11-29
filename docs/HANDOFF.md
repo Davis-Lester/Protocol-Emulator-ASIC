@@ -848,3 +848,16 @@ implemented the SPI loader, pulse engine, Questa runner and pin-level checks.
 Local Codex extended the FPGA test fixture and Arm demo on local/kv260-swd from the UART board checkpoint 2827e5d. The ASIC RTL and protocol images are unchanged. The FPGA-side response controls exercise an internal single-drop target on the engine pins.
 
 Verilator 5.026 elaborated kv260_uart with kv260_swd_peer and all three production RTL files. Native g++ built demo.cpp and sim_main.cpp against the generated model. Execution returned 0, with all four UART vectors, five SWD outcomes (1/2/3/1/1 attempts), two matching DPIDR reads, and the final UART A6 echo. Python unittest discovery in verification passed 52 tests. The workflow.py check infrastructure check passed. The build package uses the same demo.cpp on Linux. Vivado implementation, board timing, and KV260 execution of the combined fixture remain pending on UF. Job 1796 covered the earlier UART fixture.
+
+## KV260 job 1798 hardware checkpoint
+
+Source revision 1965dc1277305567da38e1f4b6fef2bd176a3bee.
+All 48 build payload files verified against collection.json. The executable and bitstream match the downloaded headnode SHA-256 values.
+
+Vivado build exit status 0. Routed setup slack +44.957 ns, hold slack +0.002 ns, pulse-width slack +2.000 ns. Setup, hold, and pulse-width failing endpoint counts are zero. The 2 ps hold margin is small.
+
+The user-supplied job 1798 transcript records successful FPGA programming on kv260-01, measured clock 19.986 MHz, four UART vectors, SWD OK and WAIT-then-OK with DPIDR 0x2BA01477, persistent WAIT capped at three attempts, FAULT and bad parity handled after one attempt, and final UART A6 echo.
+
+The archive includes executable, FPGA .bin and .bit files, build logs, timing and utilization reports, and original build hashes. Source package is included separately. The submitted hashes were collected after the run. Association with job 1798 relies on the supplied transcript and transfer history. The target peer resides inside the FPGA. External pin and target testing remain open.
+
+Saved under ignored runs/hardware-checkpoint-1798 with source archive and manifest.json.
