@@ -1,5 +1,19 @@
 # Current handoff
 
+## KV260 physical UART pass
+
+User-supplied output for job 1796 on kv260-19 reports PASS KV260 UART loopback. The corrected application programs the scheduler-staged firmware, observes FPGA Manager operating, and maps kv260-mmio at /dev/uio4. GPIO DATA2=A0640000 passes the fixture signature check. Measured clock is 20.022 MHz. All four bytes (96, 00, FF, 53 hex) match TX, independent peer capture and engine RX readback after loading the two UART programs into the same configured FPGA. Raw terminal output is preserved under runs/kv260-local/job-1796.txt.
+
+The submitted bitstream SHA-256 is d5b92b919401fac2decd481ffbb0361d0819d55ac65244a8b83a4f63f1a06ccd, matching the reviewed Vivado build. Reported routed setup and hold slack are +44.822 ns and +0.016 ns. Runtime initialization source is 87dc851. The board executable was compiled and submitted by the user; its final binary hash has not been supplied. This pass covers the internal FPGA peer. External-pin interoperability and physical SWD tests remain pending.
+
+## KV260 runtime initialization correction
+
+The supplied Lab 2 part1/sw/Board.cpp explicitly programs FPGA Manager from KV260_FIRMWARE_NAME before opening the UIO device. Our earlier application omitted that step and incorrectly assumed kv-submit configured the staged bitstream. Jobs 1793-1795 therefore did not establish execution of our fixture. The Linux entry point now loads the scheduler firmware, checks operating state, and discovers kv260-mmio by name and validates its mapping before accessing GPIO. The successful Vivado bitstream hash matches the submitted file. The user compiled and ran this correction successfully in job 1796.
+
+## KV260 UART prototype
+
+Local Codex prepared the board fixture, AArch64 application source and Vivado batch build on local/kv260-uart from ff8c52c. Verilator 5.026 exercised the same application transactions against the frozen engine and independent UART peer. All four transmitted, captured and returned bytes matched. See fpga/kv260/README.md for deployment. Vivado implementation completed and job 1796 subsequently passed the physical UART demonstration.
+
 ## SWD WAIT retries and USB host
 
 The host software branches from SWJ commit `5755838`. Its optional FT232H
@@ -828,3 +842,22 @@ implemented the SPI loader, pulse engine, Questa runner and pin-level checks.
 - Commands and observed results:
 - Acceptance criteria:
 - Blockers and next action:
+
+## KV260 combined UART and SWD fixture
+
+Local Codex extended the FPGA test fixture and Arm demo on local/kv260-swd from the UART board checkpoint 2827e5d. The ASIC RTL and protocol images are unchanged. The FPGA-side response controls exercise an internal single-drop target on the engine pins.
+
+Verilator 5.026 elaborated kv260_uart with kv260_swd_peer and all three production RTL files. Native g++ built demo.cpp and sim_main.cpp against the generated model. Execution returned 0, with all four UART vectors, five SWD outcomes (1/2/3/1/1 attempts), two matching DPIDR reads, and the final UART A6 echo. Python unittest discovery in verification passed 52 tests. The workflow.py check infrastructure check passed. The build package uses the same demo.cpp on Linux. Vivado implementation, board timing, and KV260 execution of the combined fixture remain pending on UF. Job 1796 covered the earlier UART fixture.
+
+## KV260 job 1798 hardware checkpoint
+
+Source revision 1965dc1277305567da38e1f4b6fef2bd176a3bee.
+All 48 build payload files verified against collection.json. The executable and bitstream match the downloaded headnode SHA-256 values.
+
+Vivado build exit status 0. Routed setup slack +44.957 ns, hold slack +0.002 ns, pulse-width slack +2.000 ns. Setup, hold, and pulse-width failing endpoint counts are zero. The 2 ps hold margin is small.
+
+The user-supplied job 1798 transcript records successful FPGA programming on kv260-01, measured clock 19.986 MHz, four UART vectors, SWD OK and WAIT-then-OK with DPIDR 0x2BA01477, persistent WAIT capped at three attempts, FAULT and bad parity handled after one attempt, and final UART A6 echo.
+
+The archive includes executable, FPGA .bin and .bit files, build logs, timing and utilization reports, and original build hashes. Source package is included separately. The submitted hashes were collected after the run. Association with job 1798 relies on the supplied transcript and transfer history. The target peer resides inside the FPGA. External pin and target testing remain open.
+
+Saved under ignored runs/hardware-checkpoint-1798 with source archive and manifest.json.
