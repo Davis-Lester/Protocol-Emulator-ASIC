@@ -1,5 +1,9 @@
 # Current handoff
 
+## KV260 runtime initialization correction
+
+The supplied Lab 2 part1/sw/Board.cpp explicitly programs FPGA Manager from KV260_FIRMWARE_NAME before opening the UIO device. Our earlier application omitted that step and incorrectly assumed kv-submit configured the staged bitstream. Jobs 1793-1795 therefore did not establish execution of our fixture. The Linux entry point now loads the scheduler firmware, checks operating state, and discovers kv260-mmio by name and validates its mapping before accessing GPIO. The successful Vivado bitstream hash matches the submitted file. AArch64 compilation and a physical rerun of this startup correction remain pending.
+
 ## KV260 UART prototype
 
 Local Codex prepared the board fixture, AArch64 application source and Vivado batch build on local/kv260-uart from ff8c52c. Verilator 5.026 exercised the same application transactions against the frozen engine and independent UART peer. All four transmitted, captured and returned bytes matched. See fpga/kv260/README.md for deployment. Vivado implementation, Linux device access and physical board execution await the UF server run.
