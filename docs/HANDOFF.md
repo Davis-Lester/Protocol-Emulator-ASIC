@@ -894,3 +894,17 @@ outcomes and the final A6 UART echo passed. The transcript is saved under
 runs/hardware-checkpoint-1800/job-1800.txt. Executable and bitstream hashes and
 Vivado reports remain pending collection, so build identity relies on the
 reported transfer sequence. ASIC physical qualification remains pending.
+
+## Verified job 1800 build evidence
+
+The downloaded build archive reports source 19e9851 and build exit 0.
+Both binary hashes verify against its SHA256SUMS and match the downloaded
+headnode hashes. Executable SHA-256 is
+b088131f8929e30f4ac5556e92bba38094397656a6fa89c91c9982c8060370f0.
+Bitstream SHA-256 is
+dc3504760ba2a226fd7d6110d46fb6e9de765ee48bb4025a74ce866bccd6e80f.
+Vivado reports setup slack +44.197 ns, hold +0.015 ns and pulse width
++2.000 ns, with zero failing endpoints and zero TNS for all three.
+Archive payload hashes are saved beside the job transcript.
+Headnode hashes were collected after execution. Association with job 1800
+uses the supplied transcript and transfer history. ASIC GDS review remains pending.
