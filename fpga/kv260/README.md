@@ -1,4 +1,52 @@
-# KV260 UART and SWD demo
+# KV260 protocol demos
+
+## Internal USB low-speed HID demo
+
+Use `bash fpga/kv260/build.sh usb` in the ECE development environment.
+This profile builds a 24 MHz FPGA fixture with the USB packet engine in
+HID mode, a synthesizable device controller, and a scripted host. All USB
+signals stay inside the FPGA. The Arm executable uses the scheduler-staged
+firmware and the existing `kv260-mmio` mapping. The build prints two SCP
+commands that use distinct USB filenames on the headnode.
+The source bundle includes the checked ROM and descriptors. Building directly
+from Git regenerates them with Python 3.10 or later.
+
+```sh
+kv-submit -s ./usb_hid_demo -b ./usb_hid_demo.bin
+```
+
+The host ROM records timed line symbols, expected device drive and release,
+and application report changes from five checked HID scenarios. The device
+controller handles SETUP, descriptor segmentation, address and configuration
+changes, endpoint halt, GET_REPORT and idle timing in hardware. It receives
+only the host line and application report. The monitor checks each clock
+against the expected reply. Test cases cover reset, address preemption,
+enumeration, report polling, lost ACK retries, malformed status and halt
+recovery. The build log maps ROM word offsets to each scenario.
+
+The Arm program measures the clock, requires detection of an injected
+line error, resets the fixture and runs the clean trace to completion.
+Successful board output ends with
+`PASS KV260 internal USB low-speed HID enumeration and reports`.
+This fixture exercises digital behavior with a common clock. PC host
+enumeration, external clock tolerance and USB electrical behavior require
+separate hardware measurements.
+
+For a local simulation with a Verilator toolchain:
+
+```sh
+out=runs/verify-kv260-usb
+mkdir -p "$out"
+python3 fpga/kv260/usb_vectors.py "$out"
+verilator --cc --exe --build --top-module kv260_usb --Mdir "$out/obj" \
+  -I"$out" -CFLAGS "-DKV260_USB -DVL_TIME_CONTEXT" \
+  fpga/kv260/kv260_usb.v fpga/kv260/usb_hid_fixture_device.v \
+  "$out/usb_peer_rom.v" experiments/usb_low_speed/usb_ls_*.v \
+  "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/usb_demo.cpp"
+"$out/obj/Vkv260_usb"
+```
+
+## UART and SWD fixture
 
 One frozen emulator sends a byte using its FIFO UART program. A separate 8N1 receiver captures it. The Arm application then loads the UART receive program over the same SPI interface, triggers the peer to replay its captured byte, and compares FIFO readback. The FPGA stays configured throughout. The four patterns are 96, 00, FF and 53 (hex). The internal peer exercises logic on the board without external wiring.
 

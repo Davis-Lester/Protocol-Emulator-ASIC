@@ -1,10 +1,18 @@
 #include "board.hpp"
+#ifdef KV260_USB
+#include "Vkv260_usb.h"
+using Fixture = Vkv260_usb;
+constexpr unsigned fixture_mhz = 24;
+#else
 #include "Vkv260_uart.h"
+using Fixture = Vkv260_uart;
+constexpr unsigned fixture_mhz = 20;
+#endif
 #include <cstdio>
 #include <exception>
 
 class SimBoard : public Board {
-    Vkv260_uart dut;
+    Fixture dut;
     uint64_t cycles = 0;
     void tick() {
         dut.clk = 0; dut.eval();
@@ -21,9 +29,9 @@ public:
     }
     void drive(uint32_t value) override { dut.control = value; tick(); }
     uint32_t sample() override { tick(); return dut.observation; }
-    uint64_t microseconds() override { return cycles / 20; }
+    uint64_t microseconds() override { return cycles / fixture_mhz; }
     void delay(unsigned us) override {
-        for (unsigned i = 0; i < us * 20; ++i) tick();
+        for (unsigned i = 0; i < us * fixture_mhz; ++i) tick();
     }
 };
 

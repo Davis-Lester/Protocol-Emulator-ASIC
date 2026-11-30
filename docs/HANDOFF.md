@@ -989,3 +989,19 @@ vectors. All 71 Python tests passed.
 Run logs are under ignored `runs/hid-rtl-verify/`. The adapter is standalone.
 FPGA implementation of the policy, transceiver hookup, timing and physical
 enumeration remain open. See [the adapter contract and simulation commands](../experiments/usb_low_speed/README.md#rtl-adapter).
+
+## KV260 internal USB HID experiment
+
+The `usb` FPGA build profile extends `46ca4e2`. A 24 MHz clock drives both
+the scripted low-speed USB host and the device under test. The board-side
+HID controller responds to decoded SETUP and endpoint events. The host ROM
+supplies timed traffic and the expected device output for five scenarios.
+The Arm application starts the replay and reads the monitor through AXI GPIO.
+
+All 71 Python tests passed. Verilator 5.026 simulated the final synchronous
+ROM, device RTL and C++ board control program. Fault injection triggered at
+ROM word 113. The clean replay passed through the final word, 10744. These
+results cover digital line behavior on a common clock. The ECE Vivado build,
+routed timing, KV260 execution and external USB interoperability are pending.
+This fixture is a standalone USB prototype. The Tiny Tapeout RTL is unchanged.
+See the [KV260 build and submission instructions](../fpga/kv260/README.md).
