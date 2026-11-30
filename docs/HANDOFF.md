@@ -916,3 +916,32 @@ The first targets are a low-speed USB HID device with an external transceiver
 and a 10 Mb/s raw Ethernet MAC with an external RMII PHY. The review budgets
 timing, pins and packet storage and defines the next model and FPGA checks.
 See [USB_ETHERNET_REVIEW.md](USB_ETHERNET_REVIEW.md).
+
+## 24 MHz low-speed USB model
+
+Local Codex implemented the digital model on local/usb-low-speed-model from
+8bc48e1. The input is the decoded transceiver line state with a two-clock
+receive delay. J/K transitions align a mid-bit sample. The receiver checks
+SYNC, PID complements, stuffing, packet length, EOP and streaming CRC5 or
+CRC16. It holds malformed packets in discard state until EOP or reset.
+Endpoint state covers EP0 SETUP and OUT, and one prepared IN packet each on
+EP0 and EP1. IN retains its data and toggle until valid ACK. Duplicate OUT
+gets ACK without committing a second copy. Full OUT and empty IN return NAK.
+
+The independent stimulus in verification/test_usb_low_speed.py checks wire
+symbols and retries. Sixteen fractional clock phases at five host bit-period
+offsets from -1.5% to +1.5%, with deterministic jitter of half a clock in
+either direction, produced 160 passing ACK/NAK responses. With the modeled
+two-clock receive delay and a four-bit response timer, the observed
+EOP-to-first-drive interval was 66.000 to 66.992 clocks (2.750 to 2.791 us).
+The sweep measures modeled pad time under those assumptions. The model
+prepares transmit symbols when an IN slot is queued, so launch does not
+require encoding an entire packet at EOP.
+
+Run python -m unittest verification.test_usb_low_speed for the focused
+checks or python -m unittest discover -s verification for the full suite.
+All 66 tests passed. Model coverage is for direct-link digital transactions
+with a nominal EOP acceptance range of 16 to 40 sampled clocks and a
+72-clock reset detector. Host enumeration, full control policy, hub and
+analog timing, hardware resource cost and measured pad timing remain open.
+Protocol basis is USB 2.0 sections 7.1.8, 7.1.9, 7.1.13, 7.1.18 and Chapter 8.
