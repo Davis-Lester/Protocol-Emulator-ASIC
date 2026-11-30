@@ -50,3 +50,37 @@ CRC and stuffing. The C++ replay compares the RTL drive enable and driven
 symbol on each clock and checks the controller-visible IN, SETUP, and OUT
 slots. Cases cover phase offsets and drift, malformed packets, duplicate OUT,
 backpressure, IN retry and ACK, SETUP replacement, reset and keep-alive.
+
+## HID enumeration model
+
+`model/usb_hid_control.py` implements one vendor-defined HID interface with
+one eight-byte interrupt IN report and a 10 ms polling interval. Supply
+the device's VID and PID when creating `HidControl`. The test uses fixture
+IDs. The device describes an input-only report and advertises no strings.
+The controller serves descriptors and USB Chapter 9 status, device address,
+configuration, interface and endpoint halt requests. It also serves HID
+GET_REPORT, GET_IDLE and SET_IDLE. A new SETUP clears an EP0 protocol stall.
+
+Run the simulated host from the checkout root:
+
+```sh
+python -m unittest -v verification.test_usb_hid_control
+python -m unittest discover -s verification
+```
+
+Call `HidControl.service()` after each 24 MHz packet-model tick. Deliver
+`bus_reset()` before service on a cycle that detects a bus reset. Publish
+an eight-byte input report with `set_report()`. The controller publishes
+the latest report when configured and whenever it changes. An outstanding
+packet stays queued for retransmission until the host ACKs it. An unchanged
+report is repeated only when a nonzero HID idle interval expires.
+
+The host test sends serialized transactions through the packet model,
+compares the response symbols and advances its address after the status
+ACK. A physical adapter will need the packet model's EP0 STALL and
+status-OUT controls, plus EP1 enable, halt and toggle reset. The HDL
+prototype already exposes the address, receive slots, IN-ready signal
+and bus reset. FPGA transceiver and real-host enumeration remain open.
+
+Protocol references are [USB 2.0 Chapters 8 and 9](https://www.usb.org/document-library/usb-20-specification)
+and [HID 1.11 Chapter 7](https://www.usb.org/sites/default/files/hid1_11.pdf).

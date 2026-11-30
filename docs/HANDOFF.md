@@ -958,3 +958,16 @@ Verilator 5.026 lint passed with `-Wall`. The RTL replay passed 93 cases,
 suite passed all 66 tests. The recovered version requires its own CMOS5L
 area and timing measurements. FPGA validation, transceiver integration and
 host enumeration remain open.
+
+## USB HID enumeration model
+
+Local Codex implemented the HID control policy on `local/usb-hid-control`
+from `48f576b`. The simulated host enumerated a vendor-defined device and
+read eight-byte reports on interrupt IN endpoint 1. Five directed
+wire tests cover descriptors and packet boundaries, SET_ADDRESS status
+ACK, replacement SETUP, STALL and endpoint halt recovery, lost ACK retries,
+idle repeats and bus reset. The full Python suite passed all 71 tests.
+Regenerating the original standalone RTL replay produced the same vector
+file by SHA-256. The next physical milestone is to connect the controller
+to a packet-engine adapter and verify enumeration on an FPGA with a USB
+transceiver. See [HID enumeration model](../experiments/usb_low_speed/README.md#hid-enumeration-model).

@@ -136,6 +136,7 @@ def encode_reply(packet: Packet) -> tuple[Line, ...]:
 
 ACK_WIRE = encode_reply(Packet(PID.ACK))
 NAK_WIRE = encode_reply(Packet(PID.NAK))
+STALL_WIRE = encode_reply(Packet(PID.STALL))
 
 
 @dataclass(frozen=True)
@@ -269,6 +270,8 @@ class Device:
         if not 0 <= address < 128:
             raise ValueError("address must be seven bits")
         self.receiver = Receiver()
+        self._interrupt_enabled = True
+        self._control_status_ready = None
         self._reset_bus()
         self.address = address
         self.last_reception = None
@@ -279,11 +282,39 @@ class Device:
         self._in_slots = [None, None]
         self._in_pid = [PID.DATA0, PID.DATA0]
         self._out_pid = PID.DATA0
+        self._control_stalled = self._interrupt_halted = False
         self._out_token = None
         self._ack = None
         self._response = ()
         self._launch = 0
         self._response_endpoint = None
+
+    def in_ready(self, endpoint: int) -> bool:
+        return self._in_slots[endpoint] is None
+
+    def stall_control(self) -> None:
+        self._control_stalled = True
+        self._in_slots[0] = None
+
+    def complete_control_read(self) -> None:
+        """Release the final IN slot when the host completes the OUT status."""
+        self._in_slots[0] = None
+
+    def set_control_status_ready(self, ready: bool) -> None:
+        """Limit EP0 OUT to the status stage when running a read-only policy."""
+        self._control_status_ready = ready
+
+    def configure_interrupt_in(self, enabled: bool) -> None:
+        self._interrupt_enabled = enabled
+        self._interrupt_halted = False
+        self._in_slots[1] = None
+        self._in_pid[1] = PID.DATA0
+
+    def halt_interrupt_in(self, halted: bool) -> None:
+        self._interrupt_halted = halted
+        self._in_slots[1] = None
+        if not halted:
+            self._in_pid[1] = PID.DATA0
 
     def queue_in(self, endpoint: int, payload: bytes) -> bool:
         """Commit one immutable payload. Return False if its slot is occupied."""
@@ -357,6 +388,12 @@ class Device:
                 return
             if packet.pid == PID.IN and packet.endpoint in (0, 1):
                 endpoint = packet.endpoint
+                if endpoint == 1 and not self._interrupt_enabled:
+                    return
+                stalled = self._control_stalled if endpoint == 0 else self._interrupt_halted
+                if stalled:
+                    self._schedule(event, STALL_WIRE)
+                    return
                 symbols = self._in_slots[endpoint]
                 if symbols is None:
                     self._schedule(event, NAK_WIRE)
@@ -381,7 +418,18 @@ class Device:
             self._setup = packet.data
             self._out = self._in_slots[0] = None
             self._out_pid = self._in_pid[0] = PID.DATA1
+            self._control_stalled = False
+        elif self._control_stalled:
+            self._schedule(event, STALL_WIRE)
+            return
         elif packet.pid == self._out_pid:
+            if self._control_status_ready is False:
+                self._schedule(event, NAK_WIRE)
+                return
+            if self._control_status_ready is True and packet.data:
+                self.stall_control()
+                self._schedule(event, STALL_WIRE)
+                return
             if self._out is not None:
                 self._schedule(event, NAK_WIRE)
                 return
