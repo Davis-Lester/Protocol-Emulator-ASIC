@@ -945,3 +945,16 @@ with a nominal EOP acceptance range of 16 to 40 sampled clocks and a
 72-clock reset detector. Host enumeration, full control policy, hub and
 analog timing, hardware resource cost and measured pad timing remain open.
 Protocol basis is USB 2.0 sections 7.1.8, 7.1.9, 7.1.13, 7.1.18 and Chapter 8.
+
+## Reconstructed standalone USB RTL
+
+Local Codex recovered the prototype on `local/usb-low-speed-rtl` from
+`35a7d88` after the original Linux bundle became unavailable. The new commit
+contains the standalone receiver, transmitter, endpoint controller, and RTL
+replay. See [the interface and replay instructions](../experiments/usb_low_speed/README.md).
+
+Verilator 5.026 lint passed with `-Wall`. The RTL replay passed 93 cases,
+183 replies and 360,544 vectors using GCC 14.2.0 on Windows. The full Python
+suite passed all 66 tests. The recovered version requires its own CMOS5L
+area and timing measurements. FPGA validation, transceiver integration and
+host enumeration remain open.
