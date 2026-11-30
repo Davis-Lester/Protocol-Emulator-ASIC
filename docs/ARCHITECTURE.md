@@ -172,11 +172,15 @@ and fault codes for the pulse engine are defined below.
 | 0x07 WRITE_TX | One byte to enqueue | May run concurrently with engine |
 | 0x08 READ_RX | No payload; dequeue and return one byte if available | May run concurrently with engine |
 | 0x09 CLEAR | No payload; clear fault, shifters/counters, FIFO contents and output/OE latches | Stopped only; preserve committed program and OD mask |
+| 0x0A WRITE_TX_BURST | One to four bytes in FIFO order | May run concurrently with engine |
+| 0x0B READ_RX_BURST | One count byte (1–4). Return that many bytes in FIFO order | May run concurrently with engine |
 
-The RTL supports commands 0x00 through 0x09. The first response byte is 0
+The RTL supports commands 0x00 through 0x0B. The first response byte is 0
 for accepted, 1 for unsupported command, 2 for wrong payload length, 3 for
 invalid state, 4 for invalid word count, 5 for a full TX FIFO and 6 for an
-empty RX FIFO. A successful READ_RX returns one byte. An empty read returns
+empty RX FIFO. A successful READ_RX returns one byte. Burst writes use status
+2 for lengths outside 1–4. Burst reads use status 2 for a payload length other
+than one and status 4 for a count outside 1–4. An empty read returns
 status 6 even if PUT_RX enqueues on that edge. With a full FIFO, an accepted
 read returns the oldest byte and frees its slot for a simultaneous PUT_RX. A full WRITE_TX is rejected even if GET_TX pops on that
 edge. With an empty queue, GET_TX can consume a simultaneous WRITE_TX directly.
@@ -184,8 +188,8 @@ The next byte gives the response payload length. A successful STATUS returns six
 bytes: version (1), flags (bit 0 RUNNING, bit 1 FAULT, bit 2 RX_VALID, bit 3 TX_READY, other bits zero),
 fault code (0 clear, 1 illegal or unimplemented instruction, 2 PC out of range,
 3 WAIT timeout, 4 TX timeout, 5 RX timeout, 6 loop underflow, or the TRAP immediate),
-PC (including the diagnostic past-end value 64), TX count (0–4) and RX count (0-4).
-Commands other than STATUS and READ_RX return zero payload bytes. STATUS snapshots the state just
+PC (including the diagnostic past-end value 64), TX count (0â€“4) and RX count (0-4).
+Commands other than STATUS, READ_RX and READ_RX_BURST return zero payload bytes. STATUS snapshots the state just
 before execution on the acceptance edge. START raises RUNNING on acceptance;
 instruction edge 1 is the next system clock edge. Hold reset low across at
 least one rising clock edge with ena high, then keep CS high for at least eight
@@ -198,6 +202,21 @@ COMMIT_LOAD checks transfer completeness; it is not a checksum or an instruction
 validator. Fetch/decode validates instructions at execution. READ_RX pops once at
 complete-request acceptance; if its response is interrupted, that byte is consumed
 and cannot be recovered by retry. Use STATUS to poll before data transfers.
+
+Burst commands check the entire request against FIFO counts just before their
+acceptance edge. They then commit all requested bytes in order. A rejected burst
+has no FIFO effect. On the same edge, an engine GET_TX can consume the oldest
+new byte when TX was empty. An engine PUT_RX can use a slot freed by a burst
+read, but cannot supply bytes toward that read's requested count. RX responses
+hold a snapshot once accepted. If CS rises before the host reads all response
+bytes, the accepted read has already consumed them. A write interrupted before
+the final request bit has no effect. If acceptance is uncertain after a link
+failure, recover state before retrying.
+
+Burst commands are an optional host extension to ISA v1. STATUS keeps version
+1 and its six-byte response. Older hardware returns status 1 for these
+commands. A host can probe by sending READ_RX_BURST with count zero, which
+returns status 4 on hardware with the extension and leaves RX intact.
 
 ## Reset, pin safety and external hardware
 

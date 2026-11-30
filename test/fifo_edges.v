@@ -5,7 +5,7 @@
 module fifo_edges;
     reg clk = 0, rst_n = 0, request = 0;
     reg [7:0] command = 0, length = 0;
-    reg [23:0] payload = 0;
+    reg [31:0] payload = 0;
     wire [63:0] response;
     wire running, fault, tx_ready, rx_valid;
     wire [7:0] pin_out, pin_oe;
@@ -20,7 +20,7 @@ module fifo_edges;
 
     task send;
         input [7:0] op, size;
-        input [23:0] data;
+        input [31:0] data;
         input [7:0] expected;
         begin
             command = op; length = size; payload = data; request = 1;
@@ -43,8 +43,8 @@ module fifo_edges;
 
     initial begin
         tick; rst_n = 1;
-        send(2,1,3,0); send(3,3,24'h800002,0); // GET_TX 2
-        send(3,3,24'h900001,0); send(3,3,0,0); // TXBIT P1 LSB then HALT
+        send(2,1,3,0); send(3,3,32'h800002,0); // GET_TX 2
+        send(3,3,32'h900001,0); send(3,3,0,0); // TXBIT P1 LSB then HALT
         send(4,0,0,0); send(6,0,0,0);
         tick; check_state(0,0,0);            // First empty check.
         send(7,1,1,0); check_state(1,0,0);   // Last chance, empty FIFO bypass.
@@ -65,8 +65,8 @@ module fifo_edges;
 
         // RXBIT samples a high P0, shifting 80, C0, E0, F0, F8 into the queue.
         send(9,0,0,0);
-        send(2,1,3,0); send(3,3,24'ha00000,0); send(3,3,24'hb00001,0);
-        send(3,3,24'h500000,0); send(4,0,0,0); send(6,0,0,0);
+        send(2,1,3,0); send(3,3,32'ha00000,0); send(3,3,32'hb00001,0);
+        send(3,3,32'h500000,0); send(4,0,0,0); send(6,0,0,0);
         tick;
         send(8,0,0,6); // Empty at start of first PUT_RX edge.
         repeat (3) begin tick; tick; tick; end
@@ -81,6 +81,40 @@ module fifo_edges;
         command = 8; #1;
         if (response !== 64'h0001f80000000000) $fatal(1, "lost simultaneous RX push");
         send(8,0,0,0); send(8,0,0,6);
+        // Empty TX accepts all four bytes on the last GET_TX edge.
+        send(1,0,0,0); send(9,0,0,0);
+        send(2,1,3,0); send(3,3,32'h800002,0);
+        send(3,3,32'h900009,0); send(3,3,0,0);
+        send(4,0,0,0); send(6,0,0,0);
+        tick; send(10,4,32'h807f5634,0);
+        check_state(1,3,0);
+        tick;
+        if (pin_out !== 2) $fatal(1, "burst bypass used wrong byte");
+        tick;
+        send(10,2,32'habcd,5);
+        send(10,1,32'hff,0);
+        send(6,0,0,0); send(10,1,32'hff,5);
+        check_state(1,3,0);
+        tick;
+        if (pin_out !== 0) $fatal(1, "burst lost second byte");
+        tick;
+
+        // A four-byte burst read and a concurrent engine push snapshot the
+        // old entries, including the slot overwritten by that engine push.
+        send(9,0,0,0);
+        send(2,1,3,0); send(3,3,32'ha00000,0); send(3,3,32'hb00000,0);
+        send(3,3,32'h500000,0); send(4,0,0,0); send(6,0,0,0);
+        tick;
+        send(11,1,1,6); // Pre-edge RX is empty, despite the engine push.
+        repeat (3) begin tick; tick; tick; end
+        tick; tick;
+        command = 11; length = 1; payload = 4; request = 1; #1;
+        if (response !== 64'h000480c0e0f00000) $fatal(1, "burst RX snapshot mismatch");
+        tick; request = 0;
+        send(1,0,0,0);
+        command = 11; length = 1; payload = 1; #1;
+        if (response !== 64'h0001f80000000000) $fatal(1, "burst RX lost concurrent push");
+        send(11,1,1,0); send(11,1,1,6);
         $display("FIFO EDGE CHECKS PASSED");
         $finish;
     end

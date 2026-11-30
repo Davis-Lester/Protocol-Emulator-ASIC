@@ -5,7 +5,7 @@
 module protocol_spi (
     input wire clk, input wire rst_n, input wire [2:0] host_pins,
     output reg miso, output wire request, output reg [7:0] command,
-    output wire [7:0] length, output wire [23:0] payload,
+    output wire [7:0] length, output wire [31:0] payload,
     input wire [63:0] response
 );
     (* async_reg = "true" *) reg [2:0] sync1, sync2;
@@ -29,7 +29,7 @@ module protocol_spi (
     reg [1:0] phase;
     reg [2:0] bit_index;
     reg [6:0] rx_bits;
-    reg [15:0] previous_bytes;
+    reg [23:0] previous_bytes;
     reg [7:0] declared, remaining;
     reg [63:0] tx_bits;
     wire [7:0] rx_byte = {rx_bits, sync2[1]};
@@ -78,7 +78,7 @@ module protocol_spi (
                         phase <= DATA;
                     end
                     DATA: begin
-                        previous_bytes <= {previous_bytes[7:0], rx_byte};
+                        previous_bytes <= {previous_bytes[15:0], rx_byte};
                         remaining <= remaining - 1'b1;
                     end
                     default: phase <= REPLY;

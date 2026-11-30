@@ -18,3 +18,4 @@ for name in ("uart_fifo_tx", "uart_rx"):
     emit(name, assemble((ROOT / "programs" / (name + ".asm")).read_text(encoding="ascii")))
 emit("swj_read", dpidr_program(select_swj=True))
 emit("swd_read", dpidr_program())
+emit("fifo_echo", assemble(Path(__file__).with_name("fifo_echo.asm").read_text(encoding="ascii")))

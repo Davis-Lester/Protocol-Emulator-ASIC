@@ -861,3 +861,26 @@ The user-supplied job 1798 transcript records successful FPGA programming on kv2
 The archive includes executable, FPGA .bin and .bit files, build logs, timing and utilization reports, and original build hashes. Source package is included separately. The submitted hashes were collected after the run. Association with job 1798 relies on the supplied transcript and transfer history. The target peer resides inside the FPGA. External pin and target testing remain open.
 
 Saved under ignored runs/hardware-checkpoint-1798 with source archive and manifest.json.
+
+## Four-byte host FIFO bursts
+
+Local Codex implemented WRITE_TX_BURST (0x0A) and READ_RX_BURST (0x0B)
+on local/fifo-burst from 43eac29. Both use one to four bytes. Requests commit
+on their final byte with pre-edge capacity checks. Same-edge engine arbitration,
+interrupted reads, and compatibility are specified in ARCHITECTURE.md.
+STATUS still reports ISA version 1. The host model accepts byte completion
+events and advances the engine each system clock. The Arm demo verifies the
+hardware through the same SPI bit driver used for UART and SWD.
+
+Local verification runs are under runs/burst-verify. The Python regression
+command is python -m unittest discover -s verification. The Verilator 5.026
+test/fifo_edges.v check drives the core on exact acceptance edges. The
+kv260_uart simulation builds fpga/kv260/demo.cpp and sim_main.cpp against the
+production RTL and checks for PASS KV260 FIFO bursts and PASS KV260 UART/SWD/UART.
+
+Generic Yosys 0.62 synthesis compared 43eac29 with the burst RTL using the same
+flatten, memory_map and techmap passes. Excluding two scope metadata entries,
+the generic cell counts were 5,386 and 5,899 (+9.5 percent). The count includes
+mapped flop memory and is a structural proxy. CMOS5L area, timing and GDS
+checks require the pinned flow. The KV260 build and board test require the ECE
+environment. SSH from this workspace was denied.

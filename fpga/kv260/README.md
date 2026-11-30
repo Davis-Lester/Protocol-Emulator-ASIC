@@ -4,6 +4,12 @@ One frozen emulator sends a byte using its FIFO UART program. A separate 8N1 rec
 
 After UART, the same FPGA fixture connects P3/P2 to a single-drop SWJ test peer. GPIO control bit 5 selects this peer and bits 8:6 select OK, WAIT once, persistent WAIT, FAULT, or corrupt parity (0 through 4). Engine and peer reset between cases. Each case loads the existing 64-word SWJ image over SPI. The peer checks the initial clocks, selection key, DPIDR request, pin ownership and recovery clocks. Only WAIT triggers a retry, using the direct SWD image, with three total attempts allowed. The application checks the target's completed transaction count and requires DPIDR 0x2BA01477 on success. A final A6 UART echo verifies switching back. The peer is internal to the FPGA.
 
+The burst-capable build starts with a P1 feedback program. The host checks
+four-byte echoes, FIFO wraparound, invalid lengths, full and empty rejection,
+a partial TX request and an interrupted RX reply. It prints
+`PASS KV260 FIFO bursts` before running the UART and SWD cases. Job 1798 is
+the earlier UART and SWD checkpoint.
+
 On the ECE development server, extract the source archive, source `/apps/reconfig/enable`, and run `bash fpga/kv260/build.sh` from its root. Use UF's Vivado 2025.2.1 with KV260 board support and the AArch64 Linux compiler. If the compiler has another name, set CXX to its path. Each build creates a fresh directory under runs with the log, timing and utilization reports, and the two scheduler inputs. The script prints the transfer command on success.
 
 On the headnode run `kv-submit -s ./protocol_demo -b ./protocol_demo.bin` from the directory holding those files. The scheduler stages the firmware and sets KV260_FIRMWARE_NAME. Before mapping registers the application writes that name to FPGA Manager, checks for operating state, and discovers the UIO device named kv260-mmio at 0xA0000000. This follows the supplied Lab 2 Board.cpp startup sequence. The processing system supplies a fixed platform clock. The clock wizard expects approximately 100 MHz PL0 and derives approximately 20 MHz, which the application measures before sending SPI commands.

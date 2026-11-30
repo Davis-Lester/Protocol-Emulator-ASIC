@@ -34,7 +34,7 @@ class Host {
 public:
     explicit Host(Board &board) : io(board) {}
     std::vector<uint8_t> command(uint8_t op, std::initializer_list<uint8_t> data = {},
-                                 unsigned count = 0) {
+                                 unsigned count = 0, uint8_t expected_status = 0) {
         pins(idle & ~4u);
         exchange(op);
         exchange(static_cast<uint8_t>(data.size()));
@@ -45,7 +45,7 @@ public:
         if (status == 0 && length == count)
             for (unsigned i = 0; i < count; ++i) response.push_back(exchange(0));
         pins(idle);
-        if (status || length != count)
+        if (status != expected_status || length != count)
             throw std::runtime_error("SPI command " + std::to_string(op) + " returned status "
                 + std::to_string(status) + ", length " + std::to_string(length));
         return response;
@@ -142,6 +142,56 @@ public:
         idle = 12;
     }
 
+    void fifo_burst() {
+        pins(4);
+        pins(idle);
+        command(0x0a, {}, 0, 2);
+        command(0x0a, {1, 2, 3, 4, 5}, 0, 2);
+        command(0x0b, {0}, 0, 4);
+        command(0x0b, {5}, 0, 4);
+        command(0x0b, {1}, 0, 6);
+
+        // Drop CS before the final data byte. STATUS must see an empty FIFO.
+        pins(idle & ~4u);
+        exchange(0x0a);
+        exchange(4);
+        exchange(0xde);
+        exchange(0xad);
+        exchange(0xbe);
+        pins(idle);
+        check(command(0, {}, 6)[4] == 0, "Partial TX burst committed");
+
+        load(fifo_echo);
+        command(0x0a, {0x96, 0x12, 0xff, 0x53});
+        // Board host SPI is slower than this fixture's echo program.
+        check(command(0, {}, 6)[5] == 4, "Incomplete four-byte echo");
+        check(command(0x0b, {3}, 3) == std::vector<uint8_t>({0x96, 0x12, 0xff}),
+              "Wrong RX burst order");
+
+        // RX head now points to slot 3. This transaction wraps the FIFO.
+        command(0x0a, {0x00, 0xa6, 0x4d});
+        check(command(0, {}, 6)[5] == 4, "Incomplete wrapped echo");
+        check(command(0x0b, {4}, 4) == std::vector<uint8_t>({0x53, 0x00, 0xa6, 0x4d}),
+              "Wrong RX burst after wrap");
+
+        command(0x0a, {0x32, 0xc7});
+        pins(idle & ~4u);
+        exchange(0x0b);
+        exchange(1);
+        exchange(1);
+        check(exchange(0) == 0 && exchange(0) == 1, "Read burst rejected");
+        pins(idle);  // Drop the unread response byte.
+        check(command(8, {}, 1)[0] == 0xc7, "Interrupted read consumed wrong bytes");
+        command(0x0b, {1}, 0, 6);
+        command(1);
+        check(command(0, {}, 6)[1] == 8, "Burst echo failed to stop cleanly");
+
+        command(7, {0x77});
+        command(0x0a, {1, 2, 3, 4}, 0, 5);
+        check(command(0, {}, 6)[4] == 1, "Rejected TX burst altered FIFO");
+        std::puts("PASS KV260 FIFO bursts");
+    }
+
     void loopback(uint8_t byte) {
         pins(4);  // Assert engine and peer reset with CS high.
         pins(idle);
@@ -193,6 +243,7 @@ void run_demo(Board &board) {
     check_clock(board);
     Host host(board);
     try {
+        host.fifo_burst();
         for (uint8_t byte : {0x96, 0x00, 0xff, 0x53}) host.loopback(byte);
         std::puts("PASS KV260 UART loopback");
         host.swd_case(0, Host::Result::ok, 1, "OK");

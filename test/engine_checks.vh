@@ -339,6 +339,46 @@ initial begin
     uart_frame(8'ha9,1,8681);
     read_rx(8'ha9);
     $display("UART RX PIN CHECKS PASSED");
+
+    // A partial write is discarded at CS high. A full write commits once,
+    // and subsequent rejected writes leave the queue unchanged.
+    command(1,0,0,0);
+    command(9,0,0,0);
+    select_host;
+    exchange(8'h0a,0); exchange(4,0);
+    exchange(8'h11,0); exchange(8'h22,0); exchange(8'h33,0);
+    release_host;
+    status_check(0,0,0);
+    select_host;
+    exchange(8'h0a,0); exchange(4,0);
+    exchange(8'h11,0); exchange(8'h22,0); exchange(8'h33,0); exchange(8'h44,0);
+    exchange(0,0); exchange(0,0); exchange(0,0);
+    release_host;
+    command(8'h0a,1,24'h55,5);
+    fifo_status(0,0,0,4,0);
+    command(9,0,0,0);
+    command(6,0,0,0);
+    uart_frame(8'h96,1,8681);
+    uart_frame(8'h53,1,8681);
+    uart_frame(8'ha9,1,8681);
+    uart_frame(8'h3c,1,8681);
+    // Move RX head to the last physical slot, then fill the three freed slots.
+    select_host;
+    exchange(8'h0b,0); exchange(1,0); exchange(3,0);
+    exchange(0,0); exchange(0,3);
+    exchange(0,8'h96); exchange(0,8'h53); exchange(0,8'ha9); exchange(0,0);
+    release_host;
+    uart_frame(8'h12,1,8681);
+    uart_frame(8'h00,1,8681);
+    uart_frame(8'hff,1,8681);
+    select_host;
+    exchange(8'h0b,0); exchange(1,0); exchange(4,0);
+    exchange(0,0); exchange(0,4);
+    exchange(0,8'h3c); exchange(0,8'h12); exchange(0,8'h00); exchange(0,8'hff);
+    exchange(0,0);
+    release_host;
+    command(8'h0b,1,1,6);
+    $display("FIFO BURST PIN CHECKS PASSED");
     run_spi_controller;
     run_i2c_controller;
     run_jtag_controller;

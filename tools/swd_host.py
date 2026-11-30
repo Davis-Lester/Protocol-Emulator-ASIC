@@ -26,6 +26,17 @@ class EngineSPI:
             raise OSError(f"Engine SPI command {op:#04x} returned length {length}, expected {read}")
         return samples[len(request) + 2:]
 
+    def write_tx_burst(self, data):
+        data = bytes(data)
+        if not 1 <= len(data) <= 4:
+            raise ValueError("TX burst requires 1-4 bytes")
+        self.command(0x0a, data)
+
+    def read_rx_burst(self, count):
+        if type(count) is not int or not 1 <= count <= 4:
+            raise ValueError("RX burst requires a count from 1 to 4")
+        return self.command(0x0b, bytes((count,)), read=count)
+
     def status(self):
         version, flags, fault, pc, _, _ = self.command(0, read=6)
         if version != 1:

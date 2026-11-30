@@ -21,7 +21,7 @@ module tt_um_davis_lester_protocol_emulator (
 
     wire request;
     wire [7:0] command, length;
-    wire [23:0] payload;
+    wire [31:0] payload;
     wire [63:0] response;
     wire miso, running, fault, tx_ready, rx_valid;
     wire [7:0] pin_out, pin_oe;

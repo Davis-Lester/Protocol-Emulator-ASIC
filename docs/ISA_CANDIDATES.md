@@ -1,6 +1,6 @@
 # Candidate transport and serial execution contract
 
-Status is a review proposal. No candidate RTL, synthesis result or electrical protocol qualification exists. Existing architecture v1 remains the implemented contract.
+The four-byte burst implementation is on local/fifo-burst. Its host contract is documented in ARCHITECTURE.md. Packed serial execution remains a proposal.
 
 ## Burst host commands
 
@@ -12,7 +12,7 @@ For reads, require N available RX bytes at acceptance, snapshot them into a resp
 
 STOP, reset and deselection need the existing pin-release behavior. Reset discards pending requests and responses. A new CS frame discards an incomplete previous request. Capacity/status checks are advisory because the engine may run between commands.
 
-This requires changes to protocol_spi.v's 24-bit request payload and 64-bit response interfaces. Staging and response storage add area beyond FIFO depth. Exact area and concurrent enqueue/dequeue implementation remain design work.
+Four-byte bursts widen the request staging path to 32 bits. The existing 64-bit response snapshot fits the burst response. Larger FIFO and burst depths are analytical cases below.
 
 ## Packed serial candidate
 
@@ -64,7 +64,7 @@ These are command-accounting ceilings. The larger-depth cases assume the extra F
 
 Even unlimited bursts approach only 500,000 duplex wire bits/s at this host rate. A deeper FIFO absorbs interruptions but does not close a sustained 1 Mbit/s duplex demand. Faster qualified host SPI, a streaming duplex command, or local data generation/storage would be required.
 
-## Acceptance before RTL
+## Acceptance for packed serial RTL
 
 1. Specify the version/capability command and all state-reset rules.
 2. Implement a transaction-level reference model with staged requests, RX reservations and a timed host. Check incomplete requests, interrupted replies, retry hazards and concurrent engine accesses.
@@ -72,4 +72,4 @@ Even unlimited bursts approach only 500,000 duplex wire bits/s at this host rate
 4. Measure baseline, burst-only, packed-only and combined candidates with identical workloads, including starvation and worst-case service gaps.
 5. Select the minimum useful FIFO and staging sizes, then estimate synthesized area and timing before full place and route.
 
-The first RTL experiment should be burst transport once its reference-model contract passes. Keep the packed serial instruction as the second independently measurable change.
+The burst implementation provides the transport baseline for a later packed serial experiment.
