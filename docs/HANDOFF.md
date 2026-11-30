@@ -884,3 +884,13 @@ the generic cell counts were 5,386 and 5,899 (+9.5 percent). The count includes
 mapped flop memory and is a structural proxy. CMOS5L area, timing and GDS
 checks require the pinned flow. The KV260 build and board test require the ECE
 environment. SSH from this workspace was denied.
+
+## KV260 job 1800
+
+The user supplied the passing job 1800 transcript from kv260-03 after building
+the 19e9851 burst source package. FPGA Manager reported operating and the demo
+measured 20.022 MHz. FIFO burst checks, four UART patterns, all five SWD
+outcomes and the final A6 UART echo passed. The transcript is saved under
+runs/hardware-checkpoint-1800/job-1800.txt. Executable and bitstream hashes and
+Vivado reports remain pending collection, so build identity relies on the
+reported transfer sequence. ASIC physical qualification remains pending.
