@@ -971,3 +971,21 @@ Regenerating the original standalone RTL replay produced the same vector
 file by SHA-256. The next physical milestone is to connect the controller
 to a packet-engine adapter and verify enumeration on an FPGA with a USB
 transceiver. See [HID enumeration model](../experiments/usb_low_speed/README.md#hid-enumeration-model).
+
+## USB HID packet-engine RTL adapter
+
+Local Codex added the adapter on `local/usb-hid-rtl` from `f5dbbb8`. The
+HID policy waits for an explicit IN ACK event before advancing a transfer
+or applying SET_ADDRESS. The RTL handles EP0 STALL, status OUT and SETUP
+recovery, plus EP1 enable, halt and toggle reset.
+
+Verilator 5.026 lint passed in both modes. The live HID simulation with
+GCC 14.2.0 and Python passed all five host tests at the decoded transceiver
+boundary. Tests cover descriptor reads, report polling and retries, early
+and malformed status OUT, endpoint halt while a report awaits ACK, and bus
+reset. The original RTL replay passed 93 cases and 183 replies over 360,544
+vectors. All 71 Python tests passed.
+
+Run logs are under ignored `runs/hid-rtl-verify/`. The adapter is standalone.
+FPGA implementation of the policy, transceiver hookup, timing and physical
+enumeration remain open. See [the adapter contract and simulation commands](../experiments/usb_low_speed/README.md#rtl-adapter).

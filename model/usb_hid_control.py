@@ -4,8 +4,9 @@ from collections import deque
 from enum import Enum, auto
 from functools import partial
 from struct import pack, unpack
+from typing import Protocol
 
-from .usb_low_speed import Device, MAX_PAYLOAD
+from .usb_low_speed import MAX_PAYLOAD
 
 
 REPORT_DESCRIPTOR = bytes.fromhex(
@@ -33,10 +34,24 @@ class Phase(Enum):
     STATUS_IN = auto()
 
 
-class HidControl:
-    """Service EP0 and publish EP1 reports through the low-speed packet model."""
+class HidPacketPort(Protocol):
+    address: int
 
-    def __init__(self, device: Device, *, vendor_id: int, product_id: int):
+    def take_setup(self) -> bytes | None: ...
+    def take_out(self) -> bytes | None: ...
+    def in_acknowledged(self, endpoint: int) -> bool: ...
+    def queue_in(self, endpoint: int, payload: bytes) -> bool: ...
+    def stall_control(self) -> None: ...
+    def set_control_status_ready(self, ready: bool) -> None: ...
+    def complete_control_read(self) -> None: ...
+    def configure_interrupt_in(self, enabled: bool) -> None: ...
+    def halt_interrupt_in(self, halted: bool) -> None: ...
+
+
+class HidControl:
+    """Service EP0 and publish EP1 reports through the low-speed packet engine."""
+
+    def __init__(self, device: HidPacketPort, *, vendor_id: int, product_id: int):
         self.device = device
         self.device_descriptor = pack(
             "<BBHBBBBHHHBBBB", 18, 1, 0x0200, 0, 0, 0, MAX_PAYLOAD,
@@ -120,34 +135,37 @@ class HidControl:
         self._after_status = after_status
 
     def _service_control_in(self) -> None:
-        if not self.device.in_ready(0):
-            return
-        if self._packets:
-            self.device.queue_in(0, self._packets.popleft())
+        if self._control_in_flight:
+            if not self.device.in_acknowledged(0):
+                return
+            self._control_in_flight = False
+            if not self._packets:
+                if self.phase == Phase.DATA_IN:
+                    self.phase = Phase.STATUS_OUT
+                else:
+                    action = self._after_status
+                    self._reset_control()
+                    if action is not None:
+                        action()
+                return
+
+        if self._packets and self.device.queue_in(0, self._packets[0]):
+            self._packets.popleft()
             self._control_in_flight = True
             if self.phase == Phase.DATA_IN and not self._packets:
                 self.device.set_control_status_ready(True)
-        elif self._control_in_flight:
-            if self.phase == Phase.DATA_IN:
-                self.phase = Phase.STATUS_OUT
-            else:
-                action = self._after_status
-                self._reset_control()
-                if action is not None:
-                    action()
 
     def _service_report(self) -> None:
-        if not self.device.in_ready(1):
-            return
         if self._queued_report is not None:
+            if not self.device.in_acknowledged(1):
+                return
             self._last_report = self._queued_report
             self._queued_report = None
             self._last_report_cycle = self.cycle
         idle_due = self.idle_rate and (
             self.cycle - self._last_report_cycle >= self.idle_rate * IDLE_UNIT_CLOCKS
         )
-        if self.report != self._last_report or idle_due:
-            self.device.queue_in(1, self.report)
+        if (self.report != self._last_report or idle_due) and self.device.queue_in(1, self.report):
             self._queued_report = self.report
 
     def _descriptor(self, kind: int, value: int, index: int) -> bytes | None:

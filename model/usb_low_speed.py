@@ -281,6 +281,8 @@ class Device:
         self._setup = self._out = None
         self._in_slots = [None, None]
         self._in_pid = [PID.DATA0, PID.DATA0]
+        self._in_acked = 0
+        self._control_final_sent = False
         self._out_pid = PID.DATA0
         self._control_stalled = self._interrupt_halted = False
         self._out_token = None
@@ -291,6 +293,9 @@ class Device:
 
     def in_ready(self, endpoint: int) -> bool:
         return self._in_slots[endpoint] is None
+
+    def in_acknowledged(self, endpoint: int) -> bool:
+        return bool(self._in_acked & (1 << endpoint))
 
     def stall_control(self) -> None:
         self._control_stalled = True
@@ -303,6 +308,8 @@ class Device:
     def set_control_status_ready(self, ready: bool) -> None:
         """Limit EP0 OUT to the status stage when running a read-only policy."""
         self._control_status_ready = ready
+        if not ready:
+            self._control_final_sent = False
 
     def configure_interrupt_in(self, enabled: bool) -> None:
         self._interrupt_enabled = enabled
@@ -337,6 +344,7 @@ class Device:
 
     def tick(self, pad: Line) -> Line | None:
         """Advance a clock and return a driven line state or None for release."""
+        self._in_acked = 0
         cycle = self.receiver.cycle + 1
         driving = self._response and cycle > self._launch
         event = self.receiver.tick(Line.J if driving else pad)
@@ -353,6 +361,8 @@ class Device:
             if self._response_endpoint is not None:
                 eop = cycle + (len(self._response) - 1) * BIT_TICKS
                 self._ack = (self._response_endpoint, eop)
+                if self._response_endpoint == 0 and self._control_status_ready:
+                    self._control_final_sent = True
 
         index = (cycle - self._launch) // BIT_TICKS
         if index == len(self._response):
@@ -407,9 +417,10 @@ class Device:
                 self._receive_out(event, packet, token_pid)
         elif packet.pid == PID.ACK and ack is not None:
             endpoint, eop = ack
-            if self._in_window(event.start, eop):
+            if self._in_window(event.start, eop) and self._in_slots[endpoint] is not None:
                 self._in_slots[endpoint] = None
                 self._in_pid[endpoint] = _toggle(self._in_pid[endpoint])
+                self._in_acked |= 1 << endpoint
 
     def _receive_out(self, event: Reception, packet: Packet, token_pid: PID) -> None:
         if token_pid == PID.SETUP:
@@ -419,11 +430,14 @@ class Device:
             self._out = self._in_slots[0] = None
             self._out_pid = self._in_pid[0] = PID.DATA1
             self._control_stalled = False
+            self._control_final_sent = False
         elif self._control_stalled:
             self._schedule(event, STALL_WIRE)
             return
         elif packet.pid == self._out_pid:
-            if self._control_status_ready is False:
+            if self._control_status_ready is not None and not (
+                self._control_status_ready and self._control_final_sent
+            ):
                 self._schedule(event, NAK_WIRE)
                 return
             if self._control_status_ready is True and packet.data:
@@ -434,6 +448,7 @@ class Device:
                 self._schedule(event, NAK_WIRE)
                 return
             self._out = packet.data
+            self._control_final_sent = False
             self._out_pid = _toggle(self._out_pid)
         # A valid duplicate OUT is acknowledged without writing the slot.
         self._schedule(event, ACK_WIRE)

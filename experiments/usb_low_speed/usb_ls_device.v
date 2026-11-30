@@ -1,4 +1,6 @@
-module usb_ls_device (
+module usb_ls_device #(
+    parameter HID_CONTROL = 0
+) (
     input  wire        clk,
     input  wire        rst_n,
     input  wire [1:0]  line_in,
@@ -17,13 +19,22 @@ module usb_ls_device (
     output wire        in_ready,
     input  wire        in_endpoint,
     input  wire [3:0]  in_length,
-    input  wire [63:0] in_payload
+    input  wire [63:0] in_payload,
+    input  wire        control_stall,
+    input  wire        control_status_ready,
+    input  wire        ep1_configure,
+    input  wire        ep1_enable,
+    input  wire        ep1_halt_update,
+    input  wire        ep1_halt,
+    output wire [1:0]  in_available,
+    output reg  [1:0]  in_acked
 );
     localparam [1:0] J = 0;
     localparam [2:0] NONE = 0, EXPECT_OUT = 1, EXPECT_SETUP = 2,
                      EXPECT_ACK0 = 3, EXPECT_ACK1 = 4;
     localparam [3:0] OUT = 4'h1, ACK = 4'h2, DATA0 = 4'h3,
-                     IN = 4'h9, NAK = 4'ha, DATA1 = 4'hb, SETUP = 4'hd;
+                     IN = 4'h9, NAK = 4'ha, DATA1 = 4'hb, SETUP = 4'hd, STALL = 4'he;
+    localparam MANAGED = HID_CONTROL != 0;
 
     wire rx_sop, rx_idle, rx_done, rx_valid;
     wire [3:0] rx_pid, rx_length;
@@ -41,12 +52,25 @@ module usb_ls_device (
     reg [5:0] reply_wait;
     reg [3:0] reply_pid;
     reg reply_has_data, reply_endpoint;
+    reg control_stalled, control_final_sent, ep1_enabled, ep1_halted;
 
     wire match_address = rx_token[6:0] == address;
     wire [3:0] endpoint = rx_token[10:7];
-    wire tx_start = reply_wait == 1 && rx_idle && !drive && !bus_reset;
+    wire ep0_stalled_now = MANAGED && (control_stalled || control_stall);
+    wire ep1_enabled_now = !MANAGED || (ep1_configure ? ep1_enable : ep1_enabled);
+    wire ep1_halted_now = MANAGED && !ep1_configure
+                         && (ep1_halt_update ? ep1_halt : ep1_halted);
+    wire [1:0] discard_in = {
+        MANAGED && (ep1_configure || ep1_halt_update), MANAGED && control_stall
+    };
+    wire discard_reply = reply_has_data && discard_in[reply_endpoint];
+    wire tx_start = reply_wait == 1 && rx_idle && !drive && !bus_reset && !discard_reply;
+    wire token_stalled = endpoint[0] ? ep1_halted_now : ep0_stalled_now;
+    wire token_has_data = in_full[endpoint[0]] && !discard_in[endpoint[0]] && !token_stalled;
 
-    assign in_ready = !in_full[in_endpoint] && in_length <= 8;
+    assign in_available = ~in_full;
+    assign in_ready = in_available[in_endpoint] && in_length <= 8 && !discard_in[in_endpoint]
+                      && (in_endpoint ? ep1_enabled_now && !ep1_halted_now : !ep0_stalled_now);
     usb_ls_rx rx (
         .clk(clk), .rst_n(rst_n), .line_in(drive ? J : line_in),
         .sop(rx_sop), .idle_j(rx_idle), .bus_reset(bus_reset),
@@ -61,6 +85,7 @@ module usb_ls_device (
     );
 
     always @(posedge clk) begin
+        in_acked <= 0;
         if (!rst_n || bus_reset) begin
             transaction <= NONE;
             age <= 0;
@@ -81,6 +106,10 @@ module usb_ls_device (
             reply_pid <= 0;
             reply_has_data <= 0;
             reply_endpoint <= 0;
+            control_stalled <= 0;
+            control_final_sent <= 0;
+            ep1_enabled <= 0;
+            ep1_halted <= 0;
         end else begin
             if (age < 288)
                 age <= age + 1'b1;
@@ -104,22 +133,51 @@ module usb_ls_device (
 
             if (reply_wait != 0)
                 reply_wait <= reply_wait - 1'b1;
-            if (tx_eop && reply_has_data) begin
+            if (!MANAGED || !control_status_ready)
+                control_final_sent <= 0;
+            if (tx_eop && reply_has_data && !discard_reply) begin
                 transaction <= reply_endpoint ? EXPECT_ACK1 : EXPECT_ACK0;
                 // The EOP pulse was registered on the preceding edge.
                 age <= 2;
+                if (MANAGED && !reply_endpoint && control_status_ready)
+                    control_final_sent <= 1;
+            end
+            if (discard_in[0]) begin
+                control_stalled <= 1;
+                in_full[0] <= 0;
+                if (transaction == EXPECT_ACK0)
+                    transaction <= NONE;
+            end
+            if (discard_in[1]) begin
+                in_full[1] <= 0;
+                if (transaction == EXPECT_ACK1)
+                    transaction <= NONE;
+                if (ep1_configure) begin
+                    ep1_enabled <= ep1_enable;
+                    ep1_halted <= 0;
+                    in_toggle[1] <= 0;
+                end else begin
+                    ep1_halted <= ep1_halt;
+                    if (!ep1_halt)
+                        in_toggle[1] <= 0;
+                end
+            end
+            if (discard_reply) begin
+                reply_wait <= 0;
+                reply_has_data <= 0;
             end
             if (rx_done && reply_wait == 0 && !drive) begin
                 transaction <= NONE;
                 if (rx_valid) begin
                     case (rx_pid)
-                        IN: if (match_address && endpoint <= 1) begin
+                        IN: if (match_address && (endpoint == 0 || (endpoint == 1 && ep1_enabled_now))) begin
                             reply_wait <= 63;
                             reply_endpoint <= endpoint[0];
-                            reply_has_data <= in_full[endpoint[0]];
-                            reply_pid <= in_full[endpoint[0]]
-                                       ? (in_toggle[endpoint[0]] ? DATA1 : DATA0)
-                                       : NAK;
+                            reply_has_data <= token_has_data;
+                            if (token_stalled)
+                                reply_pid <= STALL;
+                            else
+                                reply_pid <= token_has_data ? (in_toggle[endpoint[0]] ? DATA1 : DATA0) : NAK;
                         end
                         OUT, SETUP: if (match_address && endpoint == 0) begin
                             transaction <= rx_pid == SETUP ? EXPECT_SETUP : EXPECT_OUT;
@@ -135,6 +193,8 @@ module usb_ls_device (
                                 in_full[0] <= 0;
                                 in_toggle[0] <= 1;
                                 out_toggle <= 1;
+                                control_stalled <= 0;
+                                control_final_sent <= 0;
                                 reply_pid <= ACK;
                                 reply_has_data <= 0;
                                 reply_wait <= 63;
@@ -142,25 +202,38 @@ module usb_ls_device (
                                 reply_pid <= ACK;
                                 reply_has_data <= 0;
                                 reply_wait <= 63;
-                                if ((rx_pid == DATA1) == out_toggle) begin
-                                    if (out_valid) begin
+                                if (ep0_stalled_now) begin
+                                    reply_pid <= STALL;
+                                end else if ((rx_pid == DATA1) == out_toggle) begin
+                                    if (out_valid || (MANAGED && !(control_status_ready && control_final_sent))) begin
                                         reply_pid <= NAK;
+                                    end else if (MANAGED && rx_length != 0) begin
+                                        reply_pid <= STALL;
+                                        control_stalled <= 1;
+                                        in_full[0] <= 0;
                                     end else begin
                                         out_valid <= 1;
                                         out_length <= rx_length;
                                         out_payload <= rx_payload;
                                         out_toggle <= !out_toggle;
+                                        // Status OUT can complete a control read whose last IN ACK was lost.
+                                        if (MANAGED) begin
+                                            in_full[0] <= 0;
+                                            control_final_sent <= 0;
+                                        end
                                     end
                                 end
                             end
                         end
                         ACK: if (sop_in_window) begin
-                            if (transaction == EXPECT_ACK0) begin
+                            if (transaction == EXPECT_ACK0 && in_full[0] && !discard_in[0]) begin
                                 in_full[0] <= 0;
                                 in_toggle[0] <= !in_toggle[0];
-                            end else if (transaction == EXPECT_ACK1) begin
+                                in_acked[0] <= 1;
+                            end else if (transaction == EXPECT_ACK1 && in_full[1] && !discard_in[1]) begin
                                 in_full[1] <= 0;
                                 in_toggle[1] <= !in_toggle[1];
+                                in_acked[1] <= 1;
                             end
                         end
                         default: transaction <= NONE;

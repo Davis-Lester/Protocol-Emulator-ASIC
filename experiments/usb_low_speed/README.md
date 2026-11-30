@@ -75,12 +75,45 @@ the latest report when configured and whenever it changes. An outstanding
 packet stays queued for retransmission until the host ACKs it. An unchanged
 report is repeated only when a nonzero HID idle interval expires.
 
-The host test sends serialized transactions through the packet model,
-compares the response symbols and advances its address after the status
-ACK. A physical adapter will need the packet model's EP0 STALL and
-status-OUT controls, plus EP1 enable, halt and toggle reset. The HDL
-prototype already exposes the address, receive slots, IN-ready signal
-and bus reset. FPGA transceiver and real-host enumeration remain open.
+The host test sends serialized transactions through the packet engine,
+compares the response symbols and advances its address after the status ACK.
+The Verilator harness runs the same host against the RTL and executes
+`HidControl.service()` every simulated 24 MHz clock.
 
 Protocol references are [USB 2.0 Chapters 8 and 9](https://www.usb.org/document-library/usb-20-specification)
 and [HID 1.11 Chapter 7](https://www.usb.org/sites/default/files/hid1_11.pdf).
+
+## RTL adapter
+
+Set `HID_CONTROL=1` when instantiating `usb_ls_device` to use these
+controls. The default mode supports the original packet replay.
+
+| Signal | Contract |
+|---|---|
+| `control_stall` | Pulse high for one clock to stall EP0 IN and OUT. A valid SETUP or bus reset clears the stall. |
+| `control_status_ready` | Assert with the final EP0 data IN commit and hold through status OUT. The engine accepts the status zero-length packet after the final data packet reaches the wire. Status OUT also completes a read whose final IN ACK was lost. |
+| `ep1_configure`, `ep1_enable` | Pulse configure to apply enable, clear halt, discard the queued report and reset the toggle to DATA0. EP1 starts disabled in HID mode. |
+| `ep1_halt_update`, `ep1_halt` | Pulse update to set or clear halt and discard the queued report. Clearing halt resets the toggle to DATA0. Configure takes priority if both commands arrive together. |
+| `in_available[1:0]`, `in_ready` | Per-endpoint empty flags and the acceptance signal for the selected IN commit. A commit transfers on a rising edge with `in_commit && in_ready`. |
+| `in_acked[1:0]` | One-clock pulses for acknowledged IN packets. A slot discarded by setup, reset, or an endpoint command does not pulse ACK. |
+
+On Windows with the MSYS2 UCRT64 Verilator and GCC tools on PATH, build
+and run the live RTL simulation from the checkout root:
+
+```powershell
+$env:VERILATOR_ROOT = 'C:/msys64/ucrt64/share/verilator'
+$out = 'runs/hid-rtl-verify'
+$rtl = 'experiments/usb_low_speed'
+$sources = @("$rtl/usb_ls_device.v", "$rtl/usb_ls_rx.v", "$rtl/usb_ls_tx.v")
+New-Item -ItemType Directory -Force $out | Out-Null
+& "$env:VERILATOR_ROOT/bin/verilator_bin.exe" --cc --top-module usb_ls_device -GHID_CONTROL=1 --Mdir "$out/hid-obj" @sources
+if ($LASTEXITCODE) { throw 'Verilator failed' }
+$generated = Get-ChildItem "$out/hid-obj/*.cpp" | ForEach-Object FullName
+g++ -std=c++20 -shared -O0 -DVL_TIME_CONTEXT "-I$env:VERILATOR_ROOT/include" "-I$env:VERILATOR_ROOT/include/vltstd" "-I$out/hid-obj" "$rtl/hid_sim.cpp" @generated "$env:VERILATOR_ROOT/include/verilated.cpp" "$env:VERILATOR_ROOT/include/verilated_threads.cpp" -o "$out/hid_sim.dll"
+if ($LASTEXITCODE) { throw 'Simulator build failed' }
+python "$rtl/verify_hid_rtl.py" "$out/hid_sim.dll"
+```
+
+The harness uses decoded J, K, SE0 and SE1 symbols at the transceiver
+boundary. FPGA integration still needs a clock and transceiver interface
+and a hardware or firmware implementation of the policy.

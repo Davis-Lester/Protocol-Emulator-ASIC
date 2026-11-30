@@ -30,8 +30,11 @@ class SimulatedHid:
 
 
 class HidControlTests(unittest.TestCase):
+    def make_device(self):
+        return SimulatedHid()
+
     def setUp(self):
-        self.device = SimulatedHid()
+        self.device = self.make_device()
         self.host = Host(self.device)
         self.address = 0
         self.host.idle(16)
@@ -134,19 +137,23 @@ class HidControlTests(unittest.TestCase):
         self.setup(0x80, 6, 0x9900, length=6)
         self.expect_in(STALL)
         self.send_out(0xE1, DATA1, b"", reply=STALL)
+
+        self.device.control.set_report(b"abcdefgh")
+        self.expect_in(data_packet(DATA1, b"abcdefgh"), endpoint=1)
         self.setup(2, 3, 0, index=0x81)
         self.expect_in(data_packet(DATA1, b""), ack=True)
         self.expect_in(STALL, endpoint=1)
         self.setup(0x82, 0, 0, index=0x81, length=2)
         self.expect_read([b"\1\0"])
+        self.device.control.set_report(b"87654321")
         self.setup(2, 1, 0, index=0x81)
         self.expect_in(data_packet(DATA1, b""), ack=True)
-        self.expect_in(data_packet(DATA0, bytes(8)), endpoint=1, ack=True)
+        self.expect_in(data_packet(DATA0, b"87654321"), endpoint=1, ack=True)
         self.setup(0x81, 10, 0, length=1)
         self.expect_read([b"\0"])
         self.setup(1, 11, 0)
         self.expect_in(data_packet(DATA1, b""), ack=True)
-        self.expect_in(data_packet(DATA0, bytes(8)), endpoint=1, ack=True)
+        self.expect_in(data_packet(DATA0, b"87654321"), endpoint=1, ack=True)
 
     def test_control_zlp_and_lost_final_data_ack(self):
         self.set_address()
@@ -157,6 +164,13 @@ class HidControlTests(unittest.TestCase):
         self.expect_read([b"12345678", b""], drop_final_ack=True)
         self.send_out(0xE1, DATA1, b"")  # Repeat status OUT after a lost ACK.
         self.expect_in(NAK)
+        self.setup(0xA1, 1, 0x0100, length=8)
+        self.send_out(0xE1, DATA1, b"", reply=NAK)
+        self.expect_read([b"12345678"])
+        self.setup(0xA1, 1, 0x0100, length=8)
+        self.expect_in(data_packet(DATA1, b"12345678"), ack=True)
+        self.send_out(0xE1, DATA1, b"bad", reply=STALL)
+        self.expect_in(STALL)
         self.setup(0xA1, 1, 0x0100, length=8)
         self.expect_read([b"12345678"])
 

@@ -30,6 +30,8 @@ int main(int argc, char** argv) {
     context.threads(1);
     Vusb_ls_device rtl{&context};
     rtl.in_commit = rtl.setup_take = rtl.out_take = 0;
+    rtl.control_stall = rtl.control_status_ready = 0;
+    rtl.ep1_configure = rtl.ep1_enable = rtl.ep1_halt_update = rtl.ep1_halt = 0;
     unsigned op, line, expected, endpoint, length, address;
     unsigned rows = 0, cases = 0, replies = 0;
     std::uint64_t payload;
