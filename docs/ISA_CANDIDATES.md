@@ -16,6 +16,10 @@ Four-byte bursts widen the request staging path to 32 bits. The existing 64-bit 
 
 ## Packed serial candidate
 
+The [USB and Ethernet review](USB_ETHERNET_REVIEW.md) proposes a common
+sample/launch interface. Evaluate the three timing profiles there before
+assigning the opcode below.
+
 Use a new explicitly selected ISA version. Reserve its opcode 0xE for a serial instruction, replacing that version's CLEAR_RX encoding. Keep all v1 opcode meanings intact under the v1 decoder. Version selection must be stopped-only and must invalidate the committed program. Define the host capability/version command before implementation. No silent interpretation of legacy reserved operands.
 
 Proposed 20-bit operand fields:

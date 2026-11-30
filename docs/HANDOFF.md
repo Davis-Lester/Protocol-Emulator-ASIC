@@ -908,3 +908,11 @@ Vivado reports setup slack +44.197 ns, hold +0.015 ns and pulse width
 Archive payload hashes are saved beside the job transcript.
 Headnode hashes were collected after execution. Association with job 1800
 uses the supplied transcript and transfer history. ASIC GDS review remains pending.
+
+## USB and Ethernet architecture review
+
+The protocol review started from 4eebc99 on local/usb-ethernet-review.
+The first targets are a low-speed USB HID device with an external transceiver
+and a 10 Mb/s raw Ethernet MAC with an external RMII PHY. The review budgets
+timing, pins and packet storage and defines the next model and FPGA checks.
+See [USB_ETHERNET_REVIEW.md](USB_ETHERNET_REVIEW.md).
