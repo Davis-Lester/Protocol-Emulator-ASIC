@@ -20,7 +20,7 @@ module kv260_usb(
     wire drive;
     wire [1:0] line_out;
     wire device_resetn = resetn && control[0] && state == PLAY && !word[24];
-    usb_hid_fixture_device device(.clk(clk), .resetn(device_resetn), .line_in(word[17:16]),
+    usb_hid_device device(.clk(clk), .resetn(device_resetn), .line_in(word[17:16]),
                                   .report(report), .drive(drive), .line_out(line_out));
     // Negative control flips J/K at the monitor on the first driven symbol.
     wire [2:0] actual = drive ? {1'b0, line_out ^ {1'b0,control[1]}} : 3'd4;

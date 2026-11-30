@@ -37,10 +37,10 @@ python experiments/usb_low_speed/make_vectors.py runs/usb-rtl-recovery/vectors.t
 rtl=experiments/usb_low_speed
 out=runs/usb-rtl-recovery
 verilator --lint-only -Wall --top-module usb_ls_device \
-  "$rtl/usb_ls_device.v" "$rtl/usb_ls_rx.v" "$rtl/usb_ls_tx.v"
+  src/usb_ls_device.v src/usb_ls_rx.v src/usb_ls_tx.v
 verilator --cc --exe --build -CFLAGS -DVL_TIME_CONTEXT \
   --top-module usb_ls_device --Mdir "$out/obj" \
-  "$rtl/usb_ls_device.v" "$rtl/usb_ls_rx.v" "$rtl/usb_ls_tx.v" "$PWD/$rtl/replay.cpp"
+  src/usb_ls_device.v src/usb_ls_rx.v src/usb_ls_tx.v "$PWD/$rtl/replay.cpp"
 "$out/obj/Vusb_ls_device" "$out/vectors.txt"
 python -m unittest discover -s verification
 ```
@@ -104,7 +104,7 @@ and run the live RTL simulation from the checkout root:
 $env:VERILATOR_ROOT = 'C:/msys64/ucrt64/share/verilator'
 $out = 'runs/hid-rtl-verify'
 $rtl = 'experiments/usb_low_speed'
-$sources = @("$rtl/usb_ls_device.v", "$rtl/usb_ls_rx.v", "$rtl/usb_ls_tx.v")
+$sources = @("src/usb_ls_device.v", "src/usb_ls_rx.v", "src/usb_ls_tx.v")
 New-Item -ItemType Directory -Force $out | Out-Null
 & "$env:VERILATOR_ROOT/bin/verilator_bin.exe" --cc --top-module usb_ls_device -GHID_CONTROL=1 --Mdir "$out/hid-obj" @sources
 if ($LASTEXITCODE) { throw 'Verilator failed' }

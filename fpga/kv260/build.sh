@@ -17,7 +17,7 @@ vivado -version
 if [[ "$profile" == usb ]]; then
     if [[ -d "$src/usb_generated" ]]; then
         (cd "$src/usb_generated" && sha256sum -c SHA256SUMS)
-        cp "$src/usb_generated/usb_peer_rom.v" "$src/usb_generated/usb_descriptors.vh" "$out/"
+        cp "$src/usb_generated/usb_peer_rom.v" "$out/"
         cat "$src/usb_generated/cases.txt"
     else
         python3 "$src/usb_vectors.py" "$out"

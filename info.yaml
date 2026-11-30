@@ -3,9 +3,9 @@ project:
   title:        "Programmable Protocol Emulator"
   author:       "Davis Lester"
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "SPI-loaded pin engine for timed pulses and UART transmission or reception."
+  description:  "SPI-loaded pin engine with a selectable low-speed USB HID device mode."
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     20000000 # Initial design target; timing closure is not yet verified
+  clock_hz:     24000000 # USB mode; use 20 MHz for the existing engine examples
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"
@@ -20,6 +20,11 @@ project:
     - "protocol_emulator.v"
     - "protocol_spi.v"
     - "protocol_core.v"
+    - "usb_hid_device.v"
+    - "usb_ls_device.v"
+    - "usb_ls_rx.v"
+    - "usb_ls_tx.v"
+    - "usb_report_spi.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
@@ -30,7 +35,7 @@ pinout:
   ui[0]: "HOST_SCK"
   ui[1]: "HOST_MOSI"
   ui[2]: "HOST_CS_N"
-  ui[3]: ""
+  ui[3]: "USB_MODE at reset"
   ui[4]: ""
   ui[5]: ""
   ui[6]: ""
@@ -42,18 +47,18 @@ pinout:
   uo[2]: "FAULT"
   uo[3]: "RX_VALID"
   uo[4]: "TX_READY"
-  uo[5]: ""
+  uo[5]: "USB_MODE_ACTIVE"
   uo[6]: ""
   uo[7]: ""
 
   # Bidirectional pins
-  uio[0]: "P0 / SPI_CS_N"
-  uio[1]: "P1 / SPI_MOSI / UART_TX"
-  uio[2]: "P2 / SPI_MISO / UART_RX / I2C_SCL"
+  uio[0]: "P0 / SPI_CS_N / USB VPO"
+  uio[1]: "P1 / SPI_MOSI / UART_TX / USB VMO"
+  uio[2]: "P2 / SPI_MISO / UART_RX / I2C_SCL / USB OE_N"
   uio[3]: "P3 / SPI_SCK / I2C_SDA"
-  uio[4]: "P4 / GPIO"
-  uio[5]: "P5 / GPIO"
-  uio[6]: "P6 / GPIO"
+  uio[4]: "P4 / GPIO / USB VP"
+  uio[5]: "P5 / GPIO / USB VM"
+  uio[6]: "P6 / GPIO / USB SOFTCON"
   uio[7]: "P7 / GPIO"
 
 # Do not change!

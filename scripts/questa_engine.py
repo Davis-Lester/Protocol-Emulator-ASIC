@@ -22,7 +22,10 @@ def main():
     runs.mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="questa-engine-", dir=runs))
     print(f"Run directory: {directory}", flush=True)
-    rtl = [ROOT / "src" / name for name in ("protocol_emulator.v", "protocol_spi.v", "protocol_core.v")]
+    rtl = [ROOT / "src" / name for name in (
+        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v",
+        "usb_hid_device.v", "usb_ls_device.v", "usb_ls_rx.v", "usb_ls_tx.v", "usb_report_spi.v",
+    )]
     inputs = rtl + [ROOT / name for name in ("test/tb.v", "test/engine_checks.vh",
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
                     "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "model/engine.py",
@@ -33,7 +36,10 @@ def main():
                                             "tools/jtag.py", "test/jtag_controller_checks.vh",
                                             "programs/ps2_rx.asm", "programs/ps2_echo.asm.in", "tools/ps2.py",
                                             "test/ps2_keyboard_checks.vh", "programs/swd_dpidr.asm",
-                                            "programs/swj_select.asm.in", "tools/swd.py", "test/swd_host_checks.vh"))
+                                            "programs/swj_select.asm.in", "tools/swd.py", "test/swd_host_checks.vh",
+                                            "test/usb_hid_checks.vh", "fpga/kv260/usb_vectors.py",
+                                            "model/usb_hid_control.py", "model/usb_low_speed.py",
+                                            "verification/test_usb_hid_control.py", "verification/test_usb_low_speed.py"))
     record = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "git_status": subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True),
               "input_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -65,12 +71,12 @@ def main():
         run("vlog", ["+define+QUESTA_STANDALONE", "+incdir+" + str(ROOT / "test"),
                      *rtl, ROOT / "test/tb.v"], "compile.log")
         output = run("vsim", ["-c", "-onfinish", "stop", "work.tb", "-do",
-                     "onerror {quit -code 1}; run 165 ms; quit -code 0"], "simulate.log")
+                     "onerror {quit -code 1}; run 185 ms; quit -code 0"], "simulate.log")
         if "ENGINE PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
             raise RuntimeError(f"Pin checks did not pass. See {directory / 'simulate.log'}")
         compare(build, expected)
         record["result"] = "PASS"
-        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG scans, PS/2 receive and Echo, SWD DPIDR, and SWJ selection")
+        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG, PS/2, SWD, SWJ and USB HID")
     except (OSError, RuntimeError, ValueError, AssertionError) as exc:
         record["error"] = str(exc)
         print(f"FAIL: {exc}", file=sys.stderr)

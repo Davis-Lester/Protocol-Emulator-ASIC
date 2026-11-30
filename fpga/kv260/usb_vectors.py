@@ -9,10 +9,9 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from verification import test_usb_hid_control as fixture
-from model.usb_hid_control import CONFIGURATION_DESCRIPTOR, HID_DESCRIPTOR, REPORT_DESCRIPTOR
 
 
-def generate(out):
+def capture_traces():
     words = []
     reports = [bytes(8)]
     cases = []
@@ -46,6 +45,11 @@ def generate(out):
                 ticks -= count
         cases.append(f"ROM words {first}-{len(words)-1}: {case.id()}")
     assert len(reports) <= 8 and len(words) < 65536
+    return words, reports, cases
+
+
+def generate(out):
+    words, reports, cases = capture_traces()
     # Synchronous constant ROM. The address stays on the next word until needed.
     with (out / "usb_peer_rom.v").open("w") as f:
         print("module usb_peer_rom(input wire clk, input wire [15:0] addr,"
@@ -63,12 +67,6 @@ def generate(out):
             print(f"3'd{i}: report = 64'h{int.from_bytes(report,'little'):016x};", file=f)
         print("default: report = 0; endcase\nendmodule", file=f)
 
-    with (out / "usb_descriptors.vh").open("w") as f:
-        device = fixture.SimulatedHid().control.device_descriptor
-        for name, data in (("DEVICE", device), ("CONFIG", CONFIGURATION_DESCRIPTOR),
-                           ("HID", HID_DESCRIPTOR), ("REPORT", REPORT_DESCRIPTOR)):
-            print(f"localparam [271:0] {name}_BYTES = 272'h{int.from_bytes(data,'little'):x};", file=f)
-            print(f"localparam [5:0] {name}_LEN = 6'd{len(data)};", file=f)
     print(f"Generated {len(words)} peer words for {len(cases)} HID cases")
     print("\n".join(cases))
 

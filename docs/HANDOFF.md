@@ -1005,3 +1005,29 @@ results cover digital line behavior on a common clock. The ECE Vivado build,
 routed timing, KV260 execution and external USB interoperability are pending.
 This fixture is a standalone USB prototype. The Tiny Tapeout RTL is unchanged.
 See the [KV260 build and submission instructions](../fpga/kv260/README.md).
+
+## ASIC USB integration
+
+Local Codex owns `local/usb-asic` in the isolated USB ASIC worktree. The
+source list now includes the USB device modules used by the FPGA fixture.
+The Tiny Tapeout top selects its mode using `ui[3]` sampled during reset.
+USB mode runs at 24 MHz and exposes digital pins for an external low-speed
+transceiver. Host SPI publishes eight-byte HID reports with a stage and
+commit pair. See [the pinout and host commands](info.md#low-speed-usb-hid-mode).
+
+The earlier GDS at `48f576b` passed for the configured protocol engine. Its
+source list excludes USB. The new branch sets the flow clock period to 41.666 ns.
+Generic Yosys 0.62 synthesis, with memories mapped and design checks enabled,
+reported 10,713 primitive cells versus 5,899 for the baseline. This comparison
+excludes hierarchy markers and uses the generic technology map. CMOS5L mapped
+area, routed timing and physical checks for USB remain pending.
+
+Verilator 5.026 ran the USB portion of the shared pin testbench through all
+five HID scenarios and 10,745 trace words. The test exercised host SPI
+status checks and report updates, USB enumeration, report retries, and pin
+release at reset and deselection. The same test is part of the official RTL
+and gate-level harness. The KV260 UART/SWD control application also passed
+its FIFO burst, UART loopback and SWD cases against the integrated RTL in
+Verilator with the USB strap low. All 71 Python tests passed. The USB pin
+test covers the digital transceiver interface. USB electrical testing remains
+pending.

@@ -1,12 +1,22 @@
-// Board fixture policy for the vendor-defined, eight-byte HID input report.
-module usb_hid_fixture_device(
+`default_nettype none
+
+// Device policy for the vendor-defined, eight-byte HID input report.
+module usb_hid_device(
     input wire clk, resetn,
     input wire [1:0] line_in,
     input wire [63:0] report,
     output wire drive,
     output wire [1:0] line_out
 );
-    `include "usb_descriptors.vh"
+    // Descriptor byte zero is at the least significant end of each constant.
+    localparam [271:0] DEVICE_BYTES = 272'h10000000100567812340800000002000112;
+    localparam [5:0] DEVICE_LEN = 6'd18;
+    localparam [271:0] CONFIG_BYTES = 272'ha000803810507001522010001112109000000030100000409328000010100220209;
+    localparam [5:0] CONFIG_LEN = 6'd34;
+    localparam [271:0] HID_BYTES = 272'h1522010001112109;
+    localparam [5:0] HID_LEN = 6'd9;
+    localparam [271:0] REPORT_BYTES = 272'hc002810895087500ff260015020901a10109ff0006;
+    localparam [5:0] REPORT_LEN = 6'd21;
     wire bus_reset, setup_valid, out_valid, ready;
     wire [63:0] setup_packet;
     wire [1:0] acked;

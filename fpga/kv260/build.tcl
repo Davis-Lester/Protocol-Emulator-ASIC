@@ -14,22 +14,19 @@ proc build {out root profile} {
         set mhz 24
         set width 3
         set initial 0x00000000
-        set_property include_dirs [list $out] [current_fileset]
-        add_files -norecurse [file join $out usb_descriptors.vh]
         add_files -norecurse [file join $out usb_peer_rom.v]
-        foreach name {usb_ls_rx usb_ls_tx usb_ls_device} {
-            add_files -norecurse [file join $root experiments usb_low_speed $name.v]
-        }
-        add_files -norecurse [file join $root fpga kv260 usb_hid_fixture_device.v]
     } else {
         set fixture kv260_uart
         set mhz 20
         set width 9
         set initial 0x00000004
-        foreach name {protocol_core protocol_spi protocol_emulator} {
+        foreach name {protocol_core protocol_spi protocol_emulator usb_report_spi} {
             add_files -norecurse [file join $root src $name.v]
         }
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
+    }
+    foreach name {usb_hid_device usb_ls_rx usb_ls_tx usb_ls_device} {
+        add_files -norecurse [file join $root src $name.v]
     }
     add_files -norecurse [file join $root fpga kv260 $fixture.v]
     update_compile_order -fileset sources_1

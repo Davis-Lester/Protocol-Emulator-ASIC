@@ -8,7 +8,12 @@ reg was_running = 0;
 integer trace_file, trace_cycle;
 reg [23:0] program_words [0:6];
 reg [23:0] uart_words [0:12];
-always #25 clk = ~clk;
+reg usb_clock = 0;
+always begin
+    if (usb_clock) #20.833;
+    else #25;
+    clk = ~clk;
+end
 
 // Row zero is the edge that accepted START. First instruction retires on row 1.
 always @(negedge clk) begin
@@ -171,6 +176,7 @@ endtask
 `include "jtag_controller_checks.vh"
 `include "ps2_keyboard_checks.vh"
 `include "swd_host_checks.vh"
+`include "usb_hid_checks.vh"
 
 integer i;
 reg discard_bit;
@@ -385,6 +391,7 @@ initial begin
     run_ps2_keyboard;
     run_ps2_echo;
     run_swd_dpidr;
+    run_usb_hid;
     $display("ENGINE PIN CHECKS PASSED");
     tests_done = 1;
 `ifdef QUESTA_STANDALONE

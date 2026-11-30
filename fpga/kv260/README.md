@@ -8,8 +8,7 @@ HID mode, a synthesizable device controller, and a scripted host. All USB
 signals stay inside the FPGA. The Arm executable uses the scheduler-staged
 firmware and the existing `kv260-mmio` mapping. The build prints two SCP
 commands that use distinct USB filenames on the headnode.
-The source bundle includes the checked ROM and descriptors. Building directly
-from Git regenerates them with Python 3.10 or later.
+The build generates the checked host ROM with Python 3.10 or later.
 
 ```sh
 kv-submit -s ./usb_hid_demo -b ./usb_hid_demo.bin
@@ -40,8 +39,8 @@ mkdir -p "$out"
 python3 fpga/kv260/usb_vectors.py "$out"
 verilator --cc --exe --build --top-module kv260_usb --Mdir "$out/obj" \
   -I"$out" -CFLAGS "-DKV260_USB -DVL_TIME_CONTEXT" \
-  fpga/kv260/kv260_usb.v fpga/kv260/usb_hid_fixture_device.v \
-  "$out/usb_peer_rom.v" experiments/usb_low_speed/usb_ls_*.v \
+  fpga/kv260/kv260_usb.v src/usb_hid_device.v \
+  "$out/usb_peer_rom.v" src/usb_ls_*.v \
   "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/usb_demo.cpp"
 "$out/obj/Vkv260_usb"
 ```
