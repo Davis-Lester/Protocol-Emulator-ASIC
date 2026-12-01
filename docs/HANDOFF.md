@@ -1001,9 +1001,12 @@ The Arm application starts the replay and reads the monitor through AXI GPIO.
 All 71 Python tests passed. Verilator 5.026 simulated the final synchronous
 ROM, device RTL and C++ board control program. Fault injection triggered at
 ROM word 113. The clean replay passed through the final word, 10744. These
-results cover digital line behavior on a common clock. The ECE Vivado build,
-routed timing, KV260 execution and external USB interoperability are pending.
-This fixture is a standalone USB prototype. The Tiny Tapeout RTL is unchanged.
+results cover digital line behavior on a common clock. Scheduler job 1809
+reproduced both results on kv260-12 at 23.999 MHz. The archived executable
+and bitstream matched the build manifest and subsequently collected headnode
+hashes. Vivado 2025.2.1 reported +34.141 ns setup and +0.005 ns hold slack.
+The fixture exercises the digital link inside the FPGA. External USB
+interoperability remains pending.
 See the [KV260 build and submission instructions](../fpga/kv260/README.md).
 
 ## ASIC USB integration
