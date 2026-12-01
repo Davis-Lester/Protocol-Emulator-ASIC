@@ -20,6 +20,9 @@ module usb_hid_device(
     wire bus_reset, setup_valid, out_valid, ready;
     wire [63:0] setup_packet;
     wire [1:0] acked;
+    wire [3:0] unused_out_length;
+    wire [63:0] unused_out_payload;
+    wire [1:0] unused_in_available;
     reg [6:0] address, pending_address;
     reg change_address, configured, halted;
     reg [7:0] idle_rate;
@@ -101,10 +104,12 @@ module usb_hid_device(
         .clk(clk), .rst_n(resetn), .line_in(line_in), .address(address),
         .drive(drive), .line_out(line_out), .bus_reset(bus_reset),
         .setup_valid(setup_valid), .setup_take(setup_valid), .setup_payload(setup_packet),
-        .out_valid(out_valid), .out_take(out_valid), .out_length(), .out_payload(),
+        .out_valid(out_valid), .out_take(out_valid),
+        .out_length(unused_out_length), .out_payload(unused_out_payload),
         .in_commit(commit0 || commit1), .in_endpoint(!commit0), .in_ready(ready),
         .in_length(commit0 ? chunk : 4'd8), .in_payload(commit0 ? bytes_left[63:0] : report),
-        .in_available(), .in_acked(acked), .control_stall(setup_valid && action == REJECT),
+        .in_available(unused_in_available), .in_acked(acked),
+        .control_stall(setup_valid && action == REJECT),
         .control_status_ready(final_data), .ep1_configure(configure), .ep1_enable(enable_value),
         .ep1_halt_update(halt_update), .ep1_halt(request == 3)
     );
