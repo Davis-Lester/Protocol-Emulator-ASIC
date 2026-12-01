@@ -1075,3 +1075,19 @@ an eight-byte report. The pin sweep uses this helper with a simulated SPI
 link. All 75 Python tests passed, including response errors and retry.
 See the [host helper](../tools/README.md#usb-hid-reports) and
 [ASIC pin timing harness](../experiments/usb_low_speed/README.md#asic-pin-timing).
+
+## Ethernet RMII reference model
+
+Local Codex owns `local/ethernet-rmii-model` based on the USB review
+branch. The model advances on individual 50 MHz reference-clock ticks
+and uses separate transmit and receive packet slots for 64 to 128-byte
+frames including FCS. It pads short TX frames, emits preamble and SFD,
+computes Ethernet CRC-32, holds each dibit for ten ticks and enforces the
+480-tick transmit gap. The receiver uses synchronous RX_DV and publishes
+frames after validating the end boundary, length and FCS.
+
+Eight Ethernet tests passed using independent PHY traces and CRC checks.
+They cover all ten receive start offsets at minimum and maximum frame
+lengths, malformed frames and recovery, buffer occupancy, reset, and
+overlapping TX and RX. The full Python regression passed all 83 tests.
+See [the model contract](../experiments/ethernet_rmii/README.md).
