@@ -25,6 +25,7 @@ def main():
     rtl = [ROOT / "src" / name for name in (
         "protocol_emulator.v", "protocol_spi.v", "protocol_core.v",
         "usb_hid_device.v", "usb_ls_device.v", "usb_ls_rx.v", "usb_ls_tx.v", "usb_report_spi.v",
+        "rmii_mac.v", "rmii_packet_spi.v",
     )]
     inputs = rtl + [ROOT / name for name in ("test/tb.v", "test/engine_checks.vh",
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
@@ -37,7 +38,7 @@ def main():
                                             "programs/ps2_rx.asm", "programs/ps2_echo.asm.in", "tools/ps2.py",
                                             "test/ps2_keyboard_checks.vh", "programs/swd_dpidr.asm",
                                             "programs/swj_select.asm.in", "tools/swd.py", "test/swd_host_checks.vh",
-                                            "test/usb_hid_checks.vh", "fpga/kv260/usb_vectors.py",
+                                            "test/usb_hid_checks.vh", "test/rmii_checks.vh", "fpga/kv260/usb_vectors.py",
                                             "model/usb_hid_control.py", "model/usb_low_speed.py",
                                             "verification/test_usb_hid_control.py", "verification/test_usb_low_speed.py"))
     record = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
@@ -76,7 +77,7 @@ def main():
             raise RuntimeError(f"Pin checks did not pass. See {directory / 'simulate.log'}")
         compare(build, expected)
         record["result"] = "PASS"
-        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG, PS/2, SWD, SWJ and USB HID")
+        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG, PS/2, SWD, SWJ, USB HID and Ethernet RMII")
     except (OSError, RuntimeError, ValueError, AssertionError) as exc:
         record["error"] = str(exc)
         print(f"FAIL: {exc}", file=sys.stderr)

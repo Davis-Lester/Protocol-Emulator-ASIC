@@ -29,8 +29,8 @@ and compares every output edge to the Python reference.
 ## Low-speed USB HID mode
 
 Select USB with `ui[3]` high while clocking reset low. Supply a 24 MHz
-system clock for this mode. Use `ui[3]` low and 20 MHz for the engine
-examples, which count system-clock ticks. The chip latches the mode during
+system clock for this mode. Drive both `ui[3]` and `ui[4]` low and use
+20 MHz for the engine examples, which count system-clock ticks. The chip latches the mode during
 reset. In USB mode `uo[5]` indicates the mode is active and `uo[0]` still
 returns host SPI responses.
 
@@ -54,6 +54,15 @@ response length. Status is 0 for success, 1 for an unknown USB-mode
 command, 2 for a length other than four, or 3 for a commit without a staged
 first half. A USB retry repeats the pending report until acknowledged.
 On ASIC reset the report returns to eight zero bytes.
+
+## 10 Mb/s Ethernet RMII mode
+
+Select RMII with `ui[3]` low and `ui[4]` high during reset. Supply the
+ASIC and an external PHY with a common 50 MHz reference. The MAC uses the
+PHY's synchronous RX_DV and exchanges 64–128 byte frames including FCS.
+Host SPI stages and commits each TX packet and reads and releases each
+validated RX packet. `uo[6]` indicates that RMII mode is active.
+See the [RMII pinout and SPI commands](../experiments/ethernet_rmii/README.md#integrated-asic-mode).
 
 ## External hardware
 

@@ -1120,3 +1120,41 @@ packet-slot bridge, followed by a 20 ns timing run with RMII I/O
 constraints and the retained protocol modes. Physical timing and external
 PHY interoperability remain open.
 See [the standalone RTL contract and replay](../experiments/ethernet_rmii/README.md#standalone-rtl).
+
+## ASIC RMII integration and 50 MHz feasibility
+
+Local Codex integrated the reviewed standalone MAC on
+`local/ethernet-rmii-integration`. The experimental ASIC selects engine,
+USB, or RMII while reset is asserted. The shared SPI target supplies
+staged TX writes of one to four bytes, explicit commit and abort, and
+validated RX read, seek, and release. The RMII pins follow the
+architecture review, including the PHY's synchronous RX_DV.
+
+The direct Verilator 5.026 top-level regression passed SPI staging,
+commit, readback and release, overlapping TX and RX, and FCS rejection.
+It also checked USB mode priority and the engine's SPI status after
+returning to engine mode. All 83 Python tests passed. The 50 MHz RMII
+scenario in the shared pin harness passed separately, including all TX
+append sizes, partial-CS rejection, RX drop reporting and recovery, and
+pin release during deselection.
+
+Yosys 0.62 mapped both full tops against the same verified typical
+CMOS5L Liberty from revision 89d42ee6. Both mapped netlists independently
+passed the structural checks. The mapped integration also passed the
+direct pin regression using functional models generated from the same Liberty.
+
+| Build | Mapped cells | Cell area in square micrometers |
+| --- | ---: | ---: |
+| USB and engine baseline | 11,720 | 233,861.3802 |
+| USB, engine and RMII | 19,190 | 421,598.4444 |
+| Increase | 7,470 | 187,737.0642 |
+
+The 20 ns feasibility configuration keeps the 8×4 allocation and times
+the combined top. Both PNR and sign-off SDC use the four RX and three TX
+port delays for a common-clock DP83848I-class PHY. Tcl smoke checks
+verified the script and port arguments. The extra 0.5 ns per bound is a
+provisional external path budget. Linux PNR was unavailable to this
+Windows session, so routed timing, congestion, fanout, DRC and
+precheck remain pending. Run the official GDS action on this branch and
+inspect separate RMII RX and TX setup and hold paths at each corner.
+See [RMII mode and timing](../experiments/ethernet_rmii/README.md#integrated-asic-mode).

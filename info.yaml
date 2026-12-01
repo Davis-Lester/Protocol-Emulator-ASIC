@@ -3,9 +3,9 @@ project:
   title:        "Programmable Protocol Emulator"
   author:       "Davis Lester"
   discord:      ""      # Your discord username, for communication and automatically assigning you a Tapeout role (optional)
-  description:  "SPI-loaded pin engine with a selectable low-speed USB HID device mode."
+  description:  "SPI-loaded pin engine with selectable low-speed USB HID and 10 Mb/s Ethernet RMII modes."
   language:     "Verilog" # other examples include SystemVerilog, Amaranth, VHDL, etc
-  clock_hz:     24000000 # USB mode; use 20 MHz for the existing engine examples
+  clock_hz:     50000000 # RMII; use 24 MHz for USB and 20 MHz for the engine examples
 
   # How many tiles your design occupies? A single tile is about 202x155 uM.
   tiles: "8x4"
@@ -25,6 +25,8 @@ project:
     - "usb_ls_rx.v"
     - "usb_ls_tx.v"
     - "usb_report_spi.v"
+    - "rmii_mac.v"
+    - "rmii_packet_spi.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
@@ -36,7 +38,7 @@ pinout:
   ui[1]: "HOST_MOSI"
   ui[2]: "HOST_CS_N"
   ui[3]: "USB_MODE at reset"
-  ui[4]: ""
+  ui[4]: "RMII_MODE at reset"
   ui[5]: ""
   ui[6]: ""
   ui[7]: ""
@@ -45,20 +47,20 @@ pinout:
   uo[0]: "HOST_MISO"
   uo[1]: "RUNNING"
   uo[2]: "FAULT"
-  uo[3]: "RX_VALID"
-  uo[4]: "TX_READY"
+  uo[3]: "RX_VALID / RMII_RX_PENDING"
+  uo[4]: "TX_READY / RMII_TX_SLOT_READY"
   uo[5]: "USB_MODE_ACTIVE"
-  uo[6]: ""
+  uo[6]: "RMII_MODE_ACTIVE"
   uo[7]: ""
 
   # Bidirectional pins
-  uio[0]: "P0 / SPI_CS_N / USB VPO"
-  uio[1]: "P1 / SPI_MOSI / UART_TX / USB VMO"
-  uio[2]: "P2 / SPI_MISO / UART_RX / I2C_SCL / USB OE_N"
-  uio[3]: "P3 / SPI_SCK / I2C_SDA"
-  uio[4]: "P4 / GPIO / USB VP"
-  uio[5]: "P5 / GPIO / USB VM"
-  uio[6]: "P6 / GPIO / USB SOFTCON"
+  uio[0]: "P0 / SPI_CS_N / USB VPO / RMII TXD0"
+  uio[1]: "P1 / SPI_MOSI / UART_TX / USB VMO / RMII TXD1"
+  uio[2]: "P2 / SPI_MISO / UART_RX / I2C_SCL / USB OE_N / RMII TX_EN"
+  uio[3]: "P3 / SPI_SCK / I2C_SDA / RMII RXD0"
+  uio[4]: "P4 / GPIO / USB VP / RMII RXD1"
+  uio[5]: "P5 / GPIO / USB VM / RMII RX_DV"
+  uio[6]: "P6 / GPIO / USB SOFTCON / RMII RX_ER"
   uio[7]: "P7 / GPIO"
 
 # Do not change!

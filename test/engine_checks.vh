@@ -9,8 +9,10 @@ integer trace_file, trace_cycle;
 reg [23:0] program_words [0:6];
 reg [23:0] uart_words [0:12];
 reg usb_clock = 0;
+reg rmii_clock = 0;
 always begin
-    if (usb_clock) #20.833;
+    if (rmii_clock) #10;
+    else if (usb_clock) #20.833;
     else #25;
     clk = ~clk;
 end
@@ -42,14 +44,14 @@ endtask
 
 task select_host;
     begin
-        ui_in = 0;
+        ui_in[2:0] = 0;
         wait_half;
     end
 endtask
 
 task release_host;
     begin
-        ui_in = 4;
+        ui_in[2:0] = 4;
         wait_half;
         if (uo_out[0] !== 0) fail("MISO active after CS release");
     end
@@ -177,6 +179,7 @@ endtask
 `include "ps2_keyboard_checks.vh"
 `include "swd_host_checks.vh"
 `include "usb_hid_checks.vh"
+`include "rmii_checks.vh"
 
 integer i;
 reg discard_bit;
@@ -392,6 +395,7 @@ initial begin
     run_ps2_echo;
     run_swd_dpidr;
     run_usb_hid;
+    run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
     tests_done = 1;
 `ifdef QUESTA_STANDALONE

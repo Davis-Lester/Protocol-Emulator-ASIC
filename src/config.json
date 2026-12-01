@@ -16,8 +16,8 @@
   "PL_TARGET_DENSITY_PCT": 60,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "USB prototype clock: 24 MHz. Round the period down to picoseconds.",
-  "CLOCK_PERIOD": 41.666,
+  "//": "RMII feasibility run with a 50 MHz reference clock and all three modes timed.",
+  "CLOCK_PERIOD": 20,
 
   "//": "The routed CMOS5L clock buffers have a fanout limit of eight.",
   "//": "Use four-sink clusters to leave room for CTS balancing loads. Insert",
