@@ -45,6 +45,11 @@ module tt_um_davis_lester_protocol_emulator (
     assign usb_out = {1'b0, 1'b1, 3'b000, !usb_drive,
                       line_out[1] == line_out[0], line_out[0]};
     wire rmii_active = active && rmii_mode;
+    // Capture synchronous PHY inputs together before decode and packet storage.
+    reg [3:0] rmii_inputs;
+    always @(posedge clk)
+        if (!rmii_active) rmii_inputs <= 0;
+        else rmii_inputs <= uio_in[6:3];
     wire [63:0] rmii_response;
     wire rmii_tx_en, rmii_tx_ready, rmii_tx_busy, rmii_tx_done;
     wire rmii_tx_write, rmii_tx_commit, rmii_tx_abort, rmii_rx_release, rmii_rx_pending;
@@ -65,8 +70,8 @@ module tt_um_davis_lester_protocol_emulator (
         .rx_release(rmii_rx_release), .rx_index(rmii_rx_index)
     );
     rmii_mac rmii (
-        .clk(clk), .rst_n(rmii_active), .rx_dv(uio_in[5]), .rxd(uio_in[4:3]),
-        .rx_er(uio_in[6]), .tx_en(rmii_tx_en), .txd(rmii_txd),
+        .clk(clk), .rst_n(rmii_active), .rx_dv(rmii_inputs[2]), .rxd(rmii_inputs[1:0]),
+        .rx_er(rmii_inputs[3]), .tx_en(rmii_tx_en), .txd(rmii_txd),
         .tx_write(rmii_tx_write), .tx_data(rmii_tx_data), .tx_commit(rmii_tx_commit),
         .tx_abort(rmii_tx_abort), .tx_ready(rmii_tx_ready), .tx_busy(rmii_tx_busy),
         .tx_done(rmii_tx_done), .tx_commit_error(_unused_rmii_commit_error),

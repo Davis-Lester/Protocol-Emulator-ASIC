@@ -1158,3 +1158,17 @@ Windows session, so routed timing, congestion, fanout, DRC and
 precheck remain pending. Run the official GDS action on this branch and
 inspect separate RMII RX and TX setup and hold paths at each corner.
 See [RMII mode and timing](../experiments/ethernet_rmii/README.md#integrated-asic-mode).
+
+## RMII first routed timing repair
+
+The uploaded GDS_logs.zip completed routing, Magic DRC, LVS and antenna
+checks. All three corners reported zero slew, capacitance and fanout
+violations. Slow setup was -1.506965 ns from RX_DV into MAC decode and
+storage. Fast hold failed on three output ports, worst -0.082879 ns.
+Routed standard-cell area was 764078 square micrometers, utilization 63.24%.
+
+The repair captures all four synchronous PHY inputs together before the
+MAC, adding one reference-clock tick of receive latency. Output buffering
+is enabled and global-route hold repair reserves 150 ps. The 20 ns clock
+and PHY I/O constraints are preserved. These changes require another
+routed run to establish closure.
