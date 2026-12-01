@@ -1091,3 +1091,32 @@ They cover all ten receive start offsets at minimum and maximum frame
 lengths, malformed frames and recovery, buffer occupancy, reset, and
 overlapping TX and RX. The full Python regression passed all 83 tests.
 See [the model contract](../experiments/ethernet_rmii/README.md).
+
+## Standalone 10 Mb/s Ethernet RTL
+
+Local Codex implemented and verified the full-duplex RMII MAC on
+`local/ethernet-rmii-rtl`. It runs on a single 50 MHz reference clock
+with synchronous RX_DV, separate byte-wide packet slots and streaming
+CRC-32. The ASIC source list and existing protocol modes are unchanged.
+
+Verilator 5.026 reported no lint warnings. The RTL matched the Python
+reference on all 203,923 replayed clocks, including concurrent traffic,
+registered slot readback, the 480-tick gap, all ten RX alignments at both
+frame limits, and each drop code. All 83 Python regression tests passed.
+
+Yosys 0.62 generic synthesis passed its structural check with 5,974
+cells and 2,183 flip-flops, including 2,016 packet-storage bits. A
+standalone mapping estimate using the pinned CMOS5L typical Liberty at
+89d42ee6 totals 181,128 square micrometers from 2,183 mapped flops and
+4,743 ABC-mapped combinational cells. YoWASP emitted the ABC BLIF and
+stopped before reintegrating it, so the estimate comes from the counted
+cells and their Liberty areas. A Yosys SAT proof verified that the ABC
+output matches the extracted pre-map logic for all defined inputs. The
+estimate excludes placement, clock-tree,
+routing, tie and physical cells.
+
+The next integration experiment needs a pin assignment and an SPI
+packet-slot bridge, followed by a 20 ns timing run with RMII I/O
+constraints and the retained protocol modes. Physical timing and external
+PHY interoperability remain open.
+See [the standalone RTL contract and replay](../experiments/ethernet_rmii/README.md#standalone-rtl).
