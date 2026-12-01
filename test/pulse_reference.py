@@ -12,6 +12,7 @@ from tools.i2c import program as i2c_program, transaction
 from tools.swd import read_dpidr, SWDError, swj_program, swj_select_tokens
 from tools.ps2 import echo_program
 from tools.jtag import decode_scan, reset_to_idle, scan
+from fpga.kv260.usb_vectors import capture_traces
 
 # Independent target captures 0101 in IR, has a 13-bit data register at IR=2,
 # and shifts BYPASS through one stage. Each tuple includes expected scan-out.
@@ -30,6 +31,11 @@ def prepare(directory):
     if len(words) != 7:
         raise ValueError("Update the pulse testbench for the new program length")
     directory.mkdir(parents=True, exist_ok=True)
+    usb_words, usb_reports, _ = capture_traces()
+    with (directory / "usb_hid_trace.txt").open("w") as trace:
+        for word in usb_words:
+            report = usb_reports[(word >> 21) & 7]
+            print(f"{word:07x} {int.from_bytes(report, 'little'):016x}", file=trace)
     (directory / "pulse.hex").write_text(hex_text(words))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:

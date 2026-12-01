@@ -3,14 +3,15 @@
 module protocol_core (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
-    input wire [23:0] payload, output wire [63:0] response,
+    input wire [31:0] payload, output wire [63:0] response,
     input wire [7:0] pin_in, output wire rx_valid,
     output reg running, output wire fault, output wire tx_ready,
     output wire [7:0] pin_out, output wire [7:0] pin_oe
 );
     localparam STATUS = 8'h00, STOP = 8'h01, BEGIN_LOAD = 8'h02,
                WRITE_WORD = 8'h03, COMMIT_LOAD = 8'h04, CONFIG_OD = 8'h05,
-               START = 8'h06, WRITE_TX = 8'h07, READ_RX = 8'h08, CLEAR = 8'h09;
+               START = 8'h06, WRITE_TX = 8'h07, READ_RX = 8'h08, CLEAR = 8'h09,
+               WRITE_TX_BURST = 8'h0a, READ_RX_BURST = 8'h0b;
     localparam OK = 8'd0, BAD_COMMAND = 8'd1, BAD_LENGTH = 8'd2,
                BAD_STATE = 8'd3, BAD_COUNT = 8'd4, FIFO_FULL = 8'd5, FIFO_EMPTY = 8'd6;
     reg [23:0] memory [0:63];
@@ -43,6 +44,9 @@ module protocol_core (
     assign pin_out = out_latch & ~od_mask;
     assign pin_oe = oe_latch & ~(out_latch & od_mask);
 
+    wire [2:0] write_count = command == WRITE_TX ? 3'd1 : length[2:0];
+    wire [2:0] read_count = command == READ_RX ? 3'd1 : payload[2:0];
+    wire [2:0] tx_free = 3'd4 - tx_count;
     reg [7:0] status;
     always @* begin
         status = OK;
@@ -73,23 +77,39 @@ module protocol_core (
                 if (length != 0) status = BAD_LENGTH;
                 else if (!rx_valid) status = FIFO_EMPTY;
             end
+            WRITE_TX_BURST: begin
+                if (length == 0 || length > 4) status = BAD_LENGTH;
+                else if (write_count > tx_free) status = FIFO_FULL;
+            end
+            READ_RX_BURST: begin
+                if (length != 1) status = BAD_LENGTH;
+                else if (payload[7:0] == 0 || payload[7:0] > 4) status = BAD_COUNT;
+                else if (read_count > rx_count) status = FIFO_EMPTY;
+            end
             default: status = BAD_COMMAND;
         endcase
     end
     // STATUS snapshots state on the last request bit, before that edge executes.
     wire [7:0] flags = {4'b0, tx_ready, rx_valid, fault, running};
+    wire [7:0] rx_first = rx_fifo[rx_head];
+    wire [1:0] rx_next = rx_head + 2'd1;
+    wire [1:0] rx_next2 = rx_head + 2'd2;
+    wire [1:0] rx_next3 = rx_head + 2'd3;
+    wire [7:0] rx_second = read_count >= 2 ? rx_fifo[rx_next] : 8'd0;
+    wire [7:0] rx_third = read_count >= 3 ? rx_fifo[rx_next2] : 8'd0;
+    wire [7:0] rx_fourth = read_count == 4 ? rx_fifo[rx_next3] : 8'd0;
     assign response = (command == STATUS && status == OK)
                     ? {OK, 8'd6, 8'd1, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
-                    : (command == READ_RX && status == OK)
-                    ? {OK, 8'd1, rx_fifo[rx_head], 40'b0}
+                    : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
+                    ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : {status, 56'b0};
     wire accept = request && status == OK;
     // Reset clears loading and word_count, which reject WRITE_WORD requests.
     // Memory contents are retained until overwritten by a new complete load.
     always @(posedge clk)
         if (accept && command == WRITE_WORD)
-            memory[write_index[5:0]] <= payload;
+            memory[write_index[5:0]] <= payload[23:0];
 
     wire [23:0] word = memory[pc[5:0]];
     wire [3:0] opcode = word[23:20];
@@ -114,10 +134,20 @@ module protocol_core (
     end
 
     wire [6:0] target = {1'b0, word[5:0]};
-    wire push = accept && command == WRITE_TX;
+    wire push = accept && (command == WRITE_TX || command == WRITE_TX_BURST);
+    // The SPI receiver right-aligns staged bytes. Align the oldest at the MSB.
+    reg [31:0] tx_bytes;
+    always @* begin
+        case (write_count)
+            3'd1: tx_bytes = {payload[7:0], 24'd0};
+            3'd2: tx_bytes = {payload[15:0], 16'd0};
+            3'd3: tx_bytes = {payload[23:0], 8'd0};
+            default: tx_bytes = payload;
+        endcase
+    end
     wire tx_available = tx_count != 0 || push;
     wire last_check = delay_left == 1 || (delay_left == 0 && word[15:0] == 1);
-    wire rx_pop = accept && command == READ_RX;
+    wire rx_pop = accept && (command == READ_RX || command == READ_RX_BURST);
     wire rx_space = rx_count < 4 || rx_pop;
     wire pin_match = pins[word[19:17]] == word[16];
     wire branch_taken = pins[word[9:7]] == word[6];
@@ -139,8 +169,15 @@ module protocol_core (
     wire rx_push = running && opcode == 11 && exec_fault == 0 && !stopping && rx_space;
     always @(posedge clk)
         if (rx_push) rx_fifo[rx_tail] <= rx_shift;
-    always @(posedge clk)
-        if (push) tx_fifo[tx_tail] <= payload[7:0];
+    // Each physical slot has a single write port. Two-bit offsets wrap at 4.
+    genvar slot;
+    generate for (slot = 0; slot < 4; slot = slot + 1) begin : tx_write
+        localparam [1:0] SLOT = slot;
+        wire [1:0] offset = SLOT - tx_tail;
+        always @(posedge clk)
+            if (push && {1'b0, offset} < write_count)
+                tx_fifo[slot] <= tx_bytes[{~offset, 3'b000} +: 8];
+    end endgenerate
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
@@ -159,19 +196,11 @@ module protocol_core (
             tx_count <= 0;
         end else begin
             if (rx_push) rx_tail <= rx_tail + 1'b1;
-            if (rx_pop) rx_head <= rx_head + 1'b1;
-            case ({rx_push, rx_pop})
-                2'b10: rx_count <= rx_count + 1'b1;
-                2'b01: rx_count <= rx_count - 1'b1;
-                default: ;
-            endcase
-            if (push) tx_tail <= tx_tail + 1'b1;
+            if (rx_pop) rx_head <= rx_head + read_count[1:0];
+            rx_count <= rx_count + {2'b0, rx_push} - (rx_pop ? read_count : 3'd0);
+            if (push) tx_tail <= tx_tail + write_count[1:0];
             if (pop) tx_head <= tx_head + 1'b1;
-            case ({push, pop})
-                2'b10: tx_count <= tx_count + 1'b1;
-                2'b01: tx_count <= tx_count - 1'b1;
-                default: ;
-            endcase
+            tx_count <= tx_count + (push ? write_count : 3'd0) - {2'b0, pop};
         end
     end
     always @(posedge clk or negedge rst_n) begin
@@ -225,7 +254,7 @@ module protocol_core (
                     if ((opcode == 4 && pin_match) || (opcode == 8 && tx_available) ||
                         (opcode == 11 && rx_space)) begin
                         if (opcode == 8)
-                            tx_shift <= tx_count == 0 ? payload[7:0] : tx_fifo[tx_head];
+                            tx_shift <= tx_count == 0 ? tx_bytes[31:24] : tx_fifo[tx_head];
                         delay_left <= 0;
                         pc <= pc + 1'b1;
                     end else if (word[15:0] != 0) begin

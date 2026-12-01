@@ -170,19 +170,31 @@ class Engine:
         self.load_index = 0
 
     def write_tx(self, value):
+        self.write_tx_burst((value,))
+
+    def write_tx_burst(self, values):
         if self.needs_reset:
             raise HostError("reset required after deselection")
-        _unsigned(value, 8, "TX byte")
-        if len(self.tx_fifo) == 4:
+        values = tuple(values)
+        if not 1 <= len(values) <= 4:
+            raise HostError("invalid TX burst length")
+        for value in values:
+            _unsigned(value, 8, "TX byte")
+        if len(values) + len(self.tx_fifo) > 4:
             raise HostError("TX FIFO full")
-        self.tx_fifo.append(value)
+        self.tx_fifo.extend(values)
 
     def read_rx(self):
+        return self.read_rx_burst(1)[0]
+
+    def read_rx_burst(self, count):
         if self.needs_reset:
             raise HostError("reset required after deselection")
-        if not self.rx_fifo:
+        if type(count) is not int or not 1 <= count <= 4:
+            raise HostError("invalid RX burst count")
+        if len(self.rx_fifo) < count:
             raise HostError("RX FIFO empty")
-        return self.rx_fifo.popleft()
+        return bytes(self.rx_fifo.popleft() for _ in range(count))
 
     def _fail(self, fault, trap_code=0):
         self.fault = fault

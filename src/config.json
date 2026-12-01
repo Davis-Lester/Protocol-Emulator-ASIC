@@ -16,8 +16,8 @@
   "PL_TARGET_DENSITY_PCT": 60,
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "Initial engine target: 50 ns == 20 MHz; timing closure is unverified.",
-  "CLOCK_PERIOD": 50,
+  "//": "USB prototype clock: 24 MHz. Round the period down to picoseconds.",
+  "CLOCK_PERIOD": 41.666,
 
   "//": "The routed CMOS5L clock buffers have a fanout limit of eight.",
   "//": "Use four-sink clusters to leave room for CTS balancing loads. Insert",
@@ -37,7 +37,8 @@
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
-  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.1,
+  "//": "Reserve 200 ps after CTS for routed USB transmit feedback paths.",
+  "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.05,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",

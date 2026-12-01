@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+profile=${1:-uart}
+case "$profile" in uart|usb) ;; *) echo "Usage: build.sh [uart|usb]" >&2; exit 2 ;; esac
 src=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$src/../.." && pwd)
 mkdir -p "$root/runs"
@@ -12,12 +14,29 @@ if [[ -f "$root/SOURCE_REVISION" ]]; then cat "$root/SOURCE_REVISION"; else git 
 cxx=${CXX:-aarch64-linux-gnu-g++}
 "$cxx" --version
 vivado -version
-python3 "$src/images.py" > uart_images.hpp
-"$cxx" -std=c++17 -O2 -Wall -Wextra -I. "$src/demo.cpp" "$src/linux_main.cpp" -o protocol_demo
+if [[ "$profile" == usb ]]; then
+    if [[ -d "$src/usb_generated" ]]; then
+        (cd "$src/usb_generated" && sha256sum -c SHA256SUMS)
+        cp "$src/usb_generated/usb_peer_rom.v" "$out/"
+        cat "$src/usb_generated/cases.txt"
+    else
+        python3 "$src/usb_vectors.py" "$out"
+    fi
+    demo="$src/usb_demo.cpp"
+else
+    python3 "$src/images.py" > uart_images.hpp
+    demo="$src/demo.cpp"
+fi
+"$cxx" -std=c++17 -O2 -Wall -Wextra -I. "$demo" "$src/linux_main.cpp" -o protocol_demo
 file protocol_demo | tee executable.txt
 grep -q 'ELF 64-bit.*ARM aarch64' executable.txt || { echo "Expected a Linux AArch64 executable"; exit 1; }
-vivado -mode batch -source "$src/build.tcl" -tclargs "$out"
+vivado -mode batch -source "$src/build.tcl" -tclargs "$out" "$profile"
 test -s protocol_demo.bin
 sha256sum protocol_demo protocol_demo.bin > SHA256SUMS
 echo "Build passed. Transfer these files to the headnode:"
-echo "scp '$out/protocol_demo' '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/"
+if [[ "$profile" == usb ]]; then
+    echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo"
+    echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo.bin"
+else
+    echo "scp '$out/protocol_demo' '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/"
+fi

@@ -861,3 +861,217 @@ The user-supplied job 1798 transcript records successful FPGA programming on kv2
 The archive includes executable, FPGA .bin and .bit files, build logs, timing and utilization reports, and original build hashes. Source package is included separately. The submitted hashes were collected after the run. Association with job 1798 relies on the supplied transcript and transfer history. The target peer resides inside the FPGA. External pin and target testing remain open.
 
 Saved under ignored runs/hardware-checkpoint-1798 with source archive and manifest.json.
+
+## Four-byte host FIFO bursts
+
+Local Codex implemented WRITE_TX_BURST (0x0A) and READ_RX_BURST (0x0B)
+on local/fifo-burst from 43eac29. Both use one to four bytes. Requests commit
+on their final byte with pre-edge capacity checks. Same-edge engine arbitration,
+interrupted reads, and compatibility are specified in ARCHITECTURE.md.
+STATUS still reports ISA version 1. The host model accepts byte completion
+events and advances the engine each system clock. The Arm demo verifies the
+hardware through the same SPI bit driver used for UART and SWD.
+
+Local verification runs are under runs/burst-verify. The Python regression
+command is python -m unittest discover -s verification. The Verilator 5.026
+test/fifo_edges.v check drives the core on exact acceptance edges. The
+kv260_uart simulation builds fpga/kv260/demo.cpp and sim_main.cpp against the
+production RTL and checks for PASS KV260 FIFO bursts and PASS KV260 UART/SWD/UART.
+
+Generic Yosys 0.62 synthesis compared 43eac29 with the burst RTL using the same
+flatten, memory_map and techmap passes. Excluding two scope metadata entries,
+the generic cell counts were 5,386 and 5,899 (+9.5 percent). The count includes
+mapped flop memory and is a structural proxy. CMOS5L area, timing and GDS
+checks require the pinned flow. The KV260 build and board test require the ECE
+environment. SSH from this workspace was denied.
+
+## KV260 job 1800
+
+The user supplied the passing job 1800 transcript from kv260-03 after building
+the 19e9851 burst source package. FPGA Manager reported operating and the demo
+measured 20.022 MHz. FIFO burst checks, four UART patterns, all five SWD
+outcomes and the final A6 UART echo passed. The transcript is saved under
+runs/hardware-checkpoint-1800/job-1800.txt. Executable and bitstream hashes and
+Vivado reports remain pending collection, so build identity relies on the
+reported transfer sequence. ASIC physical qualification remains pending.
+
+## Verified job 1800 build evidence
+
+The downloaded build archive reports source 19e9851 and build exit 0.
+Both binary hashes verify against its SHA256SUMS and match the downloaded
+headnode hashes. Executable SHA-256 is
+b088131f8929e30f4ac5556e92bba38094397656a6fa89c91c9982c8060370f0.
+Bitstream SHA-256 is
+dc3504760ba2a226fd7d6110d46fb6e9de765ee48bb4025a74ce866bccd6e80f.
+Vivado reports setup slack +44.197 ns, hold +0.015 ns and pulse width
++2.000 ns, with zero failing endpoints and zero TNS for all three.
+Archive payload hashes are saved beside the job transcript.
+Headnode hashes were collected after execution. Association with job 1800
+uses the supplied transcript and transfer history. ASIC GDS review remains pending.
+
+## USB and Ethernet architecture review
+
+The protocol review started from 4eebc99 on local/usb-ethernet-review.
+The first targets are a low-speed USB HID device with an external transceiver
+and a 10 Mb/s raw Ethernet MAC with an external RMII PHY. The review budgets
+timing, pins and packet storage and defines the next model and FPGA checks.
+See [USB_ETHERNET_REVIEW.md](USB_ETHERNET_REVIEW.md).
+
+## 24 MHz low-speed USB model
+
+Local Codex implemented the digital model on local/usb-low-speed-model from
+8bc48e1. The input is the decoded transceiver line state with a two-clock
+receive delay. J/K transitions align a mid-bit sample. The receiver checks
+SYNC, PID complements, stuffing, packet length, EOP and streaming CRC5 or
+CRC16. It holds malformed packets in discard state until EOP or reset.
+Endpoint state covers EP0 SETUP and OUT, and one prepared IN packet each on
+EP0 and EP1. IN retains its data and toggle until valid ACK. Duplicate OUT
+gets ACK without committing a second copy. Full OUT and empty IN return NAK.
+
+The independent stimulus in verification/test_usb_low_speed.py checks wire
+symbols and retries. Sixteen fractional clock phases at five host bit-period
+offsets from -1.5% to +1.5%, with deterministic jitter of half a clock in
+either direction, produced 160 passing ACK/NAK responses. With the modeled
+two-clock receive delay and a four-bit response timer, the observed
+EOP-to-first-drive interval was 66.000 to 66.992 clocks (2.750 to 2.791 us).
+The sweep measures modeled pad time under those assumptions. The model
+prepares transmit symbols when an IN slot is queued, so launch does not
+require encoding an entire packet at EOP.
+
+Run python -m unittest verification.test_usb_low_speed for the focused
+checks or python -m unittest discover -s verification for the full suite.
+All 66 tests passed. Model coverage is for direct-link digital transactions
+with a nominal EOP acceptance range of 16 to 40 sampled clocks and a
+72-clock reset detector. Host enumeration, full control policy, hub and
+analog timing, hardware resource cost and measured pad timing remain open.
+Protocol basis is USB 2.0 sections 7.1.8, 7.1.9, 7.1.13, 7.1.18 and Chapter 8.
+
+## Reconstructed standalone USB RTL
+
+Local Codex recovered the prototype on `local/usb-low-speed-rtl` from
+`35a7d88` after the original Linux bundle became unavailable. The new commit
+contains the standalone receiver, transmitter, endpoint controller, and RTL
+replay. See [the interface and replay instructions](../experiments/usb_low_speed/README.md).
+
+Verilator 5.026 lint passed with `-Wall`. The RTL replay passed 93 cases,
+183 replies and 360,544 vectors using GCC 14.2.0 on Windows. The full Python
+suite passed all 66 tests. The recovered version requires its own CMOS5L
+area and timing measurements. FPGA validation, transceiver integration and
+host enumeration remain open.
+
+## USB HID enumeration model
+
+Local Codex implemented the HID control policy on `local/usb-hid-control`
+from `48f576b`. The simulated host enumerated a vendor-defined device and
+read eight-byte reports on interrupt IN endpoint 1. Five directed
+wire tests cover descriptors and packet boundaries, SET_ADDRESS status
+ACK, replacement SETUP, STALL and endpoint halt recovery, lost ACK retries,
+idle repeats and bus reset. The full Python suite passed all 71 tests.
+Regenerating the original standalone RTL replay produced the same vector
+file by SHA-256. The next physical milestone is to connect the controller
+to a packet-engine adapter and verify enumeration on an FPGA with a USB
+transceiver. See [HID enumeration model](../experiments/usb_low_speed/README.md#hid-enumeration-model).
+
+## USB HID packet-engine RTL adapter
+
+Local Codex added the adapter on `local/usb-hid-rtl` from `f5dbbb8`. The
+HID policy waits for an explicit IN ACK event before advancing a transfer
+or applying SET_ADDRESS. The RTL handles EP0 STALL, status OUT and SETUP
+recovery, plus EP1 enable, halt and toggle reset.
+
+Verilator 5.026 lint passed in both modes. The live HID simulation with
+GCC 14.2.0 and Python passed all five host tests at the decoded transceiver
+boundary. Tests cover descriptor reads, report polling and retries, early
+and malformed status OUT, endpoint halt while a report awaits ACK, and bus
+reset. The original RTL replay passed 93 cases and 183 replies over 360,544
+vectors. All 71 Python tests passed.
+
+Run logs are under ignored `runs/hid-rtl-verify/`. The adapter is standalone.
+FPGA implementation of the policy, transceiver hookup, timing and physical
+enumeration remain open. See [the adapter contract and simulation commands](../experiments/usb_low_speed/README.md#rtl-adapter).
+
+## KV260 internal USB HID experiment
+
+The `usb` FPGA build profile extends `46ca4e2`. A 24 MHz clock drives both
+the scripted low-speed USB host and the device under test. The board-side
+HID controller responds to decoded SETUP and endpoint events. The host ROM
+supplies timed traffic and the expected device output for five scenarios.
+The Arm application starts the replay and reads the monitor through AXI GPIO.
+
+All 71 Python tests passed. Verilator 5.026 simulated the final synchronous
+ROM, device RTL and C++ board control program. Fault injection triggered at
+ROM word 113. The clean replay passed through the final word, 10744. These
+results cover digital line behavior on a common clock. Scheduler job 1809
+reproduced both results on kv260-12 at 23.999 MHz. The archived executable
+and bitstream matched the build manifest and subsequently collected headnode
+hashes. Vivado 2025.2.1 reported +34.141 ns setup and +0.005 ns hold slack.
+The fixture exercises the digital link inside the FPGA. External USB
+interoperability remains pending.
+See the [KV260 build and submission instructions](../fpga/kv260/README.md).
+
+## ASIC USB integration
+
+Local Codex owns `local/usb-asic` in the isolated USB ASIC worktree. The
+source list now includes the USB device modules used by the FPGA fixture.
+The Tiny Tapeout top selects its mode using `ui[3]` sampled during reset.
+USB mode runs at 24 MHz and exposes digital pins for an external low-speed
+transceiver. Host SPI publishes eight-byte HID reports with a stage and
+commit pair. See [the pinout and host commands](info.md#low-speed-usb-hid-mode).
+
+The earlier GDS at `48f576b` passed for the configured protocol engine. Its
+source list excludes USB. The new branch sets the flow clock period to 41.666 ns.
+Generic Yosys 0.62 synthesis, with memories mapped and design checks enabled,
+reported 10,713 primitive cells versus 5,899 for the baseline. This comparison
+excludes hierarchy markers and uses the generic technology map. CMOS5L mapped
+area, routed timing and physical checks for USB remain pending.
+
+Verilator 5.026 ran the USB portion of the shared pin testbench through all
+five HID scenarios and 10,745 trace words. The test exercised host SPI
+status checks and report updates, USB enumeration, report retries, and pin
+release at reset and deselection. The same test is part of the official RTL
+and gate-level harness. The KV260 UART/SWD control application also passed
+its FIFO burst, UART loopback and SWD cases against the integrated RTL in
+Verilator with the USB strap low. All 71 Python tests passed. The USB pin
+test covers the digital transceiver interface. USB electrical testing remains
+pending.
+
+## USB fast-corner hold repair
+
+The failed GDS archive for Actions run 46541942134 records one fast-corner
+hold violation at -0.013946 ns. Register _24416_ launches and captures the
+USB transmit line_out[0] feedback path. Data arrival is 0.821954 ns and
+required time is 0.835900 ns. Typical and slow hold slacks are +0.102067 ns
+and +0.310303 ns. Setup slack is positive at all three corners.
+
+The post-CTS hold repair target is increased from 0.1 ns to 0.2 ns to
+reserve additional delay before detailed routing. The infrastructure check
+passed. Routed timing closure for this change requires a new pinned GDS run.
+
+The subsequent run 46555050702 at e5973aa passed review. All eight archived
+RTL sources and config.json match this checkout. Fast, typical and slow
+setup/hold slack in ns is +24.0308/+0.1977, +23.6501/+0.4224 and
++23.0074/+0.8203 respectively. Maximum fanout, capacitance and slew
+violations are zero at all three nominal-RC device corners. Routing DRC,
+Magic DRC, LVS, antenna, power-grid and critical disconnected-pin checks
+report zero violations. Tiny Tapeout precheck and the gate-level pin test
+passed. The flow is LibreLane 3.1.0.dev4 with pinned CMOS5L revision 89d42ee6.
+Standard-cell area is 429,913 square micrometers and core utilization is
+35.5837 percent. The small tx_fifo maps to registers in synthesis. USB
+electrical behavior and external PC interoperability remain unverified.
+
+## ASIC USB timing verification and host helper
+
+Local Codex owns `local/usb-asic-verification` based on the ASIC GDS commit
+`12e603c`. The new Verilator harness drives the integrated ASIC top using
+host edges scheduled between ASIC clock edges. All 80 combinations of five
+host bit periods and 16 phases passed the device descriptor, address,
+configuration and interrupt report exchanges, including the reply window
+and bus release checks. All 16 reset cases recovered after an unacknowledged
+SET_ADDRESS. The seven malformed SETUP cases produced no reply and accepted
+the following valid request. These are digital RTL results.
+
+The Python helper uses the shared SPI framing code to stage and commit
+an eight-byte report. The pin sweep uses this helper with a simulated SPI
+link. All 75 Python tests passed, including response errors and retry.
+See the [host helper](../tools/README.md#usb-hid-reports) and
+[ASIC pin timing harness](../experiments/usb_low_speed/README.md#asic-pin-timing).

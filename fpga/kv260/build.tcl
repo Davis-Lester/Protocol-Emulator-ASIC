@@ -1,5 +1,5 @@
 # vivado -mode batch -source build.tcl -tclargs <fresh-output-directory>
-proc build {out root} {
+proc build {out root profile} {
     set part [lindex [lsort -dictionary [get_board_parts -quiet *:kv260_som:*:*]] end]
     if {$part eq ""} {
         error "Install the AMD KV260 Vision AI Starter Kit board files (kv260_som)."
@@ -9,11 +9,26 @@ proc build {out root} {
     set_property board_part $part [current_project]
     puts "Selected board $part and device $device"
     set_property target_language Verilog [current_project]
-    foreach name {protocol_core protocol_spi protocol_emulator} {
+    if {$profile eq "usb"} {
+        set fixture kv260_usb
+        set mhz 24
+        set width 3
+        set initial 0x00000000
+        add_files -norecurse [file join $out usb_peer_rom.v]
+    } else {
+        set fixture kv260_uart
+        set mhz 20
+        set width 9
+        set initial 0x00000004
+        foreach name {protocol_core protocol_spi protocol_emulator usb_report_spi} {
+            add_files -norecurse [file join $root src $name.v]
+        }
+        add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
+    }
+    foreach name {usb_hid_device usb_ls_rx usb_ls_tx usb_ls_device} {
         add_files -norecurse [file join $root src $name.v]
     }
-    add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
-    add_files -norecurse [file join $root fpga kv260 kv260_uart.v]
+    add_files -norecurse [file join $root fpga kv260 $fixture.v]
     update_compile_order -fileset sources_1
     create_bd_design design_1
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:zynq_ultra_ps_e:*] end]] ps
@@ -25,7 +40,7 @@ proc build {out root} {
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:clk_wiz:*] end]] clocks
     # Let IP Integrator propagate the actual PS clock frequency.
     connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
-    set_property -dict [list CONFIG.CLKOUT1_REQUESTED_OUT_FREQ 20 \
+    set_property -dict [list CONFIG.CLKOUT1_REQUESTED_OUT_FREQ $mhz \
         CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
     set_property -dict [list CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
@@ -35,9 +50,9 @@ proc build {out root} {
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:smartconnect:*] end]] axi_interconnect_0
     set_property -dict [list CONFIG.NUM_SI 1 CONFIG.NUM_MI 1] [get_bd_cells axi_interconnect_0]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:axi_gpio:*] end]] gpio
-    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH 9 CONFIG.C_ALL_OUTPUTS 1 \
-        CONFIG.C_DOUT_DEFAULT 0x00000004 CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1] [get_bd_cells gpio]
-    create_bd_cell -type module -reference kv260_uart fixture
+    set_property -dict [list CONFIG.C_IS_DUAL 1 CONFIG.C_GPIO_WIDTH $width CONFIG.C_ALL_OUTPUTS 1 \
+        CONFIG.C_DOUT_DEFAULT $initial CONFIG.C_GPIO2_WIDTH 32 CONFIG.C_ALL_INPUTS_2 1] [get_bd_cells gpio]
+    create_bd_cell -type module -reference $fixture fixture
 
     connect_bd_intf_net [get_bd_intf_pins ps/M_AXI_HPM0_FPD] [get_bd_intf_pins axi_interconnect_0/S00_AXI]
     connect_bd_intf_net [get_bd_intf_pins axi_interconnect_0/M00_AXI] [get_bd_intf_pins gpio/S_AXI]
@@ -77,7 +92,7 @@ proc build {out root} {
     }
     file copy [file join [get_property DIRECTORY $impl] design_1_wrapper.bin] [file join $out protocol_demo.bin]
 }
-if {[catch {build [file normalize [lindex $argv 0]] [file normalize [file join [file dirname [info script]] ../..]]} msg]} {
+if {[catch {build [file normalize [lindex $argv 0]] [file normalize [file join [file dirname [info script]] ../..]] [lindex $argv 1]} msg]} {
     puts stderr $::errorInfo
     exit 1
 }
