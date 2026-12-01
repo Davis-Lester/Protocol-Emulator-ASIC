@@ -117,3 +117,36 @@ python "$rtl/verify_hid_rtl.py" "$out/hid_sim.dll"
 The harness uses decoded J, K, SE0 and SE1 symbols at the transceiver
 boundary. FPGA integration still needs a clock and transceiver interface
 and a hardware or firmware implementation of the policy.
+
+## ASIC pin timing
+
+The ASIC pin harness schedules host VP/VM edges in units of 1/256 of an
+ASIC clock period. It drives the integrated top through its external pins,
+loads a report over SPI, and checks the emitted symbols and transmit enable
+against the independent USB encoder. Its reply window is three to five
+nominal bit periods after the host releases SE0 at EOP.
+
+From the repository root in PowerShell with MSYS2 UCRT64 Verilator and GCC
+on PATH, build and run the harness with
+
+```powershell
+$env:VERILATOR_ROOT = 'C:/msys64/ucrt64/share/verilator'
+$out = 'runs/usb-asic-async'
+$top = 'tt_um_davis_lester_protocol_emulator'
+$rtl = (Get-Content info.yaml | Select-String '^    - "(.+\.v)"').Matches |
+    ForEach-Object { "src/" + $_.Groups[1].Value }
+New-Item -ItemType Directory -Force $out | Out-Null
+& "$env:VERILATOR_ROOT/bin/verilator_bin.exe" --cc --top-module $top --Mdir "$out/obj" @rtl
+if ($LASTEXITCODE) { throw 'Verilator failed' }
+$inc = "$env:VERILATOR_ROOT/include"
+$generated = (Get-ChildItem "$out/obj/*.cpp").FullName
+g++ -std=c++20 -shared -O0 -DVL_TIME_CONTEXT "-I$inc" "-I$inc/vltstd" "-I$out/obj" @generated experiments/usb_low_speed/asic_pins_sim.cpp "$inc/verilated.cpp" "$inc/verilated_threads.cpp" -o "$out/asic_pins_sim.dll"
+if ($LASTEXITCODE) { throw 'Simulator build failed' }
+python experiments/usb_low_speed/verify_asic_pins.py "$out/asic_pins_sim.dll"
+```
+
+The sweep uses five host bit periods with nominal offsets from −15,000 to
++15,000 ppm, 16 starting phases, and deterministic jitter of up to half an
+ASIC clock cycle. The bus reset cases check recovery during an outstanding
+SET_ADDRESS and include a 10 ms SE0 pulse. The malformed SETUP cases check
+that the device stays silent and responds to the next valid request.

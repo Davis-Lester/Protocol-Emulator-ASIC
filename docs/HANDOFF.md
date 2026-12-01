@@ -1043,3 +1043,32 @@ and +0.310303 ns. Setup slack is positive at all three corners.
 The post-CTS hold repair target is increased from 0.1 ns to 0.2 ns to
 reserve additional delay before detailed routing. The infrastructure check
 passed. Routed timing closure for this change requires a new pinned GDS run.
+
+The subsequent run 46555050702 at e5973aa passed review. All eight archived
+RTL sources and config.json match this checkout. Fast, typical and slow
+setup/hold slack in ns is +24.0308/+0.1977, +23.6501/+0.4224 and
++23.0074/+0.8203 respectively. Maximum fanout, capacitance and slew
+violations are zero at all three nominal-RC device corners. Routing DRC,
+Magic DRC, LVS, antenna, power-grid and critical disconnected-pin checks
+report zero violations. Tiny Tapeout precheck and the gate-level pin test
+passed. The flow is LibreLane 3.1.0.dev4 with pinned CMOS5L revision 89d42ee6.
+Standard-cell area is 429,913 square micrometers and core utilization is
+35.5837 percent. The small tx_fifo maps to registers in synthesis. USB
+electrical behavior and external PC interoperability remain unverified.
+
+## ASIC USB timing verification and host helper
+
+Local Codex owns `local/usb-asic-verification` based on the ASIC GDS commit
+`12e603c`. The new Verilator harness drives the integrated ASIC top using
+host edges scheduled between ASIC clock edges. All 80 combinations of five
+host bit periods and 16 phases passed the device descriptor, address,
+configuration and interrupt report exchanges, including the reply window
+and bus release checks. All 16 reset cases recovered after an unacknowledged
+SET_ADDRESS. The seven malformed SETUP cases produced no reply and accepted
+the following valid request. These are digital RTL results.
+
+The Python helper uses the shared SPI framing code to stage and commit
+an eight-byte report. The pin sweep uses this helper with a simulated SPI
+link. All 75 Python tests passed, including response errors and retry.
+See the [host helper](../tools/README.md#usb-hid-reports) and
+[ASIC pin timing harness](../experiments/usb_low_speed/README.md#asic-pin-timing).

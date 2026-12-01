@@ -39,3 +39,19 @@ Assembler and model tests run via `python scripts/workflow.py test-model`.
 The SPI pin driver in `test/engine_checks.vh` sends assembled words to the RTL.
 The UART and SPI programs use the same assembler and host loading format.
 See the [SPI mode and wiring guide](../README.md#talk-to-an-spi-peripheral).
+
+## USB HID reports
+
+Select USB mode at reset and supply the 24 MHz ASIC clock. Given an SPI
+adapter whose `exchange` callback sends and receives a complete frame with
+its own chip-select assertion, publish eight report bytes with
+
+```python
+from tools.usb_hid_host import write_report
+
+write_report(exchange, bytes.fromhex("01 02 03 04 05 06 07 08"))
+```
+
+The helper stages four bytes and commits the full report in the next frame.
+Use one writer on the SPI link. If a transfer fails, a fresh call stages and
+commits the entire report again. See the [USB pinout and status codes](../docs/info.md#low-speed-usb-hid-mode).

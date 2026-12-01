@@ -29,16 +29,7 @@ class SimulatedHid:
         return driven
 
 
-class HidControlTests(unittest.TestCase):
-    def make_device(self):
-        return SimulatedHid()
-
-    def setUp(self):
-        self.device = self.make_device()
-        self.host = Host(self.device)
-        self.address = 0
-        self.host.idle(16)
-
+class HidTransactions:
     def send_out(self, pid, data_pid, payload, reply=ACK):
         self.host.send(token(pid, self.address))
         self.host.idle(48)
@@ -73,6 +64,17 @@ class HidControlTests(unittest.TestCase):
     def set_configuration(self, value=1):
         self.setup(0, 9, value)
         self.expect_in(data_packet(DATA1, b""), ack=True)
+
+
+class HidControlTests(HidTransactions, unittest.TestCase):
+    def make_device(self):
+        return SimulatedHid()
+
+    def setUp(self):
+        self.device = self.make_device()
+        self.host = Host(self.device)
+        self.address = 0
+        self.host.idle(16)
 
     def test_enumerates_and_polls_hid_report(self):
         self.setup(0x80, 6, 0x0100, length=8)
