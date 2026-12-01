@@ -1031,3 +1031,15 @@ its FIFO burst, UART loopback and SWD cases against the integrated RTL in
 Verilator with the USB strap low. All 71 Python tests passed. The USB pin
 test covers the digital transceiver interface. USB electrical testing remains
 pending.
+
+## USB fast-corner hold repair
+
+The failed GDS archive for Actions run 46541942134 records one fast-corner
+hold violation at -0.013946 ns. Register _24416_ launches and captures the
+USB transmit line_out[0] feedback path. Data arrival is 0.821954 ns and
+required time is 0.835900 ns. Typical and slow hold slacks are +0.102067 ns
+and +0.310303 ns. Setup slack is positive at all three corners.
+
+The post-CTS hold repair target is increased from 0.1 ns to 0.2 ns to
+reserve additional delay before detailed routing. The infrastructure check
+passed. Routed timing closure for this change requires a new pinned GDS run.
