@@ -1,4 +1,4 @@
-"""Run and record the opt-in packed serial RTL comparison."""
+"""Run packed serial RTL or functional gate-level verification with Verilator."""
 
 import argparse
 import hashlib
@@ -24,6 +24,10 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--legacy", action="store_true", help="run the complete board regression")
     mode.add_argument("--packed-pins", action="store_true", help="run the packed portion of the board regression")
+    parser.add_argument("--gate-netlist", type=Path, help="routed functional Verilog netlist")
+    parser.add_argument("--pdk-root", type=Path, help="directory containing the pinned ihp-sg13cmos5l tree")
+    parser.add_argument("--gate-models", type=Path,
+                        help="alternative functional Verilog cell models, such as a Yosys Liberty export")
     args = parser.parse_args()
     root = args.verilator_root.resolve()
     suffix = ".exe" if os.name == "nt" else ""
@@ -32,6 +36,22 @@ def main():
     include = root / "include"
     sources = sorted(p for p in (ROOT / "src").glob("*.v") if p.name != "project.v")
     board_test = args.legacy or args.packed_pins
+    if args.gate_netlist:
+        if not board_test or not args.pdk_root:
+            parser.error("--gate-netlist requires --pdk-root and either --packed-pins or --legacy")
+        pdk = args.pdk_root.resolve() / "ihp-sg13cmos5l" / "libs.ref"
+        stdcell = pdk / "sg13cmos5l_stdcell" / "verilog"
+        if args.gate_models:
+            sources = [args.gate_models.resolve()]
+        else:
+            sources = [*sorted(stdcell.glob("sg13cmos5l_udp.v")), stdcell / "sg13cmos5l_stdcell.v",
+                       pdk / "sg13cmos5l_io" / "verilog" / "sg13cmos5l_io.v"]
+        sources.append(args.gate_netlist.resolve())
+        for source in sources:
+            if not source.is_file():
+                parser.error(f"missing gate-level source {source}")
+    elif args.pdk_root or args.gate_models:
+        parser.error("--pdk-root and --gate-models require --gate-netlist")
     tb = ROOT / "test" / "tb.v" if board_test else HERE / "rtl_tb.sv"
     inputs = [*sources, *sorted(HERE.glob("*.py")), tb, ROOT / "model" / "engine.py",
               ROOT / "tools" / "assembler.py", ROOT / "tools" / "isa_v2.py"]
@@ -46,9 +66,11 @@ def main():
     record = {
         "commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
         "git_status": subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True),
-        "input_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+        "input_sha256": {(p.relative_to(ROOT) if p.is_relative_to(ROOT) else p).as_posix():
+                         hashlib.sha256(p.read_bytes()).hexdigest()
                          for p in inputs},
-        "pdk": "Behavioral RTL, no PDK cells",
+        "pdk": str(args.pdk_root.resolve()) if args.gate_netlist else "Behavioral RTL, no PDK cells",
+        "simulation": "two-state functional gate-level" if args.gate_netlist else "behavioral RTL",
         "commands": [],
         "result": "FAIL",
     }
@@ -79,6 +101,8 @@ def main():
             options = ["-Wno-fatal", "-DQUESTA_STANDALONE", "-I" + Path(os.path.relpath(tb.parent, directory)).as_posix()]
             if args.packed_pins:
                 options.append("-DPACKED_PIN_ONLY")
+            if args.gate_netlist:
+                options += ["-DGL_TEST", "-DFUNCTIONAL", "-DSIM"]
         else:
             cycles = make_vectors(directory / "cycles.txt")
             record["cycles"] = cycles
@@ -87,6 +111,14 @@ def main():
             top = "packed_serial_tb"
         run([verilator, "--version"], "verilator.log")
         run([compiler, "--version"], "compiler.log")
+        if args.gate_netlist:
+            # Use short local paths for the Windows simulator and keep the
+            # original source hashes in the run record.
+            gate_sources = directory / "gate_sources"
+            gate_sources.mkdir()
+            for index, source in enumerate(sources):
+                shutil.copyfile(source, gate_sources / f"{index}_{source.name}")
+            sources = sorted(gate_sources.glob("*.v"))
         verilog = [Path(os.path.relpath(source, directory)).as_posix() for source in [*sources, tb]]
         run([verilator, "--cc", "--main", "--timing", "--top-module", top, *options, *verilog],
             "elaborate.log")

@@ -1287,3 +1287,11 @@ local/serial-v2-readiness from a535d08. The v2 assembler, capability-aware
 host loader, new serial programs, packed KV260 profile, and expanded pin
 regression are documented with the program-space and event measurements
 in [the readiness and hardware test plan](SERIAL_V2_READINESS.md).
+
+## Packed serial physical closure
+
+Local Codex prepared local/serial-v2-physical from c80efe7 after the
+[verified KV260 job 1822](KV260_JOB_1822.md). The candidate changes
+placement repair to rebuild the synthesis buffer tree. The archived
+layout's ten-load USB branch and gate-level reproduction are documented
+in [the physical candidate review](PACKED_SERIAL_PHYSICAL_CANDIDATE.md).

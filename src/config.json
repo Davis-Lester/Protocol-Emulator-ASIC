@@ -29,6 +29,9 @@
   "PNR_SDC_FILE": "dir::pnr.sdc",
   "SIGNOFF_SDC_FILE": "dir::signoff.sdc",
 
+  "//": "Rebuild synthesized buffer trees during placement repair for the USB fanout branch.",
+  "DESIGN_REPAIR_REMOVE_BUFFERS": true,
+
   "//": "The RX layout has a 685 um one-sink route with a slow-corner slew violation.",
   "//": "Repair long wires with global-route parasitics before detailed routing.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
