@@ -1295,3 +1295,13 @@ Local Codex prepared local/serial-v2-physical from c80efe7 after the
 placement repair to rebuild the synthesis buffer tree. The archived
 layout's ten-load USB branch and gate-level reproduction are documented
 in [the physical candidate review](PACKED_SERIAL_PHYSICAL_CANDIDATE.md).
+
+## Independent timed receive
+
+Local Codex ran the receiver experiment on local/serial-rx-study based on
+ad31a25. The UART transmit workload showed that queued start notices
+typically reach the main engine after the first data bit. The timed
+receiver passed the phase sweep and standalone RTL comparison and mapped
+to 5,635.30 square micrometers including its two-byte FIFO. See the
+[receiver experiment and cost](../experiments/serial_rx/README.md) for
+the model, standalone RTL, and integration questions.
