@@ -1252,3 +1252,14 @@ architectural priorities, USB/Ethernet tradeoff, evidence expectations
 and questions for comparing candidate changes. AGENTS.md requires reading
 it when planning substantial work. The guide is also present in the
 primary checkout so it is available when a session opens that workspace.
+
+## Packed serial and captured-data branch experiment
+
+Local Codex owns this model experiment on local/programmable-serial,
+based on 665617f. A single opt-in decoder ran four SPI modes, a 32-bit
+JTAG DR scan, and SWD reads across all ACK encodings and bad parity.
+The measured win is local control: SWD chose the next phase without
+host traffic and produced the first post-ACK clock in 23–25 modeled
+cycles. The packed JTAG scan reduced FIFO traffic from 37 to five
+bytes each way. See the [trial results and cycle contract](../experiments/programmable_serial/README.md).
+Verification is limited to the software model.
