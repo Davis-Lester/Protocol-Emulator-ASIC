@@ -55,3 +55,28 @@ write_report(exchange, bytes.fromhex("01 02 03 04 05 06 07 08"))
 The helper stages four bytes and commits the full report in the next frame.
 Use one writer on the SPI link. If a transfer fails, a fresh call stages and
 commits the entire report again. See the [USB pinout and status codes](../docs/info.md#low-speed-usb-hid-mode).
+
+## RMII packet slots
+
+Select RMII mode at reset and supply its shared 50 MHz clock. The SPI
+adapter's `exchange` callback clocks one complete transaction under its
+own chip-select assertion.
+
+```python
+from tools.rmii_host import commit_tx, read_frame, release_rx, stage_frame, status
+
+if status(exchange).tx_ready:
+    stage_frame(exchange, tx_frame)
+    commit_tx(exchange)
+
+received = read_frame(exchange)
+if received is not None:
+    release_rx(exchange)
+```
+
+`tx_frame` is 14 to 124 bytes without padding or FCS. Staging replaces
+any uncommitted bytes and is separate from commit. If a commit reply is
+lost, inspect `status(exchange)` before deciding whether to send a new
+frame. `read_frame` starts at byte zero and leaves the RX slot owned, so
+a failed read can be retried before release. Use a single owner for the
+SPI link while staging or reading a packet.

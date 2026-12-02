@@ -15,15 +15,23 @@ proc build {out root profile} {
         set width 3
         set initial 0x00000000
         add_files -norecurse [file join $out usb_peer_rom.v]
+    } elseif {$profile eq "rmii"} {
+        set fixture kv260_rmii
+        set mhz 50
+        set width 10
+        set initial 0x00000004
+        add_files -norecurse [file join $root fpga kv260 kv260_rmii_peer.v]
     } else {
         set fixture kv260_uart
         set mhz 20
         set width 9
         set initial 0x00000004
-        foreach name {protocol_core protocol_spi protocol_emulator usb_report_spi} {
+        add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
+    }
+    if {$profile ne "usb"} {
+        foreach name {protocol_core protocol_spi protocol_emulator usb_report_spi rmii_mac rmii_packet_spi} {
             add_files -norecurse [file join $root src $name.v]
         }
-        add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     }
     foreach name {usb_hid_device usb_ls_rx usb_ls_tx usb_ls_device} {
         add_files -norecurse [file join $root src $name.v]

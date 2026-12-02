@@ -1,4 +1,4 @@
-#include "board.hpp"
+#include "spi.hpp"
 #include "uart_images.hpp"
 #include <cstdio>
 #include <initializer_list>
@@ -11,45 +11,9 @@ void check(bool condition, const char *message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-class Host {
-    Board &io;
-    uint32_t idle = 12;  // Reset released, CS high, clock low.
-    void pins(uint32_t value) {
-        io.drive(value);
-        io.delay(1);  // At least 8 engine clocks at 20 MHz.
-    }
-
-    uint8_t exchange(uint8_t value) {
-        uint8_t received = 0;
-        for (int bit = 7; bit >= 0; --bit) {
-            const auto low = (idle & ~4u) | (((value >> bit) & 1u) << 1);
-            pins(low);
-            pins(low | 1);
-            received = (received << 1) | (io.sample() & 1);
-            pins(low);
-        }
-        return received;
-    }
-
+class Host : public SpiHost {
 public:
-    explicit Host(Board &board) : io(board) {}
-    std::vector<uint8_t> command(uint8_t op, std::initializer_list<uint8_t> data = {},
-                                 unsigned count = 0, uint8_t expected_status = 0) {
-        pins(idle & ~4u);
-        exchange(op);
-        exchange(static_cast<uint8_t>(data.size()));
-        for (auto byte : data) exchange(byte);
-        auto status = exchange(0);
-        auto length = exchange(0);
-        std::vector<uint8_t> response;
-        if (status == 0 && length == count)
-            for (unsigned i = 0; i < count; ++i) response.push_back(exchange(0));
-        pins(idle);
-        if (status != expected_status || length != count)
-            throw std::runtime_error("SPI command " + std::to_string(op) + " returned status "
-                + std::to_string(status) + ", length " + std::to_string(length));
-        return response;
-    }
+    using SpiHost::SpiHost;
 
     template<size_t N> void load(const uint32_t (&words)[N]) {
         static_assert(N > 0 && N <= 64);

@@ -1,5 +1,39 @@
 # KV260 protocol demos
 
+## Internal 10 Mb/s Ethernet RMII demo
+
+On the ECE development server, source `/apps/reconfig/enable` and run
+`bash fpga/kv260/build.sh rmii` from the source tree. The build uses a
+50 MHz reference clock and prints SCP commands that stage
+`ethernet_rmii_demo` and `ethernet_rmii_demo.bin` on the headnode.
+
+```sh
+kv-submit -s ./ethernet_rmii_demo -b ./ethernet_rmii_demo.bin
+```
+
+The Arm program sends commands over the same SPI pins as the ASIC.
+The internal PHY peer checks all 5,440 clock samples of a maximum-size
+prototype TX frame and sends a separate frame during transmission.
+The demo checks TX staging and overflow, RX seek and readback, the
+occupied-slot drop, corrupt FCS rejection, reset during RX, and switching
+between RMII and the programmable engine. It prints
+`PASS KV260 internal Ethernet RMII/SPI` only after those checks pass.
+An external PHY and cable are a separate hardware test.
+
+Run the same Arm demo logic locally against the fixture's GPIO interface.
+
+```sh
+out=runs/verify-kv260-rmii
+mkdir -p "$out"
+verilator --cc --exe --build --top-module kv260_rmii --Mdir "$out/obj" \
+  -CFLAGS "-DKV260_RMII -DVL_TIME_CONTEXT" \
+  fpga/kv260/kv260_rmii.v fpga/kv260/kv260_rmii_peer.v \
+  src/protocol_emulator.v src/protocol_spi.v src/protocol_core.v \
+  src/rmii_mac.v src/rmii_packet_spi.v src/usb_report_spi.v src/usb_hid_device.v src/usb_ls_*.v \
+  "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/rmii_demo.cpp"
+"$out/obj/Vkv260_rmii"
+```
+
 ## Internal USB low-speed HID demo
 
 Use `bash fpga/kv260/build.sh usb` in the ECE development environment.

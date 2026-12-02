@@ -1189,3 +1189,19 @@ passed, as did all 83 Python tests. The pin checker now prints expected
 and actual byte/dibit/tick values on failure. Four-state gate simulation
 and routed timing must be rerun before this repair is qualified.
 Saved waveform inspection, hashes and synthesis logs are under runs/gl-debug.
+
+## KV260 Ethernet fixture
+
+Local Codex owns the FPGA fixture and host software on local/kv260-ethernet,
+based on Ethernet reset repair 9de4db3. The RMII profile reuses the KV260
+GPIO and firmware loader with a 50 MHz clock. The checker compares each
+transmit clock against its independent fixed frame data and CRC. The Arm
+program checks concurrent receive, packet reads and releases, a full RX
+slot, corrupt FCS, receive interrupted by reset, and engine mode selection.
+
+Verilator 5.026 passed the full RMII demo at the simulated GPIO boundary
+and the existing UART/SWD/UART demo after the shared C++ SPI code was
+extracted. All 88 Python tests passed. The Tcl profile smoke test used
+mocked Vivado commands. Vivado routing, the AArch64 build and KV260
+execution require the ECE environment. That build uses
+bash fpga/kv260/build.sh rmii.
