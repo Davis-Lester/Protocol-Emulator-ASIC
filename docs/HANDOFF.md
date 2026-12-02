@@ -1270,7 +1270,7 @@ Local Codex owns the opt-in RTL on local/programmable-serial-rtl from
 b6d17db. The default build uses the v1 decoder. The enabled build adds a
 stopped-only SPI configuration handshake, packed serial, and captured-data
 branches. Verilator matched 24,419 model cycles and passed the enabled
-top-level SPI wire checks. Generic synthesis added 58 registers and 1,162
-primitives with the feature enabled. Yosys proved default v1 core
-equivalence. CMOS5L mapped area and routed timing
-are still open. See the [RTL trial contract and reproduction commands](../experiments/programmable_serial/RTL_TRIAL.md).
+top-level SPI wire checks. Yosys proved default v1 core equivalence.
+CMOS5L typical mapping added 58 registers and 10,014.51 square micrometers
+(6.94% of the disabled core). Routed timing and fit are still open. See the
+[RTL trial contract and reproduction commands](../experiments/programmable_serial/RTL_TRIAL.md).

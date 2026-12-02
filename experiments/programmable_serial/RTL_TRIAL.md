@@ -22,15 +22,15 @@ The SWD image uses program traps `0x22` for WAIT, `0x23` for malformed ACK, `0x2
 
 Verilator 5.026 matched 24,419 cycles against the Python model at the core command boundary. The test compares pins, output enables, running state, faults, PC, FIFO counts, parity, and host responses. Workloads cover four SPI modes, a 32-bit JTAG scan, every SWD ACK and bad parity, a 64-case phase/order/length sweep at H=3, starvation, timeout, and abort around sample and publication edges. A separate SPI-pin sequence drives the real top-level host interface through capability discovery, configuration, program loading, a captured-data branch, rejection while busy, and deselection while a packed clock is driven. All 97 Python model tests passed.
 
-Yosys 0.62 results for the engine core, with identical generic synthesis commands and no changes to program memory depth or width:
+Yosys 0.62 results for the engine core, with identical synthesis commands and the same program memory depth and width. ABC mapped every cell to the IHP CMOS5L typical Liberty at 1.20 V and 25 °C.
 
-| Build | Boolean primitives including registers | Register bits | Longest combinational path, primitive count |
-|---|---:|---:|---:|
-| Previous v1 core at `b6d17db` | 5,804 | 1,726 | 52 |
-| Trial source, feature disabled | 5,866 | 1,726 | 52 |
-| Trial source, feature included | 7,028 | 1,784 | 57 |
+| Build | Register bits | Generic primitives | Mapped cells | Mapped cell area |
+|---|---:|---:|---:|---:|
+| Previous v1 core at `b6d17db` | 1,726 | 5,804 | 7,682 | 143,926.56 µm² |
+| Trial source, feature disabled | 1,726 | 5,866 | 7,713 | 144,370.03 µm² |
+| Trial source, feature included | 1,784 | 7,028 | 8,402 | 154,384.54 µm² |
 
-Including packed serial adds 1,162 generic primitives (19.8%) and 58 register bits versus the disabled trial. The comparison counts logic in the core only. Counts and path depth do not give routed area or clock timing. The local WASM Yosys Liberty mapping attempt stopped during ABC extraction, before it produced a complete CMOS5L report. Use the pinned flow for cell area and timing at the project's clock constraints.
+Including packed serial adds 10,014.51 µm² (+6.94%) and 58 register bits versus the disabled trial. The comparison covers the core before physical implementation. The generic longest combinational path grew from 52 to 57 primitives. The project clock constraints, cell and wire delays, congestion and pad timing still need verification in the pinned physical flow.
 
 Yosys also proved all 1,983 equivalence points between the previous v1 core and the trial core with the extension disabled. The proof applies the same synchronous abstraction of async reset to both cores and uses sequential induction. The SPI-pin test separately exercised immediate pin release on deselection.
 
@@ -43,9 +43,10 @@ python scripts/workflow.py test-model
 python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucrt64/share/verilator
 python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucrt64/share/verilator --legacy
 $techmap = Join-Path (python -c "import pathlib, yowasp_yosys; print(pathlib.Path(yowasp_yosys.__file__).parent)") 'share/techmap.v'
-python -m experiments.programmable_serial.run_synth --yosys yowasp-yosys --techmap $techmap
+$env:YOWASP_CACHE_DIR = Join-Path (Get-Location) 'runs/packed-yowasp-cache'
+python -m experiments.programmable_serial.run_synth --yosys yowasp-yosys --techmap $techmap --liberty <path-to-CMOS5L-typical-liberty>
 ```
 
-The saved run records include the source revision, input hashes, commands, versions, pass criteria, and exit status. Native Yosys can use its installed techmap file without the extra option. The optional `--liberty` argument adds a standard-cell mapping comparison and checks that every cell was mapped before recording area.
+The saved run records include the source revision, input hashes, commands, versions, pass criteria, and exit status. Native Yosys can use its installed techmap file. The mapped run used `sg13cmos5l_stdcell_typ_1p20V_25C.lib` from the locally saved pinned PDK tree. Its SHA-256 is `6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5`. The runner checks that every cell was mapped before reporting area.
 
-Before freezing a demonstration bitstream, measure the enabled trial in the pinned physical flow. This establishes the cost of the shifter, FIFO logic, and branch at the target timing. Then keep one bitstream and load a fresh protocol image against an independent peer. USB and Ethernet timing profiles remain separate work.
+Before freezing a demonstration bitstream, check the enabled trial's timing and fit in the pinned physical flow. Then keep one bitstream and load a fresh protocol image against an independent peer. USB and Ethernet timing profiles remain separate work.
