@@ -5,6 +5,10 @@ from tools.assembler import assemble
 from .engine import SerialWord, branch_rx
 
 CLOCK = 3
+SWD_WAIT = 0x22
+SWD_INVALID_ACK = 0x23
+SWD_FAULT = 0x24
+SWD_BAD_PARITY = 0x25
 
 
 def serial(bits, **kwargs):
@@ -65,29 +69,29 @@ def swd_image():
         v1("OE 4, 0"), serial(1, **rx), serial(3, **rx),
     ]
 
-    def return_bus(terminal):
+    def return_bus(trap=None):
         return [
             serial(1, **rx), v1("OUT 4, 0"), v1("OE 4, 4"), v1("LOAD_TX 0"),
-            serial(8, **tx), v1(terminal),
+            serial(8, **tx), v1("HALT" if trap is None else f"TRAP {trap}"),
         ]
 
     ack_branches = len(words)
     words += [0] * 3
     # A malformed ACK might hide OK. Leave SWDIO released for 33 clocks.
     repeat_transfer(words, 4, serial(8, **rx))
-    words += [serial(1, **rx)] + return_bus("TRAP 3")
+    words += [serial(1, **rx)] + return_bus(SWD_INVALID_ACK)
     ok = len(words)
     words.append(v1("CLEAR_RX"))
     repeat_transfer(words, 4, serial(8, rx=2))
     words.append(serial(1, **rx))
     parity_branch = len(words)
-    words += [0] + return_bus("HALT")
+    words += [0] + return_bus()
     bad_parity = len(words)
-    words += return_bus("TRAP 5")
+    words += return_bus(SWD_BAD_PARITY)
     wait = len(words)
-    words += return_bus("TRAP 2")
+    words += return_bus(SWD_WAIT)
     fault = len(words)
-    words += return_bus("TRAP 4")
+    words += return_bus(SWD_FAULT)
     words[ack_branches:ack_branches + 3] = [
         branch_rx(ok, 1), branch_rx(wait, 2), branch_rx(fault, 4),
     ]

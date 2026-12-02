@@ -12,7 +12,7 @@ from tools import jtag, swd
 from tools.assembler import assemble
 
 from .engine import SerialEngine
-from .images import jtag_image, spi_image, swd_image
+from .images import SWD_BAD_PARITY, SWD_FAULT, SWD_INVALID_ACK, SWD_WAIT, jtag_image, spi_image, swd_image
 
 ROOT = Path(__file__).resolve().parents[2]
 CLOCK = 8
@@ -29,7 +29,9 @@ def source_image(name):
     return assemble((ROOT / "programs" / f"{name}.asm").read_text(encoding="utf-8"))
 
 
-def load(engine, words):
+def load(words, packed, engine=None):
+    if engine is None:
+        engine = SerialEngine() if packed else Engine()
     engine.load_program(words)
     engine.start()
     return engine
@@ -48,10 +50,9 @@ def budget(tx_count, rx_count):
     }
 
 
-def run_spi(mode, packed):
+def run_spi(mode, packed, engine=None):
     words = spi_image(mode) if packed else source_image(f"spi_mode{mode}")
-    engine = load(SerialEngine() if packed else Engine(), words)
-    engine.write_tx(TX)
+    engine = load(words, packed, engine)
     expected = 0x69
     phase = mode & 1
     idle = bool(mode & 2)
@@ -59,9 +60,9 @@ def run_spi(mode, packed):
     frame_start = None
     selected = False
     old_clock = idle
-    for _ in range(300):
+    for step in range(300):
         index = min(len(sampled), 7)
-        row = engine.tick(((expected >> (7 - index)) & 1) << 2)
+        row = engine.tick(((expected >> (7 - index)) & 1) << 2, tx_write=TX if step == 0 else None)
         require(not row.fault, f"SPI {mode} unexpectedly faulted")
         if row.uio_oe & 1:
             cs = not bool(row.uio_out & 1)
@@ -88,10 +89,10 @@ def run_spi(mode, packed):
     }
 
 
-def run_jtag(packed):
+def run_jtag(packed, engine=None):
     width, outgoing, incoming = 32, 0x6D29A178, 0xBA1790EC
     words = jtag_image(width) if packed else source_image("jtag")
-    engine = load(SerialEngine() if packed else Engine(), words)
+    engine = load(words, packed, engine)
     # Independent, explicit TAP state and expected TMS at each navigation step.
     script = [1, 0, 0] + [0] * 31 + [1, 1, 0]
     state = "idle"
@@ -106,10 +107,12 @@ def run_jtag(packed):
     responses, rising = [], []
     for _ in range(1500):
         in_bit = (incoming >> shift_bit) & 1 if state == "shift" else 0
-        if tx_issued < len(tokens) and len(engine.tx_fifo) < 4:
-            engine.write_tx(tokens[tx_issued])
+        pop = bool(engine.rx_fifo)
+        push = None
+        if not pop and tx_issued < len(tokens) and len(engine.tx_fifo) < 4:
+            push = tokens[tx_issued]
             tx_issued += 1
-        row = engine.tick(in_bit << 2, rx_read=bool(engine.rx_fifo))
+        row = engine.tick(in_bit << 2, tx_write=push, rx_read=pop)
         require(not row.fault and not row.host_error, "JTAG FIFO or execution failure")
         if row.host_rx is not None:
             responses.append(row.host_rx)
@@ -180,9 +183,9 @@ class SWDPeer:
             self.tick()
 
 
-def run_swd(ack, bad_parity, packed, paced=False):
+def run_swd(ack, bad_parity, packed, paced=False, engine=None):
     words = swd_image() if packed else swd.dpidr_program()
-    engine = load(SerialEngine() if packed else Engine(), words)
+    engine = load(words, packed, engine)
     peer = SWDPeer(engine, ack, bad_parity)
     tx_count = rx_count = 0
     byte_ticks = ENGINE_HZ * 8 // HOST_HZ if paced else 0
@@ -214,7 +217,8 @@ def run_swd(ack, bad_parity, packed, paced=False):
                 break
             peer.tick()
         require(engine.fault in (Fault.NONE, Fault.PROGRAM_TRAP), "packed SWD engine fault")
-        status = {0: "ok", 2: "wait", 3: "invalid_ack", 4: "fault", 5: "bad_parity"}[engine.trap_code]
+        status = {0: "ok", SWD_WAIT: "wait", SWD_INVALID_ACK: "invalid_ack",
+                  SWD_FAULT: "fault", SWD_BAD_PARITY: "bad_parity"}[engine.trap_code]
         rx_count = len(engine.rx_fifo)
         require(rx_count == (4 if ack == 1 else 0), "packed SWD retained byte count")
         if rx_count:
