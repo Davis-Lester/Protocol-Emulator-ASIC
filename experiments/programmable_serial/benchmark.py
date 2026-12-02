@@ -183,8 +183,9 @@ class SWDPeer:
             self.tick()
 
 
-def run_swd(ack, bad_parity, packed, paced=False, engine=None):
-    words = swd_image() if packed else swd.dpidr_program()
+def run_swd(ack, bad_parity, packed, paced=False, engine=None, *, words=None):
+    if words is None:
+        words = swd_image() if packed else swd.dpidr_program()
     engine = load(words, packed, engine)
     peer = SWDPeer(engine, ack, bad_parity)
     tx_count = rx_count = 0

@@ -33,6 +33,7 @@ def main():
                     "tools/assembler.py", "scripts/questa_engine.py", "test/spi_controller_checks.vh")]
     inputs.extend(ROOT / "programs" / f"spi_mode{mode}.asm" for mode in range(4))
     inputs.extend(ROOT / path for path in ("programs/i2c.asm.in", "programs/i2c_receive.asm.in", "tools/i2c.py",
+                                            "programs/serial_command_reply.asm", "test/packed_serial_checks.vh", "tools/isa_v2.py",
                                             "test/i2c_controller_checks.vh", "programs/jtag.asm",
                                             "tools/jtag.py", "test/jtag_controller_checks.vh",
                                             "programs/ps2_rx.asm", "programs/ps2_echo.asm.in", "tools/ps2.py",

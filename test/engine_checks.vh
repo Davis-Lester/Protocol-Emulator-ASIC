@@ -178,6 +178,7 @@ endtask
 `include "jtag_controller_checks.vh"
 `include "ps2_keyboard_checks.vh"
 `include "swd_host_checks.vh"
+`include "packed_serial_checks.vh"
 `include "usb_hid_checks.vh"
 `include "rmii_checks.vh"
 
@@ -192,6 +193,9 @@ initial begin
 `ifndef QUESTA_STANDALONE
     wait (start_tests);
 `endif
+`ifdef PACKED_PIN_ONLY
+    run_packed_serial;
+`else
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
     async_host = 1;
@@ -394,9 +398,11 @@ initial begin
     run_ps2_keyboard;
     run_ps2_echo;
     run_swd_dpidr;
+    run_packed_serial;
     run_usb_hid;
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
+`endif
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

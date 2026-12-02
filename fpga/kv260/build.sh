@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 profile=${1:-uart}
-case "$profile" in uart|usb|rmii) ;; *) echo "Usage: build.sh [uart|usb|rmii]" >&2; exit 2 ;; esac
+case "$profile" in uart|usb|rmii|packed) ;; *) echo "Usage: build.sh [uart|usb|rmii|packed]" >&2; exit 2 ;; esac
 src=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$src/../.." && pwd)
 mkdir -p "$root/runs"
@@ -25,6 +25,9 @@ if [[ "$profile" == usb ]]; then
     demo="$src/usb_demo.cpp"
 elif [[ "$profile" == rmii ]]; then
     demo="$src/rmii_demo.cpp"
+elif [[ "$profile" == packed ]]; then
+    python3 "$src/packed_images.py" > packed_images.hpp
+    demo="$src/packed_demo.cpp"
 else
     python3 "$src/images.py" > uart_images.hpp
     demo="$src/demo.cpp"
@@ -42,6 +45,9 @@ if [[ "$profile" == usb ]]; then
 elif [[ "$profile" == rmii ]]; then
     echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo"
     echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo.bin"
+elif [[ "$profile" == packed ]]; then
+    echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo"
+    echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo.bin"
 else
     echo "scp '$out/protocol_demo' '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/"
 fi

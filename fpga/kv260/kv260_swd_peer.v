@@ -1,6 +1,6 @@
 // Board-side test peer for the single-drop DPIDR programs. Sample the actual
 // engine pins on SWCLK rises, using only the shared fixture clock.
-module kv260_swd_peer (
+module kv260_swd_peer #(parameter START_SELECTED = 0) (
     input wire clk, resetn, swclk, host_oe, host_bit,
     input wire [2:0] scenario,
     output reg drive, output wire data_bit,
@@ -21,7 +21,7 @@ module kv260_swd_peer (
     always @(posedge clk) begin
         if (!resetn) begin
             clock_prev <= 0;
-            selected <= 0;
+            selected <= START_SELECTED != 0;
             edge_index <= 0;
             completed <= 0;
             drive <= 0;

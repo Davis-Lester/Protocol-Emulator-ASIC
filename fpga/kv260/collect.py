@@ -30,7 +30,7 @@ suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh"}
 files = sorted(p for p in build.rglob("*") if p.is_file()
                and p.resolve() != output
                and (p.suffix in suffixes or p.name in required
-                    or p.name in {"exit-status.txt", "executable.txt", "uart_images.hpp"}))
+                    or p.name in {"exit-status.txt", "executable.txt", "uart_images.hpp", "packed_images.hpp"}))
 manifest = {str(p.relative_to(build)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in files}
 metadata = {"build_directory": str(build), "files": manifest,

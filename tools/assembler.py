@@ -1,4 +1,4 @@
-"""Two-pass assembler for the 24-bit version-one protocol engine.
+"""Two-pass assembler for the 24-bit protocol engine.
 
 Run from the repo root: python -m tools.assembler programs/pulse.asm -o runs/pulse.hex
 Only integer literals and branch labels are accepted; source is never evaluated.
@@ -8,6 +8,8 @@ import argparse
 from pathlib import Path
 import re
 import sys
+
+from tools.isa_v2 import SerialWord, branch_rx
 
 
 class AssemblyError(ValueError):
@@ -50,8 +52,69 @@ def _integer(token, field, labels):
         raise AssemblyError(f"invalid {field} {token!r} (integer or valid branch label required)") from exc
 
 
-def assemble(source):
+def _assemble_v2(mnemonic, args, labels, size):
+    if mnemonic == "SERIAL":
+        if len(args) != 8:
+            raise AssemblyError("SERIAL requires clock, TX, RX, bits, order, mode, TX source, RX destination")
+        clock, tx, rx, bits, order, mode, source, destination = args
+        if order.upper() not in ("MSB", "LSB"):
+            raise AssemblyError("serial order must be MSB or LSB")
+        if source.upper() not in ("FIFO", "LATCH") or destination.upper() not in ("FIFO", "CAPTURE"):
+            raise AssemblyError("serial TX source must be FIFO or LATCH and RX destination FIFO or CAPTURE")
+        mode = _integer(mode, "mode", labels)
+        if not 0 <= mode <= 3:
+            raise AssemblyError("serial mode must be 0-3")
+        def pin(token):
+            return None if token == "-" else _integer(token, "pin", labels)
+
+        return SerialWord(pin(clock), _integer(bits, "bits", labels), pin(tx), pin(rx),
+                          order.upper() == "MSB", bool(mode & 2), bool(mode & 1),
+                          destination.upper() == "CAPTURE", source.upper() == "LATCH").encode()
+    if len(args) != 2:
+        raise AssemblyError(f"{mnemonic} requires a comparison value and a target")
+    value, address = args
+    target = _integer(address, "address", labels)
+    if not 0 <= target < size:
+        raise AssemblyError(f"branch target {target} is outside this program")
+    return branch_rx(target, _integer(value, "value", labels), parity=mnemonic == "BRPARITY")
+
+
+def disassemble(words, *, isa=1):
+    """Return assembly with numeric branch targets and lossless v1/v2 operands."""
+    words = list(words)
+    lines = []
+    for word in words:
+        if not 0 <= word <= 0xFFFFFF:
+            raise AssemblyError(f"instruction {word} is outside 24 bits")
+        opcode, operand = word >> 20, word & 0xFFFFF
+        if isa == 2 and opcode == 14 and operand & 1:
+            spec = SerialWord.decode(operand)
+            tx = "-" if spec.tx is None else f"P{spec.tx}"
+            rx = "-" if spec.rx is None else f"P{spec.rx}"
+            mode = 2 * spec.cpol + spec.cpha
+            lines.append(f"SERIAL P{spec.clock}, {tx}, {rx}, {spec.bits}, "
+                         f"{'MSB' if spec.msb else 'LSB'}, {mode}, "
+                         f"{'LATCH' if spec.from_latch else 'FIFO'}, "
+                         f"{'CAPTURE' if spec.capture_only else 'FIFO'}")
+        elif isa == 2 and opcode == 14 and operand & 7 == 4 and operand >> 18 == 0:
+            mnemonic = "BRPARITY" if operand & (1 << 17) else "BRRX"
+            lines.append(f"{mnemonic} {(operand >> 9) & 255}, {(operand >> 3) & 63}")
+        else:
+            mnemonic, fields = next((name, fields) for name, (op, fields) in FORMS.items()
+                                    if op == opcode)
+            args = ", ".join(str((operand >> shift) & ((1 << width) - 1))
+                             for _, shift, width, _ in fields)
+            lines.append(f"{mnemonic} {args}".rstrip())
+    source = "\n".join(lines) + "\n"
+    if assemble(source, isa=isa) != words:
+        raise AssemblyError("image contains reserved bits")
+    return source
+
+
+def assemble(source, *, isa=1):
     """Return 1-64 encoded words; labels and mnemonics are case-insensitive."""
+    if isa not in (1, 2):
+        raise AssemblyError("ISA must be 1 or 2")
     labels = {}
     instructions = []
     for line_number, raw in enumerate(source.splitlines(), 1):
@@ -71,6 +134,9 @@ def assemble(source):
     words = []
     for line_number, mnemonic, args in instructions:
         try:
+            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY"):
+                words.append(_assemble_v2(mnemonic, args, labels, len(instructions)))
+                continue
             if mnemonic not in FORMS:
                 raise AssemblyError(f"unknown instruction {mnemonic!r}")
             opcode, fields = FORMS[mnemonic]
@@ -86,7 +152,7 @@ def assemble(source):
                     raise AssemblyError(f"branch target {value} is outside this program")
                 word |= value << shift
             words.append(word)
-        except AssemblyError as exc:
+        except ValueError as exc:
             raise AssemblyError(f"line {line_number}: {exc}") from exc
     return words
 
@@ -115,9 +181,21 @@ def main(argv=None):
     parser.add_argument("source", type=Path)
     parser.add_argument("-o", "--output", type=Path)
     parser.add_argument("--format", choices=("hex", "bin"), default="hex")
+    parser.add_argument("--isa", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--disassemble", action="store_true", help="render a hex image as assembly")
     args = parser.parse_args(argv)
     try:
-        words = assemble(args.source.read_text(encoding="utf-8"))
+        if args.disassemble:
+            if args.format != "hex":
+                parser.error("--disassemble requires a hex image")
+            source = disassemble(read_hex(args.source), isa=args.isa)
+            if args.output:
+                args.output.parent.mkdir(parents=True, exist_ok=True)
+                args.output.write_text(source, encoding="ascii")
+            else:
+                print(source, end="")
+            return 0
+        words = assemble(args.source.read_text(encoding="utf-8"), isa=args.isa)
         if args.output:
             args.output.parent.mkdir(parents=True, exist_ok=True)
             if args.format == "bin":

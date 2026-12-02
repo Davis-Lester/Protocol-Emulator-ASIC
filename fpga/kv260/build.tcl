@@ -23,6 +23,7 @@ proc build {out root profile} {
         add_files -norecurse [file join $root fpga kv260 kv260_rmii_peer.v]
     } else {
         set fixture kv260_uart
+        if {$profile eq "packed"} { set fixture kv260_packed }
         set mhz 20
         set width 9
         set initial 0x00000004

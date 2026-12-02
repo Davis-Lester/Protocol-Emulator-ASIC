@@ -1279,3 +1279,11 @@ The Tiny Tapeout top now includes packed serial hardware by default so
 push-triggered GDS builds evaluate its area and timing. Reset still selects
 ISA v1 until the host configures ISA v2. The core's standalone default
 remains feature-disabled for the equivalence comparison.
+
+## Packed serial v2 readiness
+
+Local Codex owns the software, FPGA fixture and test preparation on
+local/serial-v2-readiness from a535d08. The v2 assembler, capability-aware
+host loader, new serial programs, packed KV260 profile, and expanded pin
+regression are documented with the program-space and event measurements
+in [the readiness and hardware test plan](SERIAL_V2_READINESS.md).

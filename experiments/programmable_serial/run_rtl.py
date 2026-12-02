@@ -21,7 +21,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--verilator-root", type=Path, required=True, help="directory containing bin/ and include/")
     parser.add_argument("--compiler", default="g++")
-    parser.add_argument("--legacy", action="store_true", help="run the complete default-parameter board regression")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--legacy", action="store_true", help="run the complete board regression")
+    mode.add_argument("--packed-pins", action="store_true", help="run the packed portion of the board regression")
     args = parser.parse_args()
     root = args.verilator_root.resolve()
     suffix = ".exe" if os.name == "nt" else ""
@@ -29,10 +31,11 @@ def main():
     compiler = shutil.which(args.compiler)
     include = root / "include"
     sources = sorted(p for p in (ROOT / "src").glob("*.v") if p.name != "project.v")
-    tb = ROOT / "test" / "tb.v" if args.legacy else HERE / "rtl_tb.sv"
+    board_test = args.legacy or args.packed_pins
+    tb = ROOT / "test" / "tb.v" if board_test else HERE / "rtl_tb.sv"
     inputs = [*sources, *sorted(HERE.glob("*.py")), tb, ROOT / "model" / "engine.py",
-              ROOT / "tools" / "assembler.py"]
-    if args.legacy:
+              ROOT / "tools" / "assembler.py", ROOT / "tools" / "isa_v2.py"]
+    if board_test:
         inputs += [*sorted((ROOT / "test").glob("*.vh")), ROOT / "test" / "pulse_reference.py",
                    *sorted(p for p in (ROOT / "programs").iterdir() if p.is_file()),
                    *sorted((ROOT / "tools").glob("*.py")),
@@ -67,13 +70,15 @@ def main():
     try:
         if not verilator.is_file() or compiler is None:
             raise RuntimeError("Verilator binary or C++ compiler missing")
-        if args.legacy:
+        if board_test:
             sys.path.insert(0, str(ROOT / "test"))
             from pulse_reference import compare, prepare
 
             expected = prepare(directory / "sim_build")
             top = "tb"
             options = ["-Wno-fatal", "-DQUESTA_STANDALONE", "-I" + Path(os.path.relpath(tb.parent, directory)).as_posix()]
+            if args.packed_pins:
+                options.append("-DPACKED_PIN_ONLY")
         else:
             cycles = make_vectors(directory / "cycles.txt")
             record["cycles"] = cycles
@@ -94,7 +99,11 @@ def main():
              include / "verilated_threads.cpp", include / "verilated_timing.cpp", "-o", exe, *flags],
             "build.log")
         output = run([exe], "simulate.log")
-        if args.legacy:
+        if args.packed_pins:
+            if "PACKED SERIAL PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
+                raise RuntimeError(output[-3000:])
+            print("PASS: packed serial SPI pin regression")
+        elif args.legacy:
             if "ENGINE PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
                 raise RuntimeError(output[-3000:])
             compare(directory / "sim_build", expected)

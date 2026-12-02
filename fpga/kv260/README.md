@@ -1,5 +1,27 @@
 # KV260 protocol demos
 
+## Packed serial and program reload demo
+
+Use `bash fpga/kv260/build.sh packed` on the ECE build host. The build
+prints the executable and bitstream transfer commands. The
+[readiness plan](../../docs/SERIAL_V2_READINESS.md) lists the scheduler
+command and per-case acceptance criteria.
+
+To run the demo locally with Verilator:
+
+```sh
+out=runs/verify-kv260-packed
+mkdir -p "$out"
+python3 fpga/kv260/packed_images.py > "$out/packed_images.hpp"
+verilator --cc --exe --build --top-module kv260_packed --Mdir "$out/obj" \
+  -CFLAGS "-DKV260_PACKED -DVL_TIME_CONTEXT -I$PWD/$out" \
+  fpga/kv260/kv260_packed.v fpga/kv260/kv260_swd_peer.v \
+  src/protocol_emulator.v src/protocol_spi.v src/protocol_core.v \
+  src/rmii_mac.v src/rmii_packet_spi.v src/usb_report_spi.v src/usb_hid_device.v src/usb_ls_*.v \
+  "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/packed_demo.cpp"
+"$out/obj/Vkv260_packed"
+```
+
 ## Internal 10 Mb/s Ethernet RMII demo
 
 On the ECE development server, source `/apps/reconfig/enable` and run

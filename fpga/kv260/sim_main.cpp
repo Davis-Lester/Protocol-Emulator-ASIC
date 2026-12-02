@@ -7,6 +7,10 @@ constexpr unsigned fixture_mhz = 24;
 #include "Vkv260_rmii.h"
 using Fixture = Vkv260_rmii;
 constexpr unsigned fixture_mhz = 50;
+#elif defined(KV260_PACKED)
+#include "Vkv260_packed.h"
+using Fixture = Vkv260_packed;
+constexpr unsigned fixture_mhz = 20;
 #else
 #include "Vkv260_uart.h"
 using Fixture = Vkv260_uart;
