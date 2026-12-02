@@ -20,7 +20,9 @@ original = (build / "SHA256SUMS").read_text()
 for line in original.splitlines():
     digest, name = line.split(maxsplit=1)
     path = (build / name.lstrip("*")).resolve()
-    if not path.is_relative_to(build):
+    try:
+        path.relative_to(build)
+    except ValueError:
         parser.error("Build manifest references a file outside build")
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         parser.error(f"Build hash mismatch for {path}")
