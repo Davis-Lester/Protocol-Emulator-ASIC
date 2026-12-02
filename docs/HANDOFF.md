@@ -1205,3 +1205,15 @@ extracted. All 88 Python tests passed. The Tcl profile smoke test used
 mocked Vivado commands. Vivado routing, the AArch64 build and KV260
 execution require the ECE environment. That build uses
 bash fpga/kv260/build.sh rmii.
+
+## KV260 Ethernet hardware job 1816
+
+The uploaded headnode log reports PASS on kv260-19 with a measured
+50.018 MHz reference. Full-duplex frame transfer, RX ownership and SPI
+readback, corrupt FCS rejection and recovery, and reset during reception
+passed. FPGA Manager reached operating state and the fixture signature
+was E8000000. Build artifacts and headnode binary hashes still need
+comparison before the executable and bitstream checkpoint is qualified.
+The collector accepts --job 1816 so the archive records this job number.
+This run exercises an internal digital PHY peer. External Ethernet PHY
+and cable interoperability remain open.

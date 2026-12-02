@@ -8,6 +8,7 @@ import tarfile
 parser = argparse.ArgumentParser()
 parser.add_argument("build", type=Path)
 parser.add_argument("--output", type=Path, default=Path.home() / "kv260-job-1798-build.tar.gz")
+parser.add_argument("--job", type=int, default=1798, help="Scheduler job associated with the build")
 args = parser.parse_args()
 build = args.build.resolve()
 output = args.output.resolve()
@@ -27,11 +28,11 @@ suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh"}
 files = sorted(p for p in build.rglob("*") if p.is_file()
                and p.resolve() != output
                and (p.suffix in suffixes or p.name in required
-                    or p.name in {"exit-status.txt", "uart_images.hpp"}))
+                    or p.name in {"exit-status.txt", "executable.txt", "uart_images.hpp"}))
 manifest = {str(p.relative_to(build)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in files}
 metadata = {"build_directory": str(build), "files": manifest,
-            "job": 1798,
+            "job": args.job,
             "provenance": "Job association requires comparison with the submitted headnode files."}
 import io
 with tarfile.open(output, "w:gz") as archive:
