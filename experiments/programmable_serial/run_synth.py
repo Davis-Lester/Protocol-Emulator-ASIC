@@ -89,6 +89,18 @@ def main():
                 stats.update({"mapped_cells": mapped["num_cells"], "area_um2": mapped["area"]})
             record["variants"][name] = stats
             print(f"{name}: {stats}", flush=True)
+        proof_steps = [
+            "read_verilog baseline.v", "rename protocol_core gold",
+            "read_verilog trial.v", "rename protocol_core gate",
+            "proc", "memory_map", "opt", "async2sync", "opt_clean",
+            "equiv_make gold gate equiv", "hierarchy -top equiv", "equiv_simple -short",
+            "equiv_induct -seq 4", "equiv_status -assert",
+        ]
+        proof = run([args.yosys, "-Q", "-T", "-p", "; ".join(proof_steps)], "legacy-equivalence.log")
+        if "Equivalence successfully proven!" not in proof:
+            raise RuntimeError("Default v1 equivalence did not complete")
+        record["default_core_equivalent"] = True
+        print("PASS: default v1 core equivalence", flush=True)
         record["result"] = "PASS"
     except (OSError, RuntimeError, ValueError, KeyError) as exc:
         record["error"] = str(exc)

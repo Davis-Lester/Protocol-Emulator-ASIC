@@ -32,6 +32,8 @@ Yosys 0.62 results for the engine core, with identical generic synthesis command
 
 Including packed serial adds 1,162 generic primitives (19.8%) and 58 register bits versus the disabled trial. The comparison counts logic in the core only. Counts and path depth do not give routed area or clock timing. The local WASM Yosys Liberty mapping attempt stopped during ABC extraction, before it produced a complete CMOS5L report. Use the pinned flow for cell area and timing at the project's clock constraints.
 
+Yosys also proved all 1,983 equivalence points between the previous v1 core and the trial core with the extension disabled. The proof applies the same synchronous abstraction of async reset to both cores and uses sequential induction. The SPI-pin test separately exercised immediate pin release on deselection.
+
 ## Reproduce
 
 From the repository root in this Windows environment:
