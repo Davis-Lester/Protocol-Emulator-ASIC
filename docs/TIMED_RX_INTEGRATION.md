@@ -87,6 +87,23 @@ checks. Use the [KV260 build and submission instructions](../fpga/kv260/README.m
 The independent-clock tests and physical ASIC validation are separate
 from that same-clock FPGA loopback.
 
+### Local validation
+
+The input hashes in the run records match source commit `6958d7b`.
+
+| Check | Result | Run directory |
+| --- | --- | --- |
+| Independent timed RX through the chip pins | Passed concurrent UART TX/RX, error recovery and runtime profile change | `runs/packed-rtl-67au3ls9` |
+| Packed engine comparison | Passed 24,419 RTL/model cycles and SPI wire checks | `runs/packed-rtl-igud6h6w` |
+| KV260 UART fixture in simulation | Passed FIFO bursts, UART, all five SWD outcomes and concurrent timed RX | `runs/kv260-timed-rx-sim` |
+| Python verification suite | 101 tests passed | `python -m unittest discover -s verification -q` |
+
+The simulation runs used Verilator 5.026 and GCC 14.2. Questa failed to
+launch with Windows DLL relocation error 623. The full local Verilator
+regression was stopped during C++ compilation. The GitHub `test` job
+should run the complete pin suite with Icarus. KV260 hardware execution
+and GDS, fanout, precheck and gate-level results are pending for this RTL.
+
 ## Mapped cost
 
 Yosys 0.62 (7326bb7d6) mapped the packed-enabled programmable core from
