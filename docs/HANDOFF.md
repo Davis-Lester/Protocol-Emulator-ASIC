@@ -1274,3 +1274,8 @@ top-level SPI wire checks. Yosys proved default v1 core equivalence.
 CMOS5L typical mapping added 58 registers and 10,014.51 square micrometers
 (6.94% of the disabled core). Routed timing and fit are still open. See the
 [RTL trial contract and reproduction commands](../experiments/programmable_serial/RTL_TRIAL.md).
+
+The Tiny Tapeout top now includes packed serial hardware by default so
+push-triggered GDS builds evaluate its area and timing. Reset still selects
+ISA v1 until the host configures ISA v2. The core's standalone default
+remains feature-disabled for the equivalence comparison.

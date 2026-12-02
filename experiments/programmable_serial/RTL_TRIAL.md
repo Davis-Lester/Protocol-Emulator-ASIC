@@ -1,6 +1,6 @@
 # Packed serial RTL feasibility trial
 
-The opt-in shared engine implements configurable packed transfers and branches on received bytes or parity. The same RTL runs the four SPI profiles, the packed JTAG scan, and the SWD ACK and parity decisions from the cycle study. The existing Tiny Tapeout top defaults to ISA v1. Set the elaboration parameter `ENABLE_PACKED_SERIAL=1` to include the trial hardware. A reset still selects the v1 decoder in that build.
+The shared engine implements configurable packed transfers and branches on received bytes or parity. The same RTL runs the four SPI profiles, the packed JTAG scan, and the SWD ACK and parity decisions from the cycle study. The Tiny Tapeout top includes the trial hardware by default so automatic GDS runs measure the enabled design. Reset selects the v1 decoder. The host opts into ISA v2 through CONFIG_SERIAL. Set the elaboration parameter `ENABLE_PACKED_SERIAL=0` for a hardware comparison with the feature disabled.
 
 ## Host contract
 

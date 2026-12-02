@@ -1,7 +1,7 @@
 `default_nettype none
 
 module tt_um_davis_lester_protocol_emulator #(
-    parameter ENABLE_PACKED_SERIAL = 0
+    parameter ENABLE_PACKED_SERIAL = 1
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
