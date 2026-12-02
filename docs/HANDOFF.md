@@ -1233,3 +1233,13 @@ and bitstream 7528a365738b56154681c7fe374afed32ca67041a9a522e13f12ff0233c4eb6e
 complete the build-to-job association for hardware checkpoint 1816.
 The internal digital Ethernet demonstration is verified. External PHY
 interoperability and the ASIC GDS gate-level repair remain separate checks.
+
+## Post-fabrication programmability audit
+
+Local Codex owns the audit on local/programmability-audit from 9c8570a.
+The matrix traces the engine and protocol modes to their RTL, images,
+host commands and available hardware evidence. The program census uses
+the checked-in assemblers and generators. At the same 20 MHz model
+clock, two UART images passed at 174 and 347 clocks per bit.
+The audit cites the identical PS/2 Echo and I2C routed artifacts as the
+frozen-hardware example. [Programmability audit](PROGRAMMABILITY_AUDIT.md)
