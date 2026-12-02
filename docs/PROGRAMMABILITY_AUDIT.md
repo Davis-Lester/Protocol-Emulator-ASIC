@@ -6,6 +6,41 @@ The historical frozen pin-engine baseline is `a44dfb0`. Its source and
 routed artifact identities are recorded separately from the later USB
 and Ethernet integrations. [Frozen-engine manifest](../config/frozen-engine.json)
 
+## Competition alignment
+
+The supplied competition announcement makes flexibility the primary judging
+consideration and gives no numerical weights. It asks whether fabricated
+hardware can be programmed for protocols beyond its original examples.
+Protocol demonstrations, architecture, verification and a clear write-up
+contribute to the assessment. Concurrency and multiple roles are optional
+advantages. The FAQ also values on-chip line coding, CRC and clock recovery
+for USB and Ethernet.
+
+UART, SPI, I²C, JTAG, SWD and PS/2 all use the same reloadable instruction
+engine. PS/2 has especially clear historical evidence of reuse of identical
+routed hardware. That evidence distinction applies to verification coverage,
+while the other engine protocols also have programmable timing and pin
+behavior.
+
+The dedicated USB and RMII modes establish working timing and packet
+handling. Their fixed policy and data paths contribute less evidence of
+unanticipated protocol support than the shared instruction engine.
+Changing USB descriptors alone addresses device identity and application
+format. Broader flexibility needs a measured proposal for programmable
+sampling and launch events, shifts, saved-data decisions, and reusable
+encoding or CRC assistance. The existing blocks provide reference behavior
+for assessing that proposal.
+
+Prioritize a bounded architecture specification and an executable model
+showing multiple protocol profiles on the proposed shared mechanisms.
+Include buffer ownership, deadlines, host stalls and cycle budgets before
+choosing ISA additions. Then measure area and timing against the current
+implementation. A new-protocol demonstration on frozen hardware provides
+the acceptance test for flexibility.
+
+Source is the user-supplied announcement and judging FAQ in
+[Pasted text(5).txt](https://chatgpt.com/library?file_id=libfile_3b851326253881919b4219651183878d&account_id=personal).
+
 ## What a user can change
 
 The SPI host can stop the engine, load and commit a new instruction image,
