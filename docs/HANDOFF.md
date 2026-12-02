@@ -1217,3 +1217,12 @@ comparison before the executable and bitstream checkpoint is qualified.
 The collector accepts --job 1816 so the archive records this job number.
 This run exercises an internal digital PHY peer. External Ethernet PHY
 and cable interoperability remain open.
+
+## Job 1816 build archive review
+
+All 48 payload files in kv260-job-1816-build.tar.gz matched the collector
+manifest. The saved Vivado log reports routed setup slack +14.655 ns and
+hold slack +0.017 ns, with all user timing constraints met. Utilization
+is 1936 CLB LUTs and 1730 registers. The build exited successfully.
+The submitted hardware log reports PASS for the internal RMII demo.
+A comparison against hashes taken on the headnode remains pending.
