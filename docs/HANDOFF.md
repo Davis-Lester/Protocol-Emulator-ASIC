@@ -1243,3 +1243,12 @@ the checked-in assemblers and generators. At the same 20 MHz model
 clock, two UART images passed at 174 and 347 clocks per bit.
 The audit cites the identical PS/2 Echo and I2C routed artifacts as the
 frozen-hardware example. [Programmability audit](PROGRAMMABILITY_AUDIT.md)
+
+## Persistent project decision guide
+
+The user requested a durable reminder to anchor next-step planning in the
+competition's flexibility goal. docs/PROJECT_GOALS.md records the goals,
+architectural priorities, USB/Ethernet tradeoff, evidence expectations
+and questions for comparing candidate changes. AGENTS.md requires reading
+it when planning substantial work. The guide is also present in the
+primary checkout so it is available when a session opens that workspace.
