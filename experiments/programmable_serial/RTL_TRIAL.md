@@ -44,7 +44,8 @@ python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucr
 python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucrt64/share/verilator --legacy
 $techmap = Join-Path (python -c "import pathlib, yowasp_yosys; print(pathlib.Path(yowasp_yosys.__file__).parent)") 'share/techmap.v'
 $env:YOWASP_CACHE_DIR = Join-Path (Get-Location) 'runs/packed-yowasp-cache'
-python -m experiments.programmable_serial.run_synth --yosys yowasp-yosys --techmap $techmap --liberty <path-to-CMOS5L-typical-liberty>
+$liberty = 'C:/path/to/sg13cmos5l_stdcell_typ_1p20V_25C.lib'
+python -m experiments.programmable_serial.run_synth --yosys yowasp-yosys --techmap $techmap --liberty $liberty
 ```
 
 The saved run records include the source revision, input hashes, commands, versions, pass criteria, and exit status. Native Yosys can use its installed techmap file. The mapped run used `sg13cmos5l_stdcell_typ_1p20V_25C.lib` from the locally saved pinned PDK tree. Its SHA-256 is `6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5`. The runner checks that every cell was mapped before reporting area.
