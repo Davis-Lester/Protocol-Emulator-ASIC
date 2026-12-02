@@ -42,4 +42,11 @@ official Tiny Tapeout gate-level job exercises the PDK Verilog models.
 Physical timing, fanout and layout checks require the routed candidate
 reports.
 
+The archived netlist passed the focused packed serial regression. The
+test discovered v2, rejected an invalid configuration, checked both
+header-dependent replies, rejected the malformed header, and checked
+terminal pin release and reset to v1. The simulator exited zero and
+printed PACKED SERIAL PIN CHECKS PASSED. Local commands, versions and
+input hashes are in runs/packed-rtl-imb87o4m/result.json.
+
 [LibreLane placement repair configuration](https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html#repair-design-post-global-placement)
