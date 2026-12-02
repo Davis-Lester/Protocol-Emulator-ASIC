@@ -30,7 +30,7 @@ proc build {out root profile} {
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     }
     if {$profile ne "usb"} {
-        foreach name {protocol_core protocol_spi protocol_emulator usb_report_spi rmii_mac rmii_packet_spi} {
+        foreach name {protocol_core timed_rx protocol_spi protocol_emulator usb_report_spi rmii_mac rmii_packet_spi} {
             add_files -norecurse [file join $root src $name.v]
         }
     }

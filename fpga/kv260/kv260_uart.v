@@ -18,7 +18,8 @@ module kv260_uart (
     tt_um_davis_lester_protocol_emulator engine (
         .clk(clk), .ena(1'b1), .rst_n(rst_n),
         .ui_in({5'b0,control[2:0]}), .uo_out(status),
-        .uio_in({4'b0,swclk,(swd_mode ? swdio : rx_line),tx_line,1'b0}), .uio_out(pins), .uio_oe(oe)
+        .uio_in({4'b0,swclk,(swd_mode ? swdio : (control[6] ? tx_line : rx_line)),tx_line,1'b0}),
+        .uio_out(pins), .uio_oe(oe)
     );
 
     // Independent 8N1 receiver, center sampling at 20 MHz / 115200 baud.

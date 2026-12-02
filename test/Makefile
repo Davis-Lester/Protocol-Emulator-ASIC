@@ -6,7 +6,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v \
+PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v timed_rx.v \
                   usb_hid_device.v usb_ls_device.v usb_ls_rx.v usb_ls_tx.v usb_report_spi.v \
                   rmii_mac.v rmii_packet_spi.v
 

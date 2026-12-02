@@ -1,7 +1,8 @@
 `default_nettype none
 
 module tt_um_davis_lester_protocol_emulator #(
-    parameter ENABLE_PACKED_SERIAL = 1
+    parameter ENABLE_PACKED_SERIAL = 1,
+    parameter ENABLE_TIMED_RX = 1
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
@@ -95,7 +96,9 @@ module tt_um_davis_lester_protocol_emulator #(
         .request(request), .command(command), .length(length), .payload(payload),
         .response(response)
     );
-    protocol_core #(.ENABLE_PACKED_SERIAL(ENABLE_PACKED_SERIAL)) engine (
+    protocol_core #(
+        .ENABLE_PACKED_SERIAL(ENABLE_PACKED_SERIAL), .ENABLE_TIMED_RX(ENABLE_TIMED_RX)
+    ) engine (
         .clk(clk), .rst_n(active), .request(request && !usb_mode && !rmii_mode), .command(command),
         .length(length), .payload(payload), .response(engine_response),
         .pin_in(uio_in), .rx_valid(rx_valid),

@@ -179,6 +179,7 @@ endtask
 `include "ps2_keyboard_checks.vh"
 `include "swd_host_checks.vh"
 `include "packed_serial_checks.vh"
+`include "timed_rx_checks.vh"
 `include "usb_hid_checks.vh"
 `include "rmii_checks.vh"
 
@@ -195,6 +196,8 @@ initial begin
 `endif
 `ifdef PACKED_PIN_ONLY
     run_packed_serial;
+`elsif TIMED_RX_PIN_ONLY
+    run_timed_rx;
 `else
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
@@ -399,6 +402,7 @@ initial begin
     run_ps2_echo;
     run_swd_dpidr;
     run_packed_serial;
+    run_timed_rx;
     run_usb_hid;
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");

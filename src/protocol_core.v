@@ -1,7 +1,8 @@
 `default_nettype none
 
 module protocol_core #(
-    parameter ENABLE_PACKED_SERIAL = 0
+    parameter ENABLE_PACKED_SERIAL = 0,
+    parameter ENABLE_TIMED_RX = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -14,7 +15,8 @@ module protocol_core #(
                WRITE_WORD = 8'h03, COMMIT_LOAD = 8'h04, CONFIG_OD = 8'h05,
                START = 8'h06, WRITE_TX = 8'h07, READ_RX = 8'h08, CLEAR = 8'h09,
                WRITE_TX_BURST = 8'h0a, READ_RX_BURST = 8'h0b,
-               SERIAL_CAPS = 8'h0c, CONFIG_SERIAL = 8'h0d;
+               SERIAL_CAPS = 8'h0c, CONFIG_SERIAL = 8'h0d,
+               CONFIG_TIMED_RX = 8'h0e, TIMED_RX_STATUS = 8'h0f, READ_TIMED_RX = 8'h10;
     localparam OK = 8'd0, BAD_COMMAND = 8'd1, BAD_LENGTH = 8'd2,
                BAD_STATE = 8'd3, BAD_COUNT = 8'd4, FIFO_FULL = 8'd5, FIFO_EMPTY = 8'd6;
     reg [23:0] memory [0:63];
@@ -55,6 +57,8 @@ module protocol_core #(
     wire [2:0] write_count = command == WRITE_TX ? 3'd1 : length[2:0];
     wire [2:0] read_count = command == READ_RX ? 3'd1 : payload[2:0];
     wire [2:0] tx_free = 3'd4 - tx_count;
+    wire timed_rx_valid;
+    wire [7:0] timed_rx_data, timed_rx_flags;
     reg [7:0] status;
     always @* begin
         status = OK;
@@ -104,6 +108,17 @@ module protocol_core #(
                 else if (running) status = BAD_STATE;
                 else if (payload[31:16] < 3 || payload[15:0] == 0) status = BAD_COUNT;
             end
+            CONFIG_TIMED_RX: begin
+                if (!ENABLE_TIMED_RX) status = BAD_COMMAND;
+                else if (length != 3) status = BAD_LENGTH;
+                else if (running) status = BAD_STATE;
+                else if (payload[0] && payload[23:8] < 4) status = BAD_COUNT;
+            end
+            TIMED_RX_STATUS, READ_TIMED_RX: begin
+                if (!ENABLE_TIMED_RX) status = BAD_COMMAND;
+                else if (length != 0) status = BAD_LENGTH;
+                else if (command == READ_TIMED_RX && !timed_rx_valid) status = FIFO_EMPTY;
+            end
             default: status = BAD_COMMAND;
         endcase
     end
@@ -125,9 +140,54 @@ module protocol_core #(
                     ? {OK, 8'd2, isa_version, 8'd1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
+                    : (command == TIMED_RX_STATUS && status == OK)
+                    ? {OK, 8'd1, timed_rx_flags, 40'd0}
+                    : (command == READ_TIMED_RX && status == OK)
+                    ? {OK, 8'd1, timed_rx_data, 40'd0}
                     : {status, 56'b0};
     wire accept = request && status == OK;
     wire serial_configuring = ENABLE_PACKED_SERIAL != 0 && accept && command == CONFIG_SERIAL;
+    generate if (ENABLE_TIMED_RX) begin : independent_rx
+        reg armed, idle_level;
+        reg [2:0] pin_index, width_minus_one;
+        reg [15:0] bit_ticks;
+        wire [1:0] count;
+        wire framing_error, overrun;
+        wire reconfigure = accept && command == CONFIG_TIMED_RX;
+        wire disarm = accept && (command == STOP || command == CLEAR);
+        assign timed_rx_flags = {3'b0, overrun, framing_error, armed, count};
+
+        always @(posedge clk or negedge rst_n) begin
+            if (!rst_n) begin
+                armed <= 0;
+                idle_level <= 0;
+                pin_index <= 0;
+                width_minus_one <= 0;
+                bit_ticks <= 0;
+            end else if (disarm) begin
+                armed <= 0;
+            end else if (reconfigure) begin
+                armed <= payload[0];
+                pin_index <= payload[3:1];
+                width_minus_one <= payload[6:4];
+                idle_level <= payload[7];
+                bit_ticks <= payload[23:8];
+            end
+        end
+
+        timed_rx receiver (
+            .clk(clk), .rst_n(rst_n), .enable(armed && !reconfigure && !disarm),
+            .pin_sample(pins[pin_index]), .bit_ticks(bit_ticks),
+            .width_minus_one(width_minus_one), .idle_level(idle_level),
+            .take(accept && command == READ_TIMED_RX), .valid(timed_rx_valid),
+            .data(timed_rx_data), .count(count), .framing_error(framing_error),
+            .overrun(overrun)
+        );
+    end else begin : no_independent_rx
+        assign timed_rx_valid = 1'b0;
+        assign timed_rx_data = 8'd0;
+        assign timed_rx_flags = 8'd0;
+    end endgenerate
     // Reset clears loading and word_count, which reject WRITE_WORD requests.
     // Memory contents are retained until overwritten by a new complete load.
     always @(posedge clk)

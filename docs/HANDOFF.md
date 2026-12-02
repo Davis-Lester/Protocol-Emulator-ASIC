@@ -1305,3 +1305,15 @@ receiver passed the phase sweep and standalone RTL comparison and mapped
 to 5,635.30 square micrometers including its two-byte FIFO. See the
 [receiver experiment and cost](../experiments/serial_rx/README.md) for
 the model, standalone RTL, and integration questions.
+
+## Timed receive integration
+
+Local Codex owns `local/serial-rx-integration`, based on the standalone
+study at `f956a2d`. The Tiny Tapeout top enables independent timed RX and
+exposes profile configuration, status and readback through SPI. The
+existing engine can keep sending while the receiver runs. Typical
+CMOS5L mapping adds 7,307.46 µm², or 4.73% of the packed-enabled core.
+The KV260 UART fixture has an internal loopback check for concurrent
+TX/RX, verified locally in simulation. The existing packed serial
+physical run targets its separate checkpoint. See the
+[timed RX contract and verification](TIMED_RX_INTEGRATION.md).

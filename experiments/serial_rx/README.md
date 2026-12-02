@@ -99,7 +99,7 @@ $out = 'runs/serial-rx'
 python -m experiments.serial_rx.study --vectors "$out/vectors.txt"
 $env:VERILATOR_ROOT = 'C:/msys64/ucrt64/share/verilator'
 $inc = "$env:VERILATOR_ROOT/include"
-& "$env:VERILATOR_ROOT/bin/verilator_bin.exe" --cc --main --timing --top-module timed_rx_tb -Wno-TIMESCALEMOD --Mdir "$out/obj" experiments/serial_rx/timed_rx.v experiments/serial_rx/timed_rx_tb.sv
+& "$env:VERILATOR_ROOT/bin/verilator_bin.exe" --cc --main --timing --top-module timed_rx_tb -Wno-TIMESCALEMOD --Mdir "$out/obj" src/timed_rx.v experiments/serial_rx/timed_rx_tb.sv
 $cpp = Get-ChildItem "$out/obj/*.cpp" | ForEach-Object { "$out/obj/" + $_.Name }
 g++ -std=gnu++20 -O0 -DVL_TIME_CONTEXT "-I$out/obj" "-I$inc" "-I$inc/vltstd" $cpp "$inc/verilated.cpp" "$inc/verilated_timing.cpp" "$inc/verilated_threads.cpp" -lws2_32 -o "$out/timed_rx_tb.exe"
 Push-Location $out

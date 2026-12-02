@@ -20,6 +20,7 @@ project:
     - "protocol_emulator.v"
     - "protocol_spi.v"
     - "protocol_core.v"
+    - "timed_rx.v"
     - "usb_hid_device.v"
     - "usb_ls_device.v"
     - "usb_ls_rx.v"

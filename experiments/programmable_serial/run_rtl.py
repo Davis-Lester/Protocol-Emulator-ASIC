@@ -24,6 +24,7 @@ def main():
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--legacy", action="store_true", help="run the complete board regression")
     mode.add_argument("--packed-pins", action="store_true", help="run the packed portion of the board regression")
+    mode.add_argument("--timed-rx-pins", action="store_true", help="run the timed RX portion of the board regression")
     parser.add_argument("--gate-netlist", type=Path, help="routed functional Verilog netlist")
     parser.add_argument("--pdk-root", type=Path, help="directory containing the pinned ihp-sg13cmos5l tree")
     parser.add_argument("--gate-models", type=Path,
@@ -35,10 +36,10 @@ def main():
     compiler = shutil.which(args.compiler)
     include = root / "include"
     sources = sorted(p for p in (ROOT / "src").glob("*.v") if p.name != "project.v")
-    board_test = args.legacy or args.packed_pins
+    board_test = args.legacy or args.packed_pins or args.timed_rx_pins
     if args.gate_netlist:
         if not board_test or not args.pdk_root:
-            parser.error("--gate-netlist requires --pdk-root and either --packed-pins or --legacy")
+            parser.error("--gate-netlist requires --pdk-root and a pin regression")
         pdk = args.pdk_root.resolve() / "ihp-sg13cmos5l" / "libs.ref"
         stdcell = pdk / "sg13cmos5l_stdcell" / "verilog"
         if args.gate_models:
@@ -101,6 +102,8 @@ def main():
             options = ["-Wno-fatal", "-DQUESTA_STANDALONE", "-I" + Path(os.path.relpath(tb.parent, directory)).as_posix()]
             if args.packed_pins:
                 options.append("-DPACKED_PIN_ONLY")
+            if args.timed_rx_pins:
+                options.append("-DTIMED_RX_PIN_ONLY")
             if args.gate_netlist:
                 options += ["-DGL_TEST", "-DFUNCTIONAL", "-DSIM"]
         else:
@@ -135,6 +138,10 @@ def main():
             if "PACKED SERIAL PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
                 raise RuntimeError(output[-3000:])
             print("PASS: packed serial SPI pin regression")
+        elif args.timed_rx_pins:
+            if "TIMED RX PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
+                raise RuntimeError(output[-3000:])
+            print("PASS: timed RX SPI pin regression")
         elif args.legacy:
             if "ENGINE PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
                 raise RuntimeError(output[-3000:])
