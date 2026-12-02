@@ -68,8 +68,11 @@ task rmii_check_tx_byte;
     begin
         for (dibit = 0; dibit < 4; dibit = dibit + 1) begin
             for (tick = 0; tick < 10; tick = tick + 1) begin
-                if (uio_out !== {5'b0, 1'b1, data[2 * dibit +: 2]})
+                if (uio_out !== {5'b0, 1'b1, data[2 * dibit +: 2]}) begin
+                    $display("RMII byte=%02h dibit=%0d tick=%0d expected=%02h got=%02h",
+                             data, dibit, tick, {5'b0, 1'b1, data[2 * dibit +: 2]}, uio_out);
                     fail("RMII transmit dibit or duration");
+                end
                 @(negedge clk);
             end
         end

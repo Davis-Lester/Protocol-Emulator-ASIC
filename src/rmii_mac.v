@@ -63,7 +63,7 @@ module rmii_mac (
         tx_read <= tx_memory[tx_read_index];
     end
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             tx_count <= 0;
             tx_index <= 0;
@@ -174,7 +174,7 @@ module rmii_mac (
         rx_data <= rst_n && rx_pending && rx_index < rx_length ? rx_memory[rx_index] : 8'd0;
     end
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             rx_active <= 0;
             rx_pending <= 0;

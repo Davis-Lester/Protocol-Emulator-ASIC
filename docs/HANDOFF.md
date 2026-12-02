@@ -1172,3 +1172,20 @@ MAC, adding one reference-clock tick of receive latency. Output buffering
 is enabled and global-route hold repair reserves 150 ps. The 20 ns clock
 and PHY I/O constraints are preserved. These changes require another
 routed run to establish closure.
+
+## RMII gate-level reset repair
+
+The dd68487 job log reports RMII transmit dibit or duration failure at
+175370194734 ps after the earlier protocol checks passed. The saved FST
+shows TXD1 unknown, with tx_index[1] unknown before TX and tx_index[2]
+becoming unknown during preamble counting. The affected mapped flops
+have RESET_B tied high and rely on synthesized synchronous data logic.
+
+MAC control registers now assert reset asynchronously. The existing top
+reset synchronizer still controls release. The new CMOS5L mapping connects
+all seven TX index reset pins to rmii.rst_n. Packet memory remains
+unreset. The direct top-level SPI/full-duplex/FCS and mode regression
+passed, as did all 83 Python tests. The pin checker now prints expected
+and actual byte/dibit/tick values on failure. Four-state gate simulation
+and routed timing must be rerun before this repair is qualified.
+Saved waveform inspection, hashes and synthesis logs are under runs/gl-debug.

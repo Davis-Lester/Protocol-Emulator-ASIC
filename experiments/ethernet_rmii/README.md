@@ -40,8 +40,8 @@ transport, and 50 MHz ASIC timing are future checks.
 
 ## Standalone RTL
 
-[rmii_mac.v](../../src/rmii_mac.v) uses a single 50 MHz reference clock and synchronous, active-low
-reset. The TX and RX packet slots are independent. Each RX dibit uses ten
+[rmii_mac.v](../../src/rmii_mac.v) uses a single 50 MHz reference clock and active-low
+reset with asynchronous assertion. The TX and RX packet slots are independent. Each RX dibit uses ten
 reference-clock ticks and is sampled at phase five following RX_DV assertion.
 
 | Interface | Contract |
