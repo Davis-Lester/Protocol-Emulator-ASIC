@@ -1317,3 +1317,10 @@ The KV260 UART fixture has an internal loopback check for concurrent
 TX/RX, verified locally in simulation. The existing packed serial
 physical run targets its separate checkpoint. See the
 [timed RX contract and verification](TIMED_RX_INTEGRATION.md).
+
+Local Codex prepared the [profile switch demo](TIMED_RX_PROFILE_DEMO.md)
+on `local/serial-rx-profile-demo` from `e8286b5`. It reuses the verified
+[job 1847 bitstream](KV260_JOB_1847.md) and exercises a new transmit image,
+timed receive reconfiguration, sustained traffic and FIFO pause tolerance.
+The local fixture simulation passed. ECE SSH is unavailable to this
+session and the new Arm executable is pending a board run.

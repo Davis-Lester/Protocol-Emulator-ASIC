@@ -14,7 +14,7 @@ def emit(name, words):
         print(f"    0x{word:06x},")
     print("};")
 
-for name in ("uart_fifo_tx", "uart_rx"):
+for name in ("uart_fifo_tx", "uart_rx", "uart_inverted_5n1_tx"):
     emit(name, assemble((ROOT / "programs" / (name + ".asm")).read_text(encoding="ascii")))
 emit("swj_read", dpidr_program(select_swj=True))
 emit("swd_read", dpidr_program())
