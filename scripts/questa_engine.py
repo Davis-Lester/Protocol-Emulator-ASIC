@@ -29,7 +29,7 @@ def main():
     )]
     inputs = rtl + [ROOT / name for name in ("test/tb.v", "test/engine_checks.vh",
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
-                    "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "model/engine.py",
+                    "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "programs/autonomous_uart_reply.asm", "model/engine.py",
                     "tools/assembler.py", "scripts/questa_engine.py", "test/spi_controller_checks.vh")]
     inputs.extend(ROOT / "programs" / f"spi_mode{mode}.asm" for mode in range(4))
     inputs.extend(ROOT / path for path in ("programs/i2c.asm.in", "programs/i2c_receive.asm.in", "tools/i2c.py",

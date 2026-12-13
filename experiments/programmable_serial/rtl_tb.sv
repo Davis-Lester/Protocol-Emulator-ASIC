@@ -17,7 +17,7 @@ module packed_serial_tb;
     reg board_reset_n = 0, ena = 0;
     reg [7:0] ui_in = 8'h04;
     wire [7:0] uo_out, uio_out, uio_oe;
-    tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKED_SERIAL(1)) board (
+    tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKED_SERIAL(1), .ENABLE_AUTONOMOUS_RX(0)) board (
         .clk(clk), .rst_n(board_reset_n), .ena(ena), .ui_in(ui_in), .uo_out(uo_out),
         .uio_in(8'h04), .uio_out(uio_out), .uio_oe(uio_oe)
     );

@@ -1338,3 +1338,10 @@ model-only instructions. Conditional fixed reply and dynamic echo both
 fit in 16 words and start replying 5–6 clocks after RX enqueue. The
 public RTL, assembler and hardware qualification apply to their existing
 interfaces. Candidate hardware cost and RTL behavior require evaluation.
+
+Local Codex owns local/autonomous-rx-rtl from d6b8124. The
+[autonomous RX implementation](AUTONOMOUS_RX_RTL.md) adds GET_TIMED_RX,
+MOV_RX_TX, capability bit one and stopped-only FIFO ownership. The
+83,471-edge model/RTL comparison and 24,419-cycle packed regression
+passed locally. Typical mapped core area increases by 2,474.77 µm².
+Board and routed ASIC qualification are pending.

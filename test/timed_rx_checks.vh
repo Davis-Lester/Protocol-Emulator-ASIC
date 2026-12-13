@@ -110,3 +110,48 @@ task run_timed_rx;
         $display("TIMED RX PIN CHECKS PASSED");
     end
 endtask
+
+reg autonomous_peer_start=0, autonomous_peer_done=0;
+reg autonomous_monitor_done=0;
+initial begin
+    wait (autonomous_peer_start);
+    uart_frame(8'ha5,1,8700);
+    #15000;
+    uart_frame(8'h11,1,8700);
+    autonomous_peer_done=1;
+end
+initial begin
+    wait (autonomous_peer_start);
+    check_uart_tx_byte(8'ha5);
+    check_uart_tx_byte(8'hee);
+    autonomous_monitor_done=1;
+end
+task run_autonomous_rx;
+    integer index;
+    reg [23:0] words [0:15];
+    begin
+        reset_chip;
+        uio_in[2]=1;
+        packed_caps(1);
+        packed_config(10,64,0);
+        $readmemh("sim_build/autonomous_reply.hex",words);
+        command(2,1,16,0);
+        for(index=0;index<16;index=index+1) command(3,3,words[index],0);
+        command(4,0,0,0);
+        command(8'h11,0,0,2);
+        command(8'h11,1,2,4);
+        command(8'h11,1,1,0);
+        command(8'h0e,3,24'h00aef5,0);
+        timed_rx_reply(8'h0f,8'h24);
+        command(8'h10,0,0,3);
+        command(6,0,0,0);
+        command(8'h11,1,0,3);
+        autonomous_peer_start=1;
+        #300000;
+        if(!autonomous_peer_done || !autonomous_monitor_done) fail("autonomous reply timeout");
+        if(!uo_out[1] || uo_out[2]) fail("autonomous engine state");
+        command(1,0,0,0);
+        timed_rx_reply(8'h0f,0);
+        $display("AUTONOMOUS RX PIN CHECKS PASSED");
+    end
+endtask
