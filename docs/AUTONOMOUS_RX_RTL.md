@@ -64,6 +64,14 @@ log is runs/autonomous-synth/equivalence.log.
 The shared official pin bench also loads the new image through host SPI,
 injects A5 and 11 on the receive pin, and checks A5 and EE replies through
 an independent UART decoder. It checks capability and owner commands.
+That focused pin regression passed, printing both TIMED RX PIN CHECKS
+PASSED and AUTONOMOUS RX PIN CHECKS PASSED. Its logs are under
+runs/packed-rtl-sjtpv869. The complete legacy pin suite still requires
+execution in the official RTL and gate-level jobs.
+
+The cocotb and Questa simulation deadlines are 200 ms to accommodate the
+additional SPI-loading and reply scenario. The preceding routed suite
+consumed 184.2 ms of the former 185 ms deadline.
 
 The same CMOS5L typical library used by the preceding integration study
 maps the core at 161,691.99 µm² before the extension and 164,166.76 µm²

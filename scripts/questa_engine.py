@@ -74,7 +74,7 @@ def main():
         run("vlog", ["+define+QUESTA_STANDALONE", "+incdir+" + str(ROOT / "test"),
                      *rtl, ROOT / "test/tb.v"], "compile.log")
         output = run("vsim", ["-c", "-onfinish", "stop", "work.tb", "-do",
-                     "onerror {quit -code 1}; run 185 ms; quit -code 0"], "simulate.log")
+                     "onerror {quit -code 1}; run 200 ms; quit -code 0"], "simulate.log")
         if "ENGINE PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
             raise RuntimeError(f"Pin checks did not pass. See {directory / 'simulate.log'}")
         compare(build, expected)
