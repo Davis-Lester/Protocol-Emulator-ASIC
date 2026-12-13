@@ -175,7 +175,7 @@ and fault codes for the pulse engine are defined below.
 | 0x0A WRITE_TX_BURST | One to four bytes in FIFO order | May run concurrently with engine |
 | 0x0B READ_RX_BURST | One count byte (1–4). Return that many bytes in FIFO order | May run concurrently with engine |
 
-The RTL supports commands 0x00 through 0x0B. The first response byte is 0
+For the base commands above, the first response byte is 0
 for accepted, 1 for unsupported command, 2 for wrong payload length, 3 for
 invalid state, 4 for invalid word count, 5 for a full TX FIFO and 6 for an
 empty RX FIFO. A successful READ_RX returns one byte. Burst writes use status
@@ -189,7 +189,7 @@ bytes: version (1), flags (bit 0 RUNNING, bit 1 FAULT, bit 2 RX_VALID, bit 3 TX_
 fault code (0 clear, 1 illegal or unimplemented instruction, 2 PC out of range,
 3 WAIT timeout, 4 TX timeout, 5 RX timeout, 6 loop underflow, or the TRAP immediate),
 PC (including the diagnostic past-end value 64), TX count (0â€“4) and RX count (0-4).
-Commands other than STATUS, READ_RX and READ_RX_BURST return zero payload bytes. STATUS snapshots the state just
+The other base commands return zero payload bytes. STATUS snapshots the state just
 before execution on the acceptance edge. START raises RUNNING on acceptance;
 instruction edge 1 is the next system clock edge. Hold reset low across at
 least one rising clock edge with ena high, then keep CS high for at least eight
@@ -217,6 +217,10 @@ Burst commands are an optional host extension to ISA v1. STATUS keeps version
 1 and its six-byte response. Older hardware returns status 1 for these
 commands. A host can probe by sending READ_RX_BURST with count zero, which
 returns status 4 on hardware with the extension and leaves RX intact.
+
+Packed-serial commands use 0x0C and 0x0D. The independent timed receiver
+uses 0x0E through 0x10. See [the timed RX contract](TIMED_RX_INTEGRATION.md)
+for its separate FIFO, configuration and reset semantics.
 
 ## Reset, pin safety and external hardware
 

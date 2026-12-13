@@ -1,4 +1,4 @@
-#include "board.hpp"
+#include "spi.hpp"
 #include "uart_images.hpp"
 #include <cstdio>
 #include <initializer_list>
@@ -11,47 +11,11 @@ void check(bool condition, const char *message) {
     if (!condition) throw std::runtime_error(message);
 }
 
-class Host {
-    Board &io;
-    uint32_t idle = 12;  // Reset released, CS high, clock low.
-    void pins(uint32_t value) {
-        io.drive(value);
-        io.delay(1);  // At least 8 engine clocks at 20 MHz.
-    }
-
-    uint8_t exchange(uint8_t value) {
-        uint8_t received = 0;
-        for (int bit = 7; bit >= 0; --bit) {
-            const auto low = (idle & ~4u) | (((value >> bit) & 1u) << 1);
-            pins(low);
-            pins(low | 1);
-            received = (received << 1) | (io.sample() & 1);
-            pins(low);
-        }
-        return received;
-    }
-
+class Host : public SpiHost {
 public:
-    explicit Host(Board &board) : io(board) {}
-    std::vector<uint8_t> command(uint8_t op, std::initializer_list<uint8_t> data = {},
-                                 unsigned count = 0, uint8_t expected_status = 0) {
-        pins(idle & ~4u);
-        exchange(op);
-        exchange(static_cast<uint8_t>(data.size()));
-        for (auto byte : data) exchange(byte);
-        auto status = exchange(0);
-        auto length = exchange(0);
-        std::vector<uint8_t> response;
-        if (status == 0 && length == count)
-            for (unsigned i = 0; i < count; ++i) response.push_back(exchange(0));
-        pins(idle);
-        if (status != expected_status || length != count)
-            throw std::runtime_error("SPI command " + std::to_string(op) + " returned status "
-                + std::to_string(status) + ", length " + std::to_string(length));
-        return response;
-    }
+    using SpiHost::SpiHost;
 
-    template<size_t N> void load(const uint32_t (&words)[N]) {
+    template<size_t N> void load(const uint32_t (&words)[N], bool start = true) {
         static_assert(N > 0 && N <= 64);
         command(9);
         command(2, {static_cast<uint8_t>(N)});
@@ -59,7 +23,7 @@ public:
             command(3, {uint8_t(word >> 16), uint8_t(word >> 8), uint8_t(word)});
         command(4);
         command(5, {0});
-        command(6);
+        if (start) command(6);
     }
 
     uint32_t wait_for(uint32_t mask) {
@@ -218,6 +182,28 @@ public:
         std::printf("TX=%02X peer=%02X RX=%02X\n", unsigned(byte),
                     unsigned(uint8_t(capture >> 8)), unsigned(reply[0]));
     }
+
+    void timed_rx_loopback() {
+        idle = 12 | (1u << 6);  // Connect P1 TX directly to P2 RX in the fixture.
+        pins(idle & ~8u);
+        pins(idle);
+        load(uart_fifo_tx, false);
+        command(0x0e, {0, 174, 0xf5});
+        command(6);
+        command(0x0a, {0x96, 0xa6, 0x53});
+        io.delay(350);
+        const auto peer = wait_for(0x20);
+        check(uint8_t(peer >> 8) == 0x53, "Peer did not receive the last TX byte");
+        check((peer & 0x0e) == 2, "TX stopped or altered legacy RX state");
+        check(command(0x0f, {}, 1)[0] == 0x16, "Timed RX FIFO full/overrun mismatch");
+        check(command(0x10, {}, 1)[0] == 0x96, "Wrong first timed RX byte");
+        check(command(0x10, {}, 1)[0] == 0xa6, "Wrong second timed RX byte");
+        command(0x10, {}, 0, 6);
+        command(1);
+        check(command(0x0f, {}, 1)[0] == 0, "STOP did not reset the timed receiver");
+        idle = 12;
+        std::puts("PASS KV260 timed RX during UART TX");
+    }
 };
 
 void check_clock(Board &board) {
@@ -252,6 +238,7 @@ void run_demo(Board &board) {
         host.swd_case(3, Host::Result::fault, 1, "FAULT");
         host.swd_case(4, Host::Result::parity, 1, "bad parity");
         host.loopback(0xa6);
+        host.timed_rx_loopback();
     } catch (...) {
         board.drive(4);
         throw;

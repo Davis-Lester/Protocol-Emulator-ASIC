@@ -37,6 +37,8 @@ def prepare(directory):
             report = usb_reports[(word >> 21) & 7]
             print(f"{word:07x} {int.from_bytes(report, 'little'):016x}", file=trace)
     (directory / "pulse.hex").write_text(hex_text(words))
+    packed = assemble((ROOT / "programs/serial_command_reply.asm").read_text(), isa=2)
+    (directory / "packed_command.hex").write_text(f"{len(packed):x}\n" + hex_text(packed))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")

@@ -1075,3 +1075,252 @@ an eight-byte report. The pin sweep uses this helper with a simulated SPI
 link. All 75 Python tests passed, including response errors and retry.
 See the [host helper](../tools/README.md#usb-hid-reports) and
 [ASIC pin timing harness](../experiments/usb_low_speed/README.md#asic-pin-timing).
+
+## Ethernet RMII reference model
+
+Local Codex owns `local/ethernet-rmii-model` based on the USB review
+branch. The model advances on individual 50 MHz reference-clock ticks
+and uses separate transmit and receive packet slots for 64 to 128-byte
+frames including FCS. It pads short TX frames, emits preamble and SFD,
+computes Ethernet CRC-32, holds each dibit for ten ticks and enforces the
+480-tick transmit gap. The receiver uses synchronous RX_DV and publishes
+frames after validating the end boundary, length and FCS.
+
+Eight Ethernet tests passed using independent PHY traces and CRC checks.
+They cover all ten receive start offsets at minimum and maximum frame
+lengths, malformed frames and recovery, buffer occupancy, reset, and
+overlapping TX and RX. The full Python regression passed all 83 tests.
+See [the model contract](../experiments/ethernet_rmii/README.md).
+
+## Standalone 10 Mb/s Ethernet RTL
+
+Local Codex implemented and verified the full-duplex RMII MAC on
+`local/ethernet-rmii-rtl`. It runs on a single 50 MHz reference clock
+with synchronous RX_DV, separate byte-wide packet slots and streaming
+CRC-32. The ASIC source list and existing protocol modes are unchanged.
+
+Verilator 5.026 reported no lint warnings. The RTL matched the Python
+reference on all 203,923 replayed clocks, including concurrent traffic,
+registered slot readback, the 480-tick gap, all ten RX alignments at both
+frame limits, and each drop code. All 83 Python regression tests passed.
+
+Yosys 0.62 generic synthesis passed its structural check with 5,974
+cells and 2,183 flip-flops, including 2,016 packet-storage bits. A
+standalone mapping estimate using the pinned CMOS5L typical Liberty at
+89d42ee6 totals 181,128 square micrometers from 2,183 mapped flops and
+4,743 ABC-mapped combinational cells. YoWASP emitted the ABC BLIF and
+stopped before reintegrating it, so the estimate comes from the counted
+cells and their Liberty areas. A Yosys SAT proof verified that the ABC
+output matches the extracted pre-map logic for all defined inputs. The
+estimate excludes placement, clock-tree,
+routing, tie and physical cells.
+
+The next integration experiment needs a pin assignment and an SPI
+packet-slot bridge, followed by a 20 ns timing run with RMII I/O
+constraints and the retained protocol modes. Physical timing and external
+PHY interoperability remain open.
+See [the standalone RTL contract and replay](../experiments/ethernet_rmii/README.md#standalone-rtl).
+
+## ASIC RMII integration and 50 MHz feasibility
+
+Local Codex integrated the reviewed standalone MAC on
+`local/ethernet-rmii-integration`. The experimental ASIC selects engine,
+USB, or RMII while reset is asserted. The shared SPI target supplies
+staged TX writes of one to four bytes, explicit commit and abort, and
+validated RX read, seek, and release. The RMII pins follow the
+architecture review, including the PHY's synchronous RX_DV.
+
+The direct Verilator 5.026 top-level regression passed SPI staging,
+commit, readback and release, overlapping TX and RX, and FCS rejection.
+It also checked USB mode priority and the engine's SPI status after
+returning to engine mode. All 83 Python tests passed. The 50 MHz RMII
+scenario in the shared pin harness passed separately, including all TX
+append sizes, partial-CS rejection, RX drop reporting and recovery, and
+pin release during deselection.
+
+Yosys 0.62 mapped both full tops against the same verified typical
+CMOS5L Liberty from revision 89d42ee6. Both mapped netlists independently
+passed the structural checks. The mapped integration also passed the
+direct pin regression using functional models generated from the same Liberty.
+
+| Build | Mapped cells | Cell area in square micrometers |
+| --- | ---: | ---: |
+| USB and engine baseline | 11,720 | 233,861.3802 |
+| USB, engine and RMII | 19,190 | 421,598.4444 |
+| Increase | 7,470 | 187,737.0642 |
+
+The 20 ns feasibility configuration keeps the 8×4 allocation and times
+the combined top. Both PNR and sign-off SDC use the four RX and three TX
+port delays for a common-clock DP83848I-class PHY. Tcl smoke checks
+verified the script and port arguments. The extra 0.5 ns per bound is a
+provisional external path budget. Linux PNR was unavailable to this
+Windows session, so routed timing, congestion, fanout, DRC and
+precheck remain pending. Run the official GDS action on this branch and
+inspect separate RMII RX and TX setup and hold paths at each corner.
+See [RMII mode and timing](../experiments/ethernet_rmii/README.md#integrated-asic-mode).
+
+## RMII first routed timing repair
+
+The uploaded GDS_logs.zip completed routing, Magic DRC, LVS and antenna
+checks. All three corners reported zero slew, capacitance and fanout
+violations. Slow setup was -1.506965 ns from RX_DV into MAC decode and
+storage. Fast hold failed on three output ports, worst -0.082879 ns.
+Routed standard-cell area was 764078 square micrometers, utilization 63.24%.
+
+The repair captures all four synchronous PHY inputs together before the
+MAC, adding one reference-clock tick of receive latency. Output buffering
+is enabled and global-route hold repair reserves 150 ps. The 20 ns clock
+and PHY I/O constraints are preserved. These changes require another
+routed run to establish closure.
+
+## RMII gate-level reset repair
+
+The dd68487 job log reports RMII transmit dibit or duration failure at
+175370194734 ps after the earlier protocol checks passed. The saved FST
+shows TXD1 unknown, with tx_index[1] unknown before TX and tx_index[2]
+becoming unknown during preamble counting. The affected mapped flops
+have RESET_B tied high and rely on synthesized synchronous data logic.
+
+MAC control registers now assert reset asynchronously. The existing top
+reset synchronizer still controls release. The new CMOS5L mapping connects
+all seven TX index reset pins to rmii.rst_n. Packet memory remains
+unreset. The direct top-level SPI/full-duplex/FCS and mode regression
+passed, as did all 83 Python tests. The pin checker now prints expected
+and actual byte/dibit/tick values on failure. Four-state gate simulation
+and routed timing must be rerun before this repair is qualified.
+Saved waveform inspection, hashes and synthesis logs are under runs/gl-debug.
+
+## KV260 Ethernet fixture
+
+Local Codex owns the FPGA fixture and host software on local/kv260-ethernet,
+based on Ethernet reset repair 9de4db3. The RMII profile reuses the KV260
+GPIO and firmware loader with a 50 MHz clock. The checker compares each
+transmit clock against its independent fixed frame data and CRC. The Arm
+program checks concurrent receive, packet reads and releases, a full RX
+slot, corrupt FCS, receive interrupted by reset, and engine mode selection.
+
+Verilator 5.026 passed the full RMII demo at the simulated GPIO boundary
+and the existing UART/SWD/UART demo after the shared C++ SPI code was
+extracted. All 88 Python tests passed. The Tcl profile smoke test used
+mocked Vivado commands. Vivado routing, the AArch64 build and KV260
+execution require the ECE environment. That build uses
+bash fpga/kv260/build.sh rmii.
+
+## KV260 Ethernet hardware job 1816
+
+The uploaded headnode log reports PASS on kv260-19 with a measured
+50.018 MHz reference. Full-duplex frame transfer, RX ownership and SPI
+readback, corrupt FCS rejection and recovery, and reset during reception
+passed. FPGA Manager reached operating state and the fixture signature
+was E8000000. Build artifacts and headnode binary hashes still need
+comparison before the executable and bitstream checkpoint is qualified.
+The collector accepts --job 1816 so the archive records this job number.
+This run exercises an internal digital PHY peer. External Ethernet PHY
+and cable interoperability remain open.
+
+## Job 1816 build archive review
+
+All 48 payload files in kv260-job-1816-build.tar.gz matched the collector
+manifest. The saved Vivado log reports routed setup slack +14.655 ns and
+hold slack +0.017 ns, with all user timing constraints met. Utilization
+is 1936 CLB LUTs and 1730 registers. The build exited successfully.
+The submitted hardware log reports PASS for the internal RMII demo.
+A comparison against hashes taken on the headnode remains pending.
+
+The user-supplied headnode SHA-256 output matches both archived build
+binaries exactly. Executable 8e84f8e03cde86d36404d32f5077550da9490f4ebdeddf8e2e4152ba3a5587ce
+and bitstream 7528a365738b56154681c7fe374afed32ca67041a9a522e13f12ff0233c4eb6e
+complete the build-to-job association for hardware checkpoint 1816.
+The internal digital Ethernet demonstration is verified. External PHY
+interoperability and the ASIC GDS gate-level repair remain separate checks.
+
+## Post-fabrication programmability audit
+
+Local Codex owns the audit on local/programmability-audit from 9c8570a.
+The matrix traces the engine and protocol modes to their RTL, images,
+host commands and available hardware evidence. The program census uses
+the checked-in assemblers and generators. At the same 20 MHz model
+clock, two UART images passed at 174 and 347 clocks per bit.
+The audit cites the identical PS/2 Echo and I2C routed artifacts as the
+frozen-hardware example. [Programmability audit](PROGRAMMABILITY_AUDIT.md)
+
+## Persistent project decision guide
+
+The user requested a durable reminder to anchor next-step planning in the
+competition's flexibility goal. docs/PROJECT_GOALS.md records the goals,
+architectural priorities, USB/Ethernet tradeoff, evidence expectations
+and questions for comparing candidate changes. AGENTS.md requires reading
+it when planning substantial work. The guide is also present in the
+primary checkout so it is available when a session opens that workspace.
+
+## Packed serial and captured-data branch experiment
+
+Local Codex owns this model experiment on local/programmable-serial,
+based on 665617f. A single opt-in decoder ran four SPI modes, a 32-bit
+JTAG DR scan, and SWD reads across all ACK encodings and bad parity.
+The measured win is local control: SWD chose the next phase without
+host traffic and produced the first post-ACK clock in 23–25 modeled
+cycles. The packed JTAG scan reduced FIFO traffic from 37 to five
+bytes each way. See the [trial results and cycle contract](../experiments/programmable_serial/README.md).
+Verification is limited to the software model.
+
+## Packed serial RTL feasibility
+
+Local Codex owns the opt-in RTL on local/programmable-serial-rtl from
+b6d17db. The default build uses the v1 decoder. The enabled build adds a
+stopped-only SPI configuration handshake, packed serial, and captured-data
+branches. Verilator matched 24,419 model cycles and passed the enabled
+top-level SPI wire checks. Yosys proved default v1 core equivalence.
+CMOS5L typical mapping added 58 registers and 10,014.51 square micrometers
+(6.94% of the disabled core). Routed timing and fit are still open. See the
+[RTL trial contract and reproduction commands](../experiments/programmable_serial/RTL_TRIAL.md).
+
+The Tiny Tapeout top now includes packed serial hardware by default so
+push-triggered GDS builds evaluate its area and timing. Reset still selects
+ISA v1 until the host configures ISA v2. The core's standalone default
+remains feature-disabled for the equivalence comparison.
+
+## Packed serial v2 readiness
+
+Local Codex owns the software, FPGA fixture and test preparation on
+local/serial-v2-readiness from a535d08. The v2 assembler, capability-aware
+host loader, new serial programs, packed KV260 profile, and expanded pin
+regression are documented with the program-space and event measurements
+in [the readiness and hardware test plan](SERIAL_V2_READINESS.md).
+
+## Packed serial physical closure
+
+Local Codex prepared local/serial-v2-physical from c80efe7 after the
+[verified KV260 job 1822](KV260_JOB_1822.md). The candidate changes
+placement repair to rebuild the synthesis buffer tree. The archived
+layout's ten-load USB branch and gate-level reproduction are documented
+in [the physical candidate review](PACKED_SERIAL_PHYSICAL_CANDIDATE.md).
+
+## Independent timed receive
+
+Local Codex ran the receiver experiment on local/serial-rx-study based on
+ad31a25. The UART transmit workload showed that queued start notices
+typically reach the main engine after the first data bit. The timed
+receiver passed the phase sweep and standalone RTL comparison and mapped
+to 5,635.30 square micrometers including its two-byte FIFO. See the
+[receiver experiment and cost](../experiments/serial_rx/README.md) for
+the model, standalone RTL, and integration questions.
+
+## Timed receive integration
+
+Local Codex owns `local/serial-rx-integration`, based on the standalone
+study at `f956a2d`. The Tiny Tapeout top enables independent timed RX and
+exposes profile configuration, status and readback through SPI. The
+existing engine can keep sending while the receiver runs. Typical
+CMOS5L mapping adds 7,307.46 µm², or 4.73% of the packed-enabled core.
+The KV260 UART fixture has an internal loopback check for concurrent
+TX/RX, verified locally in simulation. The existing packed serial
+physical run targets its separate checkpoint. See the
+[timed RX contract and verification](TIMED_RX_INTEGRATION.md).
+
+Local Codex prepared the [profile switch demo](TIMED_RX_PROFILE_DEMO.md)
+on `local/serial-rx-profile-demo` from `e8286b5`. It reuses the verified
+[job 1847 bitstream](KV260_JOB_1847.md) and exercises a new transmit image,
+timed receive reconfiguration, sustained traffic and FIFO pause tolerance.
+The local fixture simulation passed. ECE SSH is unavailable to this
+session and the new Arm executable is pending a board run.

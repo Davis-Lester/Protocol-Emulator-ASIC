@@ -55,3 +55,49 @@ write_report(exchange, bytes.fromhex("01 02 03 04 05 06 07 08"))
 The helper stages four bytes and commits the full report in the next frame.
 Use one writer on the SPI link. If a transfer fails, a fresh call stages and
 commits the entire report again. See the [USB pinout and status codes](../docs/info.md#low-speed-usb-hid-mode).
+
+## RMII packet slots
+
+Select RMII mode at reset and supply its shared 50 MHz clock. The SPI
+adapter's `exchange` callback clocks one complete transaction under its
+own chip-select assertion.
+
+```python
+from tools.rmii_host import commit_tx, read_frame, release_rx, stage_frame, status
+
+if status(exchange).tx_ready:
+    stage_frame(exchange, tx_frame)
+    commit_tx(exchange)
+
+received = read_frame(exchange)
+if received is not None:
+    release_rx(exchange)
+```
+
+`tx_frame` is 14 to 124 bytes without padding or FCS. Staging replaces
+any uncommitted bytes and is separate from commit. If a commit reply is
+lost, inspect `status(exchange)` before deciding whether to send a new
+frame. `read_frame` starts at byte zero and leaves the RX slot owned, so
+a failed read can be retried before release. Use a single owner for the
+SPI link while staging or reading a packet.
+
+## Packed serial ISA v2
+
+Assemble with `python -m tools.assembler --isa 2 programs/serial_command_reply.asm -o runs/serial_reply.hex`.
+Add `--isa 2 --disassemble` to turn a hex image into source suitable for
+reassembly. The version selector defaults to v1.
+
+`SERIAL clock, tx, rx, bits, order, mode, tx_source, rx_destination`
+sets clock/data roles, a width of 1–8 bits, MSB/LSB order and SPI mode
+0–3. Use `-` for an unused data pin, FIFO or LATCH for the TX source,
+and FIFO or CAPTURE for the RX destination. A disabled direction uses
+FIFO in its corresponding field. `BRRX value, label` compares the last
+RX byte with a value. `BRPARITY value, label` compares accumulated packed
+RX parity with 0 or 1. Use CLEAR_RX to begin a new parity calculation.
+
+On a wired FT232H using the same pin mapping as the SWD host, run
+`python -m tools.serial_host runs/serial_reply.hex --half-period 10`
+with the chip selected, reset released and the required external peer.
+Use `--result-bytes 4` for a finite program returning four bytes. The
+Python functions in serial_host also accept an existing SPI exchange
+callback. Streaming applications must service their FIFOs during execution.

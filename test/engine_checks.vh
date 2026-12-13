@@ -9,8 +9,10 @@ integer trace_file, trace_cycle;
 reg [23:0] program_words [0:6];
 reg [23:0] uart_words [0:12];
 reg usb_clock = 0;
+reg rmii_clock = 0;
 always begin
-    if (usb_clock) #20.833;
+    if (rmii_clock) #10;
+    else if (usb_clock) #20.833;
     else #25;
     clk = ~clk;
 end
@@ -42,14 +44,14 @@ endtask
 
 task select_host;
     begin
-        ui_in = 0;
+        ui_in[2:0] = 0;
         wait_half;
     end
 endtask
 
 task release_host;
     begin
-        ui_in = 4;
+        ui_in[2:0] = 4;
         wait_half;
         if (uo_out[0] !== 0) fail("MISO active after CS release");
     end
@@ -176,7 +178,10 @@ endtask
 `include "jtag_controller_checks.vh"
 `include "ps2_keyboard_checks.vh"
 `include "swd_host_checks.vh"
+`include "packed_serial_checks.vh"
+`include "timed_rx_checks.vh"
 `include "usb_hid_checks.vh"
+`include "rmii_checks.vh"
 
 integer i;
 reg discard_bit;
@@ -189,6 +194,11 @@ initial begin
 `ifndef QUESTA_STANDALONE
     wait (start_tests);
 `endif
+`ifdef PACKED_PIN_ONLY
+    run_packed_serial;
+`elsif TIMED_RX_PIN_ONLY
+    run_timed_rx;
+`else
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
     async_host = 1;
@@ -391,8 +401,12 @@ initial begin
     run_ps2_keyboard;
     run_ps2_echo;
     run_swd_dpidr;
+    run_packed_serial;
+    run_timed_rx;
     run_usb_hid;
+    run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
+`endif
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

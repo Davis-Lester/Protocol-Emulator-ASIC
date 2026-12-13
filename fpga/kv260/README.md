@@ -1,5 +1,61 @@
 # KV260 protocol demos
 
+## Packed serial and program reload demo
+
+Use `bash fpga/kv260/build.sh packed` on the ECE build host. The build
+prints the executable and bitstream transfer commands. The
+[readiness plan](../../docs/SERIAL_V2_READINESS.md) lists the scheduler
+command and per-case acceptance criteria.
+
+To run the demo locally with Verilator:
+
+```sh
+out=runs/verify-kv260-packed
+mkdir -p "$out"
+python3 fpga/kv260/packed_images.py > "$out/packed_images.hpp"
+verilator --cc --exe --build --top-module kv260_packed --Mdir "$out/obj" \
+  -CFLAGS "-DKV260_PACKED -DVL_TIME_CONTEXT -I$PWD/$out" \
+  fpga/kv260/kv260_packed.v fpga/kv260/kv260_swd_peer.v \
+  src/protocol_emulator.v src/protocol_spi.v src/protocol_core.v src/timed_rx.v \
+  src/rmii_mac.v src/rmii_packet_spi.v src/usb_report_spi.v src/usb_hid_device.v src/usb_ls_*.v \
+  "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/packed_demo.cpp"
+"$out/obj/Vkv260_packed"
+```
+
+## Internal 10 Mb/s Ethernet RMII demo
+
+On the ECE development server, source `/apps/reconfig/enable` and run
+`bash fpga/kv260/build.sh rmii` from the source tree. The build uses a
+50 MHz reference clock and prints SCP commands that stage
+`ethernet_rmii_demo` and `ethernet_rmii_demo.bin` on the headnode.
+
+```sh
+kv-submit -s ./ethernet_rmii_demo -b ./ethernet_rmii_demo.bin
+```
+
+The Arm program sends commands over the same SPI pins as the ASIC.
+The internal PHY peer checks all 5,440 clock samples of a maximum-size
+prototype TX frame and sends a separate frame during transmission.
+The demo checks TX staging and overflow, RX seek and readback, the
+occupied-slot drop, corrupt FCS rejection, reset during RX, and switching
+between RMII and the programmable engine. It prints
+`PASS KV260 internal Ethernet RMII/SPI` only after those checks pass.
+An external PHY and cable are a separate hardware test.
+
+Run the same Arm demo logic locally against the fixture's GPIO interface.
+
+```sh
+out=runs/verify-kv260-rmii
+mkdir -p "$out"
+verilator --cc --exe --build --top-module kv260_rmii --Mdir "$out/obj" \
+  -CFLAGS "-DKV260_RMII -DVL_TIME_CONTEXT" \
+  fpga/kv260/kv260_rmii.v fpga/kv260/kv260_rmii_peer.v \
+  src/protocol_emulator.v src/protocol_spi.v src/protocol_core.v src/timed_rx.v \
+  src/rmii_mac.v src/rmii_packet_spi.v src/usb_report_spi.v src/usb_hid_device.v src/usb_ls_*.v \
+  "$PWD/fpga/kv260/sim_main.cpp" "$PWD/fpga/kv260/rmii_demo.cpp"
+"$out/obj/Vkv260_rmii"
+```
+
 ## Internal USB low-speed HID demo
 
 Use `bash fpga/kv260/build.sh usb` in the ECE development environment.
@@ -56,6 +112,12 @@ four-byte echoes, FIFO wraparound, invalid lengths, full and empty rejection,
 a partial TX request and an interrupted RX reply. It prints
 `PASS KV260 FIFO bursts` before running the UART and SWD cases. Job 1798 is
 the earlier UART and SWD checkpoint.
+
+The timed RX build also loops P1 TX back to P2 without changing the program
+while it runs. The independent fixture monitor checks the last of three TX
+bytes, and the new SPI commands read the first two bytes from the timed RX
+FIFO, observe overrun on the third, and verify that STOP clears the queue.
+The additional pass marker is `PASS KV260 timed RX during UART TX`.
 
 On the ECE development server, extract the source archive, source `/apps/reconfig/enable`, and run `bash fpga/kv260/build.sh` from its root. Use UF's Vivado 2025.2.1 with KV260 board support and the AArch64 Linux compiler. If the compiler has another name, set CXX to its path. Each build creates a fresh directory under runs with the log, timing and utilization reports, and the two scheduler inputs. The script prints the transfer command on success.
 
