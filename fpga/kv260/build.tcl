@@ -24,6 +24,7 @@ proc build {out root profile} {
     } else {
         set fixture kv260_uart
         if {$profile eq "packed"} { set fixture kv260_packed }
+        if {$profile eq "autonomous"} { set fixture kv260_autonomous }
         set mhz 20
         set width 9
         set initial 0x00000004

@@ -1345,3 +1345,10 @@ MOV_RX_TX, capability bit one and stopped-only FIFO ownership. The
 83,471-edge model/RTL comparison and 24,419-cycle packed regression
 passed locally. Typical mapped core area increases by 2,474.77 µm².
 Board and routed ASIC qualification are pending.
+
+Local Codex prepared local/kv260-autonomous-rx from 40c9e3d with an
+[independent UART peer and Arm demo](KV260_AUTONOMOUS_RX.md). The
+autonomous build profile uses the same ASIC RTL as that source commit.
+Tests cover dynamic and fixed replies, framing failure, timeout,
+overflow, reset recovery and a deliberate monitor error injection.
+The build and checkpoint collector include generated autonomous images.

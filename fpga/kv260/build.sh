@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 profile=${1:-uart}
-case "$profile" in uart|usb|rmii|packed) ;; *) echo "Usage: build.sh [uart|usb|rmii|packed]" >&2; exit 2 ;; esac
+case "$profile" in uart|usb|rmii|packed|autonomous) ;; *) echo "Usage: build.sh [uart|usb|rmii|packed|autonomous]" >&2; exit 2 ;; esac
 src=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$src/../.." && pwd)
 mkdir -p "$root/runs"
@@ -25,6 +25,9 @@ if [[ "$profile" == usb ]]; then
     demo="$src/usb_demo.cpp"
 elif [[ "$profile" == rmii ]]; then
     demo="$src/rmii_demo.cpp"
+elif [[ "$profile" == autonomous ]]; then
+    python3 "$src/autonomous_images.py" > autonomous_images.hpp
+    demo="$src/autonomous_demo.cpp"
 elif [[ "$profile" == packed ]]; then
     python3 "$src/packed_images.py" > packed_images.hpp
     demo="$src/packed_demo.cpp"

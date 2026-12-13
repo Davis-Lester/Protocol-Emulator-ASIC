@@ -1,5 +1,9 @@
 # KV260 protocol demos
 
+The [autonomous timed RX test](../../docs/KV260_AUTONOMOUS_RX.md) uses
+`bash fpga/kv260/build.sh autonomous` for independent UART requests,
+program-controlled replies, malformed traffic and recovery checks.
+
 ## Packed serial and program reload demo
 
 Use `bash fpga/kv260/build.sh packed` on the ECE build host. The build
