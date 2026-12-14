@@ -1,5 +1,9 @@
 #include "board.hpp"
-#ifdef KV260_USB
+#ifdef KV260_AUTONOMOUS
+#include "Vkv260_autonomous.h"
+using Fixture = Vkv260_autonomous;
+constexpr unsigned fixture_mhz = 20;
+#elif defined(KV260_USB)
 #include "Vkv260_usb.h"
 using Fixture = Vkv260_usb;
 constexpr unsigned fixture_mhz = 24;
