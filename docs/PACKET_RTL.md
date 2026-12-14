@@ -132,8 +132,14 @@ python scripts/workflow.py check
 python -m experiments.serial_rx.run_packet_rtl
 python -m experiments.serial_rx.run_autonomous_rtl
 python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucrt64/share/verilator
-python -m experiments.programmable_serial.run_rtl --verilator-root C:/msys64/ucrt64/share/verilator --legacy
+python -m experiments.serial_rx.run_packet_compat --packet-run runs/packet-rtl-tvp21rzg
 ```
+
+Use the passing run directory printed by `run_packet_rtl` as the
+`--packet-run` argument; the example above names the reviewed local run.
+`run_packet_compat` compares the disabled core against source exported from
+the pinned pre-extension commit, using packet, autonomous and packed traces.
+This is bounded replay evidence, not formal equivalence.
 
 `run_packet_rtl` compares pins, enables, running/fault state, PC, RX, TX,
 receive flags, timeout configuration and packed parity against the original
@@ -165,3 +171,45 @@ assembler/disassembler and capability-aware loading, generated the exact
 candidate program, and authored the behavioral verification and this
 contract. Existing physical checkpoints and production defaults were kept
 separate from this experimental extension.
+
+
+## Reviewed local results, 2026-12-14
+
+The frozen RTL implementation is `d16655a891107708fdb2f76c5dfcc1ddfc769a94`.
+Verilator 5.026 and MSYS2 GCC 14.2.0 (Rev2) were used, with no PDK models.
+The exact 35-word image passed unchanged. Recorded input hashes were
+rechecked against the final files before the documentation checkpoint.
+
+| Check | Inspected result | Raw run directory under `runs/` |
+| --- | --- | --- |
+| Packet model/RTL comparison | PASS: 2,321,345 edges, 24 cases, peak timed FIFO occupancy 2 | `packet-rtl-tvp21rzg` |
+| Independent top-level SPI/UART peer | PASS: capability, 35-word loading, configuration, six checked reply bytes, reject/recovery, active deselection | `packet-rtl-tvp21rzg` |
+| Negative control | PASS: deliberate expected-output change fails at row 0 with nonzero simulator exit | `packet-rtl-tvp21rzg` |
+| Extension-disabled comparison with pinned prior RTL | PASS: 2,429,235 edges, architectural state and host response comparison | `packet-compat-nr3sutfr` |
+| Existing autonomous RX comparison | PASS: 83,471 edges | `autonomous-rtl-u1sb2q3i` |
+| Existing packed comparison and SPI wire checks | PASS: 24,419 edges | `packed-rtl-5thyk44h` |
+| Python verification | PASS: 111 tests | `packet-python-tests.log`, `packet-software-validation.json` |
+| Repository structure/provenance | PASS, not design verification | `packet-structure-check.log` |
+
+The summary and hash checks are in `runs/packet-verification-summary.json`.
+Source/command/version/exit records and full logs remain in each ignored
+run directory. Verilator emitted existing missing-timescale warnings;
+GCC emitted generated diagnostic-path escape warnings. These warnings
+were inspected and are not assertions of clean lint or physical timing.
+
+The first top-level SPI test failed its reply check with a task-based UART
+monitor. Replacing it with an independent clocked decoder resolved that
+bench failure without an RTL change. The final frozen run includes the
+corrected monitor; diagnostic logs and reconstructed bench snapshots remain
+in `runs/packet-rtl-kc_vpget/diagnostic-history.json`.
+
+The optional complete legacy pin-suite command with `--legacy` was stopped
+by the agent during C++ compilation: it generated 171,660,226 bytes across
+232 C++ sources. Simulation was not launched and **no full legacy-suite
+PASS is claimed**. The attempt metadata is in
+`runs/packed-rtl-v3pa6wvw/attempt.json`. The focused legacy regressions and
+pinned baseline replay above provide the completed compatibility evidence.
+
+No synthesis, mapped area, extracted timing, GDS, FPGA build, KV260 run,
+clock-offset/phase qualification or external interoperability was performed.
+The known XOR/framing weaknesses from the software assessment remain.

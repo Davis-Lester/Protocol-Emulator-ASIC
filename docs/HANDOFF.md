@@ -1415,3 +1415,14 @@ ENABLE_PACKET_OPS defaults to zero. The exact 35-word candidate, byte
 operations, recoverable receive, exclusive discard and configurable timeout
 are implemented behind capability bit 2. No GDS, synthesis, FPGA build or
 KV260 job is part of this task. Verification results are recorded below.
+
+Packet RTL verification passed on frozen implementation d16655a: 2,321,345
+model-compared edges across 24 cases, the independent SPI/UART loading and
+recovery fixture, a deliberate checker negative control, and 2,429,235
+extension-disabled edges compared with pinned c86ce9d RTL. The existing
+83,471-edge autonomous and 24,419-edge packed comparisons and 111 Python
+tests passed. All recorded input hashes still match. See PACKET_RTL.md for
+raw run directories, tool versions and limits. The optional full legacy
+pin suite was stopped during compilation of its 172 MB generated C++ bench;
+no full-suite PASS is claimed. No GDS or KV260 execution occurred. The
+extension remains opt-in and disabled by default; mapped cost is unmeasured.
