@@ -1352,3 +1352,14 @@ autonomous build profile uses the same ASIC RTL as that source commit.
 Tests cover dynamic and fixed replies, framing failure, timeout,
 overflow, reset recovery and a deliberate monitor error injection.
 The build and checkpoint collector include generated autonomous images.
+
+Local Codex owns local/autonomous-rx-envelope from a5ab0d8. The
+[operating-envelope experiment](AUTONOMOUS_RX_ENVELOPE.md) exercised
+43,521 offered frames across 62 RTL cases and verified twelve
+STOP/CLEAR/reload recoveries without reset. Nominal long streams passed
+10,000 echoes. The unconditional echo loop sustained a tested 2,000-frame
+stream with three-clock gaps, while back-to-back requests eventually
+overflowed. Gapped timing trials passed nine sampled baud offsets from
+−3.867% to +4.192%; faster +6.422% input produced undetected data errors.
+This evidence is behavioral RTL simulation. The production sources
+match the GDS candidate and require their own physical review.
