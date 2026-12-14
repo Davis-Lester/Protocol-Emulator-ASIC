@@ -53,6 +53,17 @@ def _integer(token, field, labels):
 
 
 def _assemble_v2(mnemonic, args, labels, size):
+    if mnemonic == "MOV_RX_TX":
+        if args:
+            raise AssemblyError("MOV_RX_TX takes no operands")
+        return 0xE00006
+    if mnemonic == "GET_TIMED_RX":
+        if len(args) != 1:
+            raise AssemblyError("GET_TIMED_RX requires a timeout")
+        timeout = _integer(args[0], "timeout", labels)
+        if not 0 <= timeout <= 65535:
+            raise AssemblyError("timeout must be 0-65535")
+        return 0xE00002 | (timeout << 4)
     if mnemonic == "SERIAL":
         if len(args) != 8:
             raise AssemblyError("SERIAL requires clock, TX, RX, bits, order, mode, TX source, RX destination")
@@ -87,7 +98,11 @@ def disassemble(words, *, isa=1):
         if not 0 <= word <= 0xFFFFFF:
             raise AssemblyError(f"instruction {word} is outside 24 bits")
         opcode, operand = word >> 20, word & 0xFFFFF
-        if isa == 2 and opcode == 14 and operand & 1:
+        if isa == 2 and opcode == 14 and operand & 15 == 2:
+            lines.append(f"GET_TIMED_RX {operand >> 4}")
+        elif isa == 2 and word == 0xE00006:
+            lines.append("MOV_RX_TX")
+        elif isa == 2 and opcode == 14 and operand & 1:
             spec = SerialWord.decode(operand)
             tx = "-" if spec.tx is None else f"P{spec.tx}"
             rx = "-" if spec.rx is None else f"P{spec.rx}"
@@ -134,7 +149,7 @@ def assemble(source, *, isa=1):
     words = []
     for line_number, mnemonic, args in instructions:
         try:
-            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY"):
+            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX"):
                 words.append(_assemble_v2(mnemonic, args, labels, len(instructions)))
                 continue
             if mnemonic not in FORMS:

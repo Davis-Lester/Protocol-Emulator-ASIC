@@ -39,6 +39,8 @@ def prepare(directory):
     (directory / "pulse.hex").write_text(hex_text(words))
     packed = assemble((ROOT / "programs/serial_command_reply.asm").read_text(), isa=2)
     (directory / "packed_command.hex").write_text(f"{len(packed):x}\n" + hex_text(packed))
+    autonomous = assemble((ROOT / "programs/autonomous_uart_reply.asm").read_text(), isa=2)
+    (directory / "autonomous_reply.hex").write_text(hex_text(autonomous))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")

@@ -10,6 +10,7 @@ class TimedRxStatus(NamedTuple):
     enabled: bool
     framing_error: bool
     overrun: bool
+    engine_owner: bool = False
 
 
 def configure(exchange, *, pin, bit_ticks, width=8, idle_high=True):
@@ -32,7 +33,14 @@ def disable(exchange):
 def status(exchange):
     """Read occupancy and sticky error flags. Older hardware rejects this command."""
     flags, = command(exchange, 0x0F, read=1)
-    return TimedRxStatus(flags & 3, bool(flags & 4), bool(flags & 8), bool(flags & 16))
+    return TimedRxStatus(flags & 3, bool(flags & 4), bool(flags & 8), bool(flags & 16), bool(flags & 32))
+
+
+def set_owner(exchange, *, engine):
+    """Select the FIFO consumer while stopped and flush pending RX traffic."""
+    if type(engine) is not bool:
+        raise ValueError("engine must be a boolean")
+    command(exchange, 0x11, bytes((int(engine),)))
 
 
 def read(exchange):

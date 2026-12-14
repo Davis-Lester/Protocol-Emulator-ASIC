@@ -198,6 +198,7 @@ initial begin
     run_packed_serial;
 `elsif TIMED_RX_PIN_ONLY
     run_timed_rx;
+    run_autonomous_rx;
 `else
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
@@ -403,6 +404,7 @@ initial begin
     run_swd_dpidr;
     run_packed_serial;
     run_timed_rx;
+    run_autonomous_rx;
     run_usb_hid;
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");

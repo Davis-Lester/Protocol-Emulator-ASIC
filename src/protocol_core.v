@@ -2,7 +2,8 @@
 
 module protocol_core #(
     parameter ENABLE_PACKED_SERIAL = 0,
-    parameter ENABLE_TIMED_RX = 0
+    parameter ENABLE_TIMED_RX = 0,
+    parameter ENABLE_AUTONOMOUS_RX = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -16,7 +17,8 @@ module protocol_core #(
                START = 8'h06, WRITE_TX = 8'h07, READ_RX = 8'h08, CLEAR = 8'h09,
                WRITE_TX_BURST = 8'h0a, READ_RX_BURST = 8'h0b,
                SERIAL_CAPS = 8'h0c, CONFIG_SERIAL = 8'h0d,
-               CONFIG_TIMED_RX = 8'h0e, TIMED_RX_STATUS = 8'h0f, READ_TIMED_RX = 8'h10;
+               CONFIG_TIMED_RX = 8'h0e, TIMED_RX_STATUS = 8'h0f, READ_TIMED_RX = 8'h10,
+               CONFIG_TIMED_OWNER = 8'h11;
     localparam OK = 8'd0, BAD_COMMAND = 8'd1, BAD_LENGTH = 8'd2,
                BAD_STATE = 8'd3, BAD_COUNT = 8'd4, FIFO_FULL = 8'd5, FIFO_EMPTY = 8'd6;
     reg [23:0] memory [0:63];
@@ -59,6 +61,8 @@ module protocol_core #(
     wire [2:0] tx_free = 3'd4 - tx_count;
     wire timed_rx_valid;
     wire [7:0] timed_rx_data, timed_rx_flags;
+    wire autonomous_available = ENABLE_AUTONOMOUS_RX != 0 && ENABLE_TIMED_RX != 0;
+    wire timed_take;
     reg [7:0] status;
     always @* begin
         status = OK;
@@ -117,7 +121,14 @@ module protocol_core #(
             TIMED_RX_STATUS, READ_TIMED_RX: begin
                 if (!ENABLE_TIMED_RX) status = BAD_COMMAND;
                 else if (length != 0) status = BAD_LENGTH;
+                else if (command == READ_TIMED_RX && timed_rx_flags[5]) status = BAD_STATE;
                 else if (command == READ_TIMED_RX && !timed_rx_valid) status = FIFO_EMPTY;
+            end
+            CONFIG_TIMED_OWNER: begin
+                if (!autonomous_available) status = BAD_COMMAND;
+                else if (length != 1) status = BAD_LENGTH;
+                else if (running) status = BAD_STATE;
+                else if (payload[7:0] > 1) status = BAD_COUNT;
             end
             default: status = BAD_COMMAND;
         endcase
@@ -137,7 +148,7 @@ module protocol_core #(
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 8'd1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 6'd0, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -148,24 +159,29 @@ module protocol_core #(
     wire accept = request && status == OK;
     wire serial_configuring = ENABLE_PACKED_SERIAL != 0 && accept && command == CONFIG_SERIAL;
     generate if (ENABLE_TIMED_RX) begin : independent_rx
-        reg armed, idle_level;
+        reg armed, idle_level, engine_owner;
         reg [2:0] pin_index, width_minus_one;
         reg [15:0] bit_ticks;
         wire [1:0] count;
         wire framing_error, overrun;
         wire reconfigure = accept && command == CONFIG_TIMED_RX;
+        wire change_owner = autonomous_available && accept && command == CONFIG_TIMED_OWNER;
         wire disarm = accept && (command == STOP || command == CLEAR);
-        assign timed_rx_flags = {3'b0, overrun, framing_error, armed, count};
+        assign timed_rx_flags = {2'b0, engine_owner, overrun, framing_error, armed, count};
 
         always @(posedge clk or negedge rst_n) begin
             if (!rst_n) begin
                 armed <= 0;
+                engine_owner <= 0;
                 idle_level <= 0;
                 pin_index <= 0;
                 width_minus_one <= 0;
                 bit_ticks <= 0;
             end else if (disarm) begin
                 armed <= 0;
+                engine_owner <= 0;
+            end else if (change_owner) begin
+                engine_owner <= payload[0];
             end else if (reconfigure) begin
                 armed <= payload[0];
                 pin_index <= payload[3:1];
@@ -176,10 +192,10 @@ module protocol_core #(
         end
 
         timed_rx receiver (
-            .clk(clk), .rst_n(rst_n), .enable(armed && !reconfigure && !disarm),
+            .clk(clk), .rst_n(rst_n), .enable(armed && !reconfigure && !change_owner && !disarm),
             .pin_sample(pins[pin_index]), .bit_ticks(bit_ticks),
             .width_minus_one(width_minus_one), .idle_level(idle_level),
-            .take(accept && command == READ_TIMED_RX), .valid(timed_rx_valid),
+            .take((accept && command == READ_TIMED_RX) || timed_take), .valid(timed_rx_valid),
             .data(timed_rx_data), .count(count), .framing_error(framing_error),
             .overrun(overrun)
         );
@@ -200,6 +216,8 @@ module protocol_core #(
     wire [7:0] value = word[7:0];
     wire serial_transfer = serial_enabled && opcode == 14 && word[0];
     wire serial_branch = serial_enabled && opcode == 14 && word[2:0] == 3'b100;
+    wire get_timed = serial_enabled && autonomous_available && opcode == 14 && word[3:0] == 4'h2;
+    wire move_rx_tx = serial_enabled && autonomous_available && word == 24'he00006;
     wire [2:0] serial_clock_pin = word[19:17];
     wire [2:0] serial_tx_pin = word[16:14];
     wire [2:0] serial_rx_pin = word[13:11];
@@ -218,6 +236,8 @@ module protocol_core #(
                            || (serial_rx_on ? serial_rx_pin == serial_clock_pin
                                             : serial_rx_pin != 0 || serial_capture_only)
                            || (serial_tx_on && serial_rx_on && serial_tx_pin == serial_rx_pin);
+                else if (get_timed || move_rx_tx)
+                    illegal = 0;
                 else if (serial_branch)
                     illegal = (|word[19:18]) || (word[17] && (|word[16:10]));
                 else
@@ -252,6 +272,7 @@ module protocol_core #(
     end
     wire tx_available = tx_count != 0 || push;
     wire last_check = delay_left == 1 || (delay_left == 0 && word[15:0] == 1);
+    wire timed_last = delay_left == 1 || (delay_left == 0 && word[19:4] == 1);
     wire rx_pop = accept && (command == READ_RX || command == READ_RX_BURST);
     wire rx_space = rx_count < 4 || rx_pop;
     wire pin_match = pins[word[19:17]] == word[16];
@@ -281,6 +302,10 @@ module protocol_core #(
     always @* begin
         if (pc >= word_count) exec_fault = 2;                    // PC_RANGE
         else if (illegal) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if (get_timed && (!timed_rx_flags[5] || !timed_rx_flags[2])) exec_fault = 1;
+        else if (get_timed && timed_rx_flags[3]) exec_fault = 8'h81;
+        else if (get_timed && timed_rx_flags[4]) exec_fault = 8'h82;
+        else if (get_timed && !timed_rx_valid && timed_last) exec_fault = 5;
         else if (serial_branch && serial_target >= word_count) exec_fault = 2;
         else if (opcode == 7 && loop_count == 0) exec_fault = 6; // LOOP_UNDERFLOW
         else if ((opcode == 5 || (opcode == 13 && branch_taken) || (opcode == 7 && loop_count > 1)) && target >= word_count)
@@ -296,6 +321,7 @@ module protocol_core #(
     wire stopping = accept && command == STOP;
     wire serial_admit = !serial_active && !serial_wait;
     wire execute = running && exec_fault == 0 && !stopping;
+    assign timed_take = execute && get_timed && timed_rx_valid;
     wire pop = execute && ((opcode == 8 && tx_available)
                           || (serial_transfer && serial_admit && serial_fifo_tx));
     wire rx_push = execute && ((opcode == 11 && rx_space)
@@ -419,7 +445,18 @@ module protocol_core #(
                 end
                 13: pc <= branch_taken ? target : pc + 1'b1;
                 14: begin
-                    if (serial_transfer) begin
+                    if (get_timed) begin
+                        if (timed_rx_valid) begin
+                            rx_shift <= timed_rx_data;
+                            delay_left <= 0;
+                            pc <= pc + 1'b1;
+                        end else if (word[19:4] != 0) begin
+                            delay_left <= (delay_left == 0 ? word[19:4] : delay_left) - 1'b1;
+                        end
+                    end else if (move_rx_tx) begin
+                        tx_shift <= rx_shift;
+                        pc <= pc + 1'b1;
+                    end else if (serial_transfer) begin
                         if (!serial_active) begin
                             if (serial_wait) begin
                                 delay_left <= (delay_left == 0 ? serial_timeout : delay_left) - 1'b1;

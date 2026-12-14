@@ -18,10 +18,12 @@ public:
         pins(idle);
         idle = 12;
         pins(idle);
-        check(command(0x0c, {}, 2) == std::vector<uint8_t>{1, 1},
+        auto caps = command(0x0c, {}, 2);
+        check(caps[0] == 1 && (caps[1] & 1),
               "Reset must expose v2 capability with v1 active");
         command(0x0d, {0, 10, 0xff, 0xff});
-        check(command(0x0c, {}, 2) == std::vector<uint8_t>{2, 1}, "ISA v2 not selected");
+        caps = command(0x0c, {}, 2);
+        check(caps[0] == 2 && (caps[1] & 1), "ISA v2 not selected");
     }
 
     void select_peer(bool swd, unsigned scenario) {

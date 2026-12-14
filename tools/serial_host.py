@@ -19,6 +19,10 @@ def load(exchange, words, *, half_period, fifo_timeout, open_drain=0):
     active, features = command(exchange, 0x0C, read=2)
     if active not in (1, 2) or not features & 1:
         raise OSError("Packed serial capability is unavailable")
+    needs_autonomous = any(word >> 20 == 14 and (word & 15 == 2 or word == 0xE00006)
+                           for word in words)
+    if needs_autonomous and not features & 2:
+        raise OSError("Autonomous timed receive capability is unavailable")
     command(exchange, 1)
     command(exchange, 9)
     command(exchange, 0x0D, half_period.to_bytes(2, "big") + fifo_timeout.to_bytes(2, "big"))

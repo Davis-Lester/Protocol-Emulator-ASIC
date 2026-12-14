@@ -1324,3 +1324,24 @@ on `local/serial-rx-profile-demo` from `e8286b5`. It reuses the verified
 timed receive reconfiguration, sustained traffic and FIFO pause tolerance.
 The local fixture simulation passed. ECE SSH is unavailable to this
 session and the new Arm executable is pending a board run.
+
+The profile-switch board run passed as job 1848, as recorded in
+KV260_JOB_1848.md. The subsequent uploaded host build and headnode
+manifest match executable SHA-256
+bc8b0a0c9907d34b2759eac92b40dd1708428be0995c89ed4396a5bb1e5d6505.
+Its manifest reuses the verified job 1847 bitstream.
+
+Local Codex owns local/autonomous-rx-assessment from becd4f4. The
+[autonomous RX assessment](AUTONOMOUS_RX_ASSESSMENT.md) records branch
+ancestry, a conflict-free trial merge, proposed FIFO ownership and two
+model-only instructions. Conditional fixed reply and dynamic echo both
+fit in 16 words and start replying 5–6 clocks after RX enqueue. The
+public RTL, assembler and hardware qualification apply to their existing
+interfaces. Candidate hardware cost and RTL behavior require evaluation.
+
+Local Codex owns local/autonomous-rx-rtl from d6b8124. The
+[autonomous RX implementation](AUTONOMOUS_RX_RTL.md) adds GET_TIMED_RX,
+MOV_RX_TX, capability bit one and stopped-only FIFO ownership. The
+83,471-edge model/RTL comparison and 24,419-cycle packed regression
+passed locally. Typical mapped core area increases by 2,474.77 µm².
+Board and routed ASIC qualification are pending.
