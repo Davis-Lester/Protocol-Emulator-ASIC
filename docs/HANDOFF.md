@@ -1377,3 +1377,8 @@ Production `src/` is identical to qualified `40c9e3d`. Infrastructure
 checks passed; local Bash startup was blocked by sandbox/MSYS IPC access.
 Vivado, AArch64 compilation and the actual KV260 stress run are pending.
 No new ASIC GDS run is needed for these fixture-only changes.
+
+Job 2432 passed the KV260 stress suite. All 51 checkpoint payloads and
+both submitted binary hashes verified. Vivado setup/hold slack was
++42.567/+0.030 ns with zero failing endpoints. See
+[the reviewed hardware checkpoint](KV260_JOB_2432.md).
