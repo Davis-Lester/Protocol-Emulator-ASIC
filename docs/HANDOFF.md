@@ -1382,3 +1382,25 @@ Job 2432 passed the KV260 stress suite. All 51 checkpoint payloads and
 both submitted binary hashes verified. Vivado setup/hold slack was
 +42.567/+0.030 ns with zero failing endpoints. See
 [the reviewed hardware checkpoint](KV260_JOB_2432.md).
+
+## Multi-byte packet software assessment, 2026-12-14
+
+Local Codex owns local/packet-model-review, based on
+96e3aad30317081d4dee4a3b1d3f6d0d6b6effb8. It reuses and reviews the interrupted
+local/packet-assessment prototype without editing that checkout. The
+[packet assessment](PACKET_ASSESSMENT.md) defines request/reply formats,
+private model-only candidate operations, recovery contracts and measured
+program size, latency and buffering across UART, SPI and PS/2.
+
+A 35-word shifter-reuse candidate handles a four-byte UART ECHO request,
+returns a checked two-byte reply and recovers from tested truncation and
+framing damage without host service. The two-command version with one-byte
+replies uses 31 words, or 33 with recovery. Proposed arithmetic adds no byte
+register; mapped area and timing are unmeasured. Existing production src/
+and public tools/ are unchanged. No synthesis, GDS, RTL or KV260 run was
+performed for this task. The passing baseline regression contains 104 tests.
+The four documented model commands are the reproduction gate before RTL work.
+Raw JSON, logs, generated programs and a self-contained snapshot are retained
+in this chat's packet-assessment output bundle. AI contributions are recorded
+in the assessment. No publication or remote repository operation is authorized
+or performed by this task.
