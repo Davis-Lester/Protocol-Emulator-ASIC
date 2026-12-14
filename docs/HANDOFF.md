@@ -1443,3 +1443,21 @@ The extension-enabled timed/autonomous RX pin regression also passed in
 runs/packed-rtl-0tp6v08s. The focused shared packet run is packed-rtl-f2of81gk.
 CLI modes are mutually exclusive; tested RTL/bench/image hashes were reviewed
 against final files. The physical candidate remains unpushed.
+
+## Packet physical qualification and CI review, 2026-12-14
+
+The user pushed f3e9a22. GDS run 49224876027, RTL run 49224876029,
+infrastructure/software run 49224876005 and docs run 49224875999 all pass.
+Authenticated RTL and GL logs both contain PACKET REPLY PIN CHECKS PASSED
+and ENGINE PIN CHECKS PASSED; RTL also passes FIFO EDGE CHECKS. Archived RTL
+matches the candidate. DRC/LVS/antenna, precheck and three-corner electrical
+checks pass, with zero TNS. Worst setup/hold slack is +2.516622/+0.165966 ns.
+The actual resolved timing constraint is 20 ns (50 MHz), correcting the
+preparation note's 50 ns target. The PDK revision is e73adb4045731ddec21634146d536380057f6a26;
+the older local synthesis library was 89d42ee6. The UART program still assumes
+20 MHz operation. See [the detailed review](PACKET_GDS_REVIEW.md).
+
+Local Codex owns this documentation and draft-PR preparation. No RTL/test
+changes or merge are part of this review. KV260 and FPGA execution remain
+on hold. Subsequent documentation-only CI is distinct from qualification
+of f3e9a22 and must not be described as a new physical checkpoint.
