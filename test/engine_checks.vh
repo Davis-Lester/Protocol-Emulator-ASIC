@@ -180,6 +180,7 @@ endtask
 `include "swd_host_checks.vh"
 `include "packed_serial_checks.vh"
 `include "timed_rx_checks.vh"
+`include "packet_checks.vh"
 `include "usb_hid_checks.vh"
 `include "rmii_checks.vh"
 
@@ -196,6 +197,8 @@ initial begin
 `endif
 `ifdef PACKED_PIN_ONLY
     run_packed_serial;
+`elsif PACKET_PIN_ONLY
+    run_packet_reply;
 `elsif TIMED_RX_PIN_ONLY
     run_timed_rx;
     run_autonomous_rx;
@@ -405,6 +408,7 @@ initial begin
     run_packed_serial;
     run_timed_rx;
     run_autonomous_rx;
+    run_packet_reply;
     run_usb_hid;
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");

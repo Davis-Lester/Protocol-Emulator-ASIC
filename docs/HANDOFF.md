@@ -1426,3 +1426,20 @@ raw run directories, tool versions and limits. The optional full legacy
 pin suite was stopped during compilation of its 172 MB generated C++ bench;
 no full-suite PASS is claimed. No GDS or KV260 execution occurred. The
 extension remains opt-in and disabled by default; mapped cost is unmeasured.
+
+## Extension-enabled physical candidate, 2026-12-14
+
+Local Codex owns preparation on local/packet-physical from 316965b, including
+local synthesis and behavioral execution. The user will push and run the
+official GDS flow. The top enables packet operations; the core default stays
+off. Shared official RTL/GL packet regression passes locally; 111 Python
+tests and structure checks pass. Typical CMOS5L core mapping increases
+area by 2,661.3468 µm² (1.6197%), cells by 163 and register bits by 16.
+Generic logic depth increases 66 to 69; routed timing remains unmeasured.
+See PACKET_PHYSICAL.md for exact library hashes, logs and push command.
+No remote publication, GDS/GL job, FPGA build or KV260 run was performed.
+
+The extension-enabled timed/autonomous RX pin regression also passed in
+runs/packed-rtl-0tp6v08s. The focused shared packet run is packed-rtl-f2of81gk.
+CLI modes are mutually exclusive; tested RTL/bench/image hashes were reviewed
+against final files. The physical candidate remains unpushed.

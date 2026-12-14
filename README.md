@@ -343,5 +343,6 @@ Keep PDKs, credentials and proprietary assets out of Git. Follow the template's 
 ## Opt-in packet RTL experiment
 
 The isolated [35-word packet implementation](docs/PACKET_RTL.md) adds byte
-XOR/compare and recoverable timed receive. ENABLE_PACKET_OPS defaults to zero;
+XOR/compare and recoverable timed receive. The standalone core defaults ENABLE_PACKET_OPS to zero; this physical-test
+branch enables it in the Tiny Tapeout top. See [the physical candidate](docs/PACKET_PHYSICAL.md);
 its behavioral verification is separate from prior physical checkpoints.

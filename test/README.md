@@ -91,3 +91,10 @@ Using Surfer
 ```sh
 surfer tb.fst
 ```
+
+## Packet physical candidate
+
+The shared bench now runs packet_checks.vh with the exact 35-word image
+prepared by pulse_reference.py for both RTL and gate-level jobs. Capability
+07 is expected. The focused --packet-pins runner executes the same test.
+See ../docs/PACKET_PHYSICAL.md for results and physical acceptance criteria.

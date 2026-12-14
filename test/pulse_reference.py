@@ -41,6 +41,9 @@ def prepare(directory):
     (directory / "packed_command.hex").write_text(f"{len(packed):x}\n" + hex_text(packed))
     autonomous = assemble((ROOT / "programs/autonomous_uart_reply.asm").read_text(), isa=2)
     (directory / "autonomous_reply.hex").write_text(hex_text(autonomous))
+    packet = assemble((ROOT / "programs/packet_uart_reply.asm").read_text(), isa=2)
+    if len(packet) != 35: raise ValueError("packet regression requires 35 words")
+    (directory / "packet_reply.hex").write_text(hex_text(packet))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")

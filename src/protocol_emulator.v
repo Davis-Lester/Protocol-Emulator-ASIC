@@ -4,7 +4,7 @@ module tt_um_davis_lester_protocol_emulator #(
     parameter ENABLE_PACKED_SERIAL = 1,
     parameter ENABLE_TIMED_RX = 1,
     parameter ENABLE_AUTONOMOUS_RX = 1,
-    parameter ENABLE_PACKET_OPS = 0
+    parameter ENABLE_PACKET_OPS = 1
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,

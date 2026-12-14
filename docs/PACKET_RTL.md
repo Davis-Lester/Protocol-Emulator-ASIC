@@ -1,3 +1,8 @@
+Physical-test branch note: this branch intentionally enables the Tiny Tapeout
+top by default. The original opt-in implementation and core default are
+described below; see [the physical candidate](PACKET_PHYSICAL.md) for the
+current build, synthesis results and push command.
+
 # Opt-in packet command/reply RTL
 
 Local implementation branch: `local/packet-rtl`, based on the reviewed
