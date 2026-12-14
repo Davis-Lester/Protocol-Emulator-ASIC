@@ -101,3 +101,10 @@ with the chip selected, reset released and the required external peer.
 Use `--result-bytes 4` for a finite program returning four bytes. The
 Python functions in serial_host also accept an existing SPI exchange
 callback. Streaming applications must service their FIFOs during execution.
+
+## Packet extension (opt-in ISA v2)
+
+XOR_RX_IMM, BR_TX_RX, RX_OR, RX_OR_IDLE and RX_DISCARD require packet
+capability bit 2 in addition to packed/autonomous RX. The loader checks
+capabilities before modifying a device and accepts packet_timeout=3000.
+See [the instruction and host contract](../docs/PACKET_RTL.md).

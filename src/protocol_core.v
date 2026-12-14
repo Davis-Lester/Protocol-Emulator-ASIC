@@ -3,7 +3,8 @@
 module protocol_core #(
     parameter ENABLE_PACKED_SERIAL = 0,
     parameter ENABLE_TIMED_RX = 0,
-    parameter ENABLE_AUTONOMOUS_RX = 0
+    parameter ENABLE_AUTONOMOUS_RX = 0,
+    parameter ENABLE_PACKET_OPS = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -18,7 +19,7 @@ module protocol_core #(
                WRITE_TX_BURST = 8'h0a, READ_RX_BURST = 8'h0b,
                SERIAL_CAPS = 8'h0c, CONFIG_SERIAL = 8'h0d,
                CONFIG_TIMED_RX = 8'h0e, TIMED_RX_STATUS = 8'h0f, READ_TIMED_RX = 8'h10,
-               CONFIG_TIMED_OWNER = 8'h11;
+               CONFIG_TIMED_OWNER = 8'h11, CONFIG_PACKET_TIMEOUT = 8'h12;
     localparam OK = 8'd0, BAD_COMMAND = 8'd1, BAD_LENGTH = 8'd2,
                BAD_STATE = 8'd3, BAD_COUNT = 8'd4, FIFO_FULL = 8'd5, FIFO_EMPTY = 8'd6;
     reg [23:0] memory [0:63];
@@ -49,6 +50,7 @@ module protocol_core #(
     reg [15:0] delay_left;
     reg serial_selected, serial_active, rx_parity;
     reg [15:0] serial_half_period, serial_timeout;
+    reg [15:0] packet_timeout;
     reg [4:0] serial_edges_left;
     reg [1:0] serial_samples;
     reg [7:0] serial_tx, serial_rx;
@@ -62,7 +64,8 @@ module protocol_core #(
     wire timed_rx_valid;
     wire [7:0] timed_rx_data, timed_rx_flags;
     wire autonomous_available = ENABLE_AUTONOMOUS_RX != 0 && ENABLE_TIMED_RX != 0;
-    wire timed_take;
+    wire packet_available = ENABLE_PACKET_OPS != 0 && ENABLE_PACKED_SERIAL != 0 && autonomous_available;
+    wire timed_take, packet_discard;
     reg [7:0] status;
     always @* begin
         status = OK;
@@ -124,6 +127,12 @@ module protocol_core #(
                 else if (command == READ_TIMED_RX && timed_rx_flags[5]) status = BAD_STATE;
                 else if (command == READ_TIMED_RX && !timed_rx_valid) status = FIFO_EMPTY;
             end
+            CONFIG_PACKET_TIMEOUT: begin
+                if (!packet_available) status = BAD_COMMAND;
+                else if (length != 2) status = BAD_LENGTH;
+                else if (running) status = BAD_STATE;
+                else if (payload[15:0] == 0) status = BAD_COUNT;
+            end
             CONFIG_TIMED_OWNER: begin
                 if (!autonomous_available) status = BAD_COMMAND;
                 else if (length != 1) status = BAD_LENGTH;
@@ -148,7 +157,7 @@ module protocol_core #(
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 6'd0, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 5'd0, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -193,6 +202,7 @@ module protocol_core #(
 
         timed_rx receiver (
             .clk(clk), .rst_n(rst_n), .enable(armed && !reconfigure && !change_owner && !disarm),
+            .discard(packet_discard),
             .pin_sample(pins[pin_index]), .bit_ticks(bit_ticks),
             .width_minus_one(width_minus_one), .idle_level(idle_level),
             .take((accept && command == READ_TIMED_RX) || timed_take), .valid(timed_rx_valid),
@@ -218,6 +228,18 @@ module protocol_core #(
     wire serial_branch = serial_enabled && opcode == 14 && word[2:0] == 3'b100;
     wire get_timed = serial_enabled && autonomous_available && opcode == 14 && word[3:0] == 4'h2;
     wire move_rx_tx = serial_enabled && autonomous_available && word == 24'he00006;
+    // Packet operations use reserved even v2 extension words. Masks reject
+    // every unused field; feature-off and v1 decode continue to reject them.
+    wire packet_enabled = serial_enabled && packet_available;
+    wire xor_rx_imm = packet_enabled && (word & 24'hff00ff) == 24'he0003a;
+    wire branch_tx_rx = packet_enabled && (word & 24'hffc0ff) == 24'he0004a;
+    wire receive_or = packet_enabled && (word & 24'hffc0bf) == 24'he0000e;
+    wire discard_rx = packet_enabled && word == 24'he0001e;
+    wire [6:0] packet_target = {1'b0, word[13:8]};
+    wire packet_equal = tx_shift == rx_shift;
+    wire packet_rx_error = timed_rx_flags[3] || timed_rx_flags[4];
+    wire packet_last = delay_left == 1 || (delay_left == 0 && packet_timeout == 1);
+    wire packet_rx_failed = packet_rx_error || (!timed_rx_valid && !word[6] && packet_last);
     wire [2:0] serial_clock_pin = word[19:17];
     wire [2:0] serial_tx_pin = word[16:14];
     wire [2:0] serial_rx_pin = word[13:11];
@@ -236,7 +258,7 @@ module protocol_core #(
                            || (serial_rx_on ? serial_rx_pin == serial_clock_pin
                                             : serial_rx_pin != 0 || serial_capture_only)
                            || (serial_tx_on && serial_rx_on && serial_tx_pin == serial_rx_pin);
-                else if (get_timed || move_rx_tx)
+                else if (get_timed || move_rx_tx || xor_rx_imm || branch_tx_rx || receive_or || discard_rx)
                     illegal = 0;
                 else if (serial_branch)
                     illegal = (|word[19:18]) || (word[17] && (|word[16:10]));
@@ -303,6 +325,9 @@ module protocol_core #(
         if (pc >= word_count) exec_fault = 2;                    // PC_RANGE
         else if (illegal) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
         else if (get_timed && (!timed_rx_flags[5] || !timed_rx_flags[2])) exec_fault = 1;
+        else if ((receive_or || discard_rx) && (!timed_rx_flags[5] || !timed_rx_flags[2])) exec_fault = 1;
+        else if (((branch_tx_rx && packet_equal) || (receive_or && packet_rx_failed))
+                 && packet_target >= word_count) exec_fault = 2;
         else if (get_timed && timed_rx_flags[3]) exec_fault = 8'h81;
         else if (get_timed && timed_rx_flags[4]) exec_fault = 8'h82;
         else if (get_timed && !timed_rx_valid && timed_last) exec_fault = 5;
@@ -321,7 +346,8 @@ module protocol_core #(
     wire stopping = accept && command == STOP;
     wire serial_admit = !serial_active && !serial_wait;
     wire execute = running && exec_fault == 0 && !stopping;
-    assign timed_take = execute && get_timed && timed_rx_valid;
+    assign timed_take = execute && (get_timed || (receive_or && !packet_rx_failed)) && timed_rx_valid;
+    assign packet_discard = execute && discard_rx;
     wire pop = execute && ((opcode == 8 && tx_available)
                           || (serial_transfer && serial_admit && serial_fifo_tx));
     wire rx_push = execute && ((opcode == 11 && rx_space)
@@ -383,6 +409,7 @@ module protocol_core #(
             serial_selected <= 0;
             serial_half_period <= 0;
             serial_timeout <= 0;
+            packet_timeout <= 16'd3000;
             serial_active <= 0;
             serial_edges_left <= 0;
             serial_samples <= 0;
@@ -445,7 +472,27 @@ module protocol_core #(
                 end
                 13: pc <= branch_taken ? target : pc + 1'b1;
                 14: begin
-                    if (get_timed) begin
+                    if (xor_rx_imm) begin
+                        rx_shift <= rx_shift ^ word[15:8];
+                        pc <= pc + 1'b1;
+                    end else if (branch_tx_rx) begin
+                        pc <= packet_equal ? packet_target : pc + 1'b1;
+                    end else if (discard_rx) begin
+                        delay_left <= 0;
+                        pc <= pc + 1'b1;
+                    end else if (receive_or) begin
+                        if (packet_rx_failed) begin
+                            // Preserve the queue/error until an explicit discard.
+                            delay_left <= 0;
+                            pc <= packet_target;
+                        end else if (timed_rx_valid) begin
+                            rx_shift <= timed_rx_data;
+                            delay_left <= 0;
+                            pc <= pc + 1'b1;
+                        end else if (!word[6]) begin
+                            delay_left <= (delay_left == 0 ? packet_timeout : delay_left) - 1'b1;
+                        end
+                    end else if (get_timed) begin
                         if (timed_rx_valid) begin
                             rx_shift <= timed_rx_data;
                             delay_left <= 0;
@@ -528,6 +575,7 @@ module protocol_core #(
                     loading <= 0;
                 end
                 CONFIG_OD: od_mask <= payload[7:0];
+                CONFIG_PACKET_TIMEOUT: packet_timeout <= payload[15:0];
                 CONFIG_SERIAL: begin
                     // Changing decoders or timing invalidates even a partial
                     // load. Keep a prior fault latched until the host clears it.

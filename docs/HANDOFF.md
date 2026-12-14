@@ -1404,3 +1404,14 @@ Raw JSON, logs, generated programs and a self-contained snapshot are retained
 in this chat's packet-assessment output bundle. AI contributions are recorded
 in the assessment. No publication or remote repository operation is authorized
 or performed by this task.
+
+## Packet RTL implementation, 2026-12-14
+
+At the user's request, local Codex owns RTL implementation and behavioral
+verification on local/packet-rtl, isolated from c86ce9d. This explicitly
+extends local ownership to the RTL/simulation task; server physical execution
+remains deferred. See [the packet RTL contract](PACKET_RTL.md).
+ENABLE_PACKET_OPS defaults to zero. The exact 35-word candidate, byte
+operations, recoverable receive, exclusive discard and configurable timeout
+are implemented behind capability bit 2. No GDS, synthesis, FPGA build or
+KV260 job is part of this task. Verification results are recorded below.

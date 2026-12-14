@@ -1,5 +1,6 @@
 `timescale 1ns/1ps
 module timed_rx_tb;
+    wire discard = 1'b0;
     reg clk = 0, rst_n = 0, enable = 0, pin_sample = 0, take = 0, idle_level = 0;
     reg [15:0] bit_ticks;
     reg [2:0] width_minus_one;

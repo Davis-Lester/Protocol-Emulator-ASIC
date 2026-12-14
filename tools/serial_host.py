@@ -8,13 +8,15 @@ from tools.assembler import disassemble, read_hex
 from tools.spi_host import command
 
 
-def load(exchange, words, *, half_period, fifo_timeout, open_drain=0):
+def load(exchange, words, *, half_period, fifo_timeout, open_drain=0, packet_timeout=3000):
     """Configure v2 and commit an image while leaving the engine stopped."""
     words = tuple(words)
     disassemble(words, isa=2)
     if (type(half_period) is not int or not 3 <= half_period <= 65535
             or type(fifo_timeout) is not int or not 1 <= fifo_timeout <= 65535):
         raise ValueError("half-period must be 3-65535 and timeout must be 1-65535")
+    if type(packet_timeout) is not int or not 1 <= packet_timeout <= 65535:
+        raise ValueError("packet timeout must be 1-65535")
     mask = bytes((open_drain,))
     active, features = command(exchange, 0x0C, read=2)
     if active not in (1, 2) or not features & 1:
@@ -23,12 +25,18 @@ def load(exchange, words, *, half_period, fifo_timeout, open_drain=0):
                            for word in words)
     if needs_autonomous and not features & 2:
         raise OSError("Autonomous timed receive capability is unavailable")
+    needs_packet = any(word & 0xFF00FF == 0xE0003A or word & 0xFFC0FF == 0xE0004A
+                       or word & 0xFFC0BF == 0xE0000E or word == 0xE0001E for word in words)
+    if needs_packet and features & 7 != 7:
+        raise OSError("Packet operations capability is unavailable")
     command(exchange, 1)
     command(exchange, 9)
     command(exchange, 0x0D, half_period.to_bytes(2, "big") + fifo_timeout.to_bytes(2, "big"))
     active, _ = command(exchange, 0x0C, read=2)
     if active != 2:
         raise OSError("Hardware did not select ISA v2")
+    if needs_packet:
+        command(exchange, 0x12, packet_timeout.to_bytes(2, "big"))
     command(exchange, 5, mask)
     command(exchange, 2, bytes((len(words),)))
     for word in words:
@@ -70,6 +78,7 @@ def main(argv=None):
     parser.add_argument("image", help="hex image from tools.assembler --isa 2")
     parser.add_argument("--half-period", type=int, required=True, help="packed clock half-period in engine cycles")
     parser.add_argument("--fifo-timeout", type=int, default=65535)
+    parser.add_argument("--packet-timeout", type=int, default=3000)
     parser.add_argument("--open-drain", type=lambda value: int(value, 0), default=0)
     parser.add_argument("--result-bytes", type=int, choices=range(5), default=0)
     parser.add_argument("--timeout", type=float, default=2.0, help="host completion deadline in seconds")
@@ -93,7 +102,7 @@ def main(argv=None):
             return spi_frame(gpio.exchange, frame)
 
         load(exchange, words, half_period=args.half_period, fifo_timeout=args.fifo_timeout,
-             open_drain=args.open_drain)
+             open_drain=args.open_drain, packet_timeout=args.packet_timeout)
         start(exchange)
         result = read_result(exchange, args.result_bytes, timeout=args.timeout)
         print(f"PASS ISA v2, {len(result)} result bytes")
