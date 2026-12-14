@@ -27,6 +27,7 @@ proc build {out root profile} {
         if {$profile eq "autonomous"} { set fixture kv260_autonomous }
         set mhz 20
         set width 9
+        if {$profile eq "stress"} { set fixture kv260_stress; set width 16 }
         set initial 0x00000004
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     }

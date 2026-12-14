@@ -1,5 +1,9 @@
 #include "board.hpp"
-#ifdef KV260_AUTONOMOUS
+#ifdef KV260_STRESS
+#include "Vkv260_stress.h"
+using Fixture = Vkv260_stress;
+constexpr unsigned fixture_mhz = 20;
+#elif defined(KV260_AUTONOMOUS)
 #include "Vkv260_autonomous.h"
 using Fixture = Vkv260_autonomous;
 constexpr unsigned fixture_mhz = 20;

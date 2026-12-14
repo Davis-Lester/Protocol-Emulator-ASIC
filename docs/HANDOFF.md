@@ -1363,3 +1363,17 @@ overflowed. Gapped timing trials passed nine sampled baud offsets from
 −3.867% to +4.192%; faster +6.422% input produced undetected data errors.
 This evidence is behavioral RTL simulation. The production sources
 match the GDS candidate and require their own physical review.
+
+## Autonomous RX FPGA stress preparation
+
+Local Codex owns `local/kv260-autonomous-stress` from `9477a59`. The
+[KV260 stress handoff](KV260_AUTONOMOUS_STRESS.md) provides the ECE build,
+headnode submission and checkpoint collection commands. Two local
+fixture/host simulations passed all 21 cases, including 24,387 offered
+frames, expected saturation/framing faults, recovery without ASIC reset
+and a checker negative control. The final run is
+`runs/kv260-stress-7cp9074q`; compiled input hashes match the final source.
+Production `src/` is identical to qualified `40c9e3d`. Infrastructure
+checks passed; local Bash startup was blocked by sandbox/MSYS IPC access.
+Vivado, AArch64 compilation and the actual KV260 stress run are pending.
+No new ASIC GDS run is needed for these fixture-only changes.
