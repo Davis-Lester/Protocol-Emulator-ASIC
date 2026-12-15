@@ -1518,3 +1518,16 @@ Job 2433 remains the prior functional checkpoint. LUTAR-1 reset warning and
 CLKC-56 MMCM placement advisory remain separate unwaived follow-up items.
 AI contribution: Codex implemented the fixture build correction, guard and
 local control-flow tests. Production ASIC RTL and packet programs unchanged.
+
+
+## KV260 job 2434 clock repair verified
+
+User-executed 61a914a passes all 14 packet cases on kv260-17; local Codex
+verified source/archive/submission hashes and exact simulation case metrics.
+Fresh routed methodology has no TIMING-2/TIMING-4; the clock ancestry guard
+passes. Setup/hold/pulse slack is +41.980/+0.003/+2.000 ns, zero failing
+endpoints and unconstrained internal endpoints. Clock repair and reported
+timing acceptance pass. LUTAR-1 reset risk and CLKC-56 placement advisory
+remain unwaived; this is not a warning-free methodology signoff. See
+[the job 2434 review](KV260_PACKET_JOB2434.md). No new build, GDS or push
+was performed in this evidence review; job 2433 remains preserved.
