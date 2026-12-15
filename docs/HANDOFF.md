@@ -1477,3 +1477,9 @@ acceptance and output locations. Structure checks and 111 software tests pass.
 No Vivado or packet KV260 job is claimed: Vivado is absent locally and ECE
 SSH was reachable but denied unattended authentication. No GDS or merge is
 part of this task. AI contributions are recorded in the packet KV260 guide.
+
+The committed c2a017a fixture repeat passed all 14 cases in
+runs/kv260-packet-hzlz248_. Compiled RTL/C++/vector/program hashes match the
+delivered sources; only documentation and runner whitespace changed after
+that run. Packet source packaging is checksum-verified; hardware remains
+pending the authenticated ECE build and scheduler job.

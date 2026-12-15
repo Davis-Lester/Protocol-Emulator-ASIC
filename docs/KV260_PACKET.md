@@ -71,6 +71,14 @@ but SSH BatchMode authentication was denied; no remote build or physical
 KV260 job has been executed for this packet fixture. FPGA resource use and
 routed timing remain unmeasured until the server build reports are reviewed.
 
+Final-source repeat at committed implementation `c2a017a` also passed all
+14 cases in `runs/kv260-packet-hzlz248_`: 4,142 offered UART bytes, 1,936 reply
+bytes and exactly 32 expected injected mismatches. All compiled RTL, C++ and
+vector/program source hashes match the delivered files. Subsequent changes
+only document results and tidy text formatting. No-reply cases report zero
+timing in this repeat. `result.json` and `reviewed-summary.json` preserve the
+parsed evidence alongside full logs. This remains a behavioral result.
+
 ## Local reproduction and provenance
 
 Run `python fpga/kv260/run_packet.py` in the established Windows native
