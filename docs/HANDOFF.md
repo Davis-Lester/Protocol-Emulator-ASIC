@@ -1665,3 +1665,23 @@ area/timing qualification, GDS, FPGA or KV260 run occurred. See
 BYTE_PACKET_RTL.md and BYTE_PACKET_RTL_RESULTS.json for exact evidence,
 source stages, tool versions and limitations. AI contributions are recorded.
 No default enablement, remote publication, merge or physical run is included.
+
+## Byte/CRC16 synthesis comparison, 2026-12-15
+
+Local Codex owns the user-authorized isolated synthesis/timing task on
+codex/byte-crc-synthesis from c6d0912. RTL sources remain identical.
+Both disabled/enabled variants were synthesized at core and full-chip scope
+with identical CMOS5L typical 1.2 V library and mapping options. Core area
+increases 9.9415%; full-chip area increases 3.6980%. Each adds 175 register
+bits. At 20 ns, unbuffered worst slack changes -2.8628 to -4.5309 ns for
+the core and -17.4036 to -20.5978 ns for the chip. All four setup targets
+fail. High-fanout PC/reset networks dominate this preliminary timing.
+
+An isolated official-flow physical trial is warranted by the area benefit,
+with repaired timing and physical checks as acceptance criteria. The pinned
+library is IHP 89d42ee6, typical corner only. Current official-flow PDK,
+routing and all-corner closure require fresh evidence. BYTE_PACKET_SYNTH.md
+and BYTE_PACKET_SYNTH_RESULTS.json record assumptions, exact commands,
+warnings, source/tool/library hashes and parsed results. Full ignored run
+is runs/byte-synth-dqjfak3w. Infrastructure check passed. GDS and KV260 remain
+on hold. AI contributions are documented.

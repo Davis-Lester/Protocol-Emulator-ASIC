@@ -1,0 +1,214 @@
+{
+  "result": "PASS synthesis and pre-layout timing analysis",
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-V"
+      ],
+      "exit_code": 0,
+      "log": "yosys-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-version"
+      ],
+      "exit_code": 0,
+      "log": "sta-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+        "-c",
+        "version"
+      ],
+      "exit_code": 0,
+      "log": "abc-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "core-disabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "core-disabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "core-disabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "core-disabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "core-enabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "core-enabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "core-enabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "core-enabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "chip-disabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "chip-disabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "chip-disabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "chip-disabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "chip-enabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "chip-enabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "chip-enabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "chip-enabled-sta.log"
+    }
+  ],
+  "variants": {
+    "core-disabled": {
+      "area_um2": 166991.6304,
+      "cells": 8550,
+      "register_bits": 1877,
+      "generic_logic_depth": 68,
+      "setup_target_met": false,
+      "worst_slack_ns": -2.8628,
+      "overall_arrival_ns": 22.6833,
+      "reg_to_reg_arrival_ns": 22.6833,
+      "tns_ns": -340.7164
+    },
+    "core-enabled": {
+      "area_um2": 183593.0502,
+      "cells": 9273,
+      "register_bits": 2052,
+      "generic_logic_depth": 74,
+      "setup_target_met": false,
+      "worst_slack_ns": -4.5309,
+      "overall_arrival_ns": 24.4042,
+      "reg_to_reg_arrival_ns": 24.4042,
+      "tns_ns": -1106.431
+    },
+    "chip-disabled": {
+      "area_um2": 440033.8446,
+      "cells": 22406,
+      "register_bits": 4205,
+      "generic_logic_depth": 69,
+      "setup_target_met": false,
+      "worst_slack_ns": -17.4036,
+      "overall_arrival_ns": 37.2031,
+      "reg_to_reg_arrival_ns": 37.2031,
+      "tns_ns": -18825.4863
+    },
+    "chip-enabled": {
+      "area_um2": 456306.4422,
+      "cells": 23413,
+      "register_bits": 4380,
+      "generic_logic_depth": 73,
+      "setup_target_met": false,
+      "worst_slack_ns": -20.5978,
+      "overall_arrival_ns": 40.398,
+      "reg_to_reg_arrival_ns": 40.398,
+      "tns_ns": -27780.7422
+    }
+  },
+  "source_commit": "c6d0912ab0419d38eca53bcbb13208a5652c58b2",
+  "git_status": "?? experiments/variable_packet/run_synth.py\n",
+  "assumptions": {
+    "period_ns": 20,
+    "input_delay_ns": 2,
+    "output_delay_ns": 2,
+    "input_slew_ns": 0.1,
+    "output_load_pf": 0.005,
+    "wires": "no parasitics",
+    "clock": "ideal",
+    "reset": "false path from rst_n",
+    "undriven_memory_holes": "zero"
+  },
+  "source_sha256": {
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_core.v": "c142caa8def27e65dee036e90fc84a2b5df0ca70fb156669333e16df47086a08",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_emulator.v": "5efe7e19357e90853298daf4a2d9bda4653c1e02010db1ab5c5e62fb7fb6c64e",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+    "runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/experiments/variable_packet/run_synth.py": "9865bcf86e4d5a01cc3a802977227d69730e78ace99f37ba9b06060a4268a5da"
+  },
+  "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+  "sta": "2.0.17",
+  "abc": "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled Apr  1 2024 04:53:45)",
+  "delta": {
+    "core": {
+      "area_um2": 16601.419800000003,
+      "area_percent": 9.941468180311874,
+      "worst_slack_ns": -1.6681,
+      "reg_to_reg_arrival_ns": 1.7209000000000003
+    },
+    "chip": {
+      "area_um2": 16272.59759999998,
+      "area_percent": 3.6980331853319504,
+      "worst_slack_ns": -3.1941999999999986,
+      "reg_to_reg_arrival_ns": 3.194900000000004
+    }
+  },
+  "raw_run": "runs/byte-synth-dqjfak3w",
+  "review_note": "Corrected arrival parsing to inspect every reported path group. Raw result arrival fields selected async_default first on chip. Slack and area were correct. This reviewed record supersedes those arrival fields.",
+  "library": "sg13cmos5l_stdcell_typ_1p20V_25C.lib, pinned IHP source 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+  "final_runner_sha256": "1dd00c37d09323411c8b60df2b6917dfc0f7849ee9503ceeca1b1a8bcd9a48cc",
+  "tool_packages_sha256": {
+    "libtcl8.6_8.6.14+dfsg-1build1_amd64.deb": "7534eb825f6317514d747ce53b4d6c23bf24df1dc1785f9599610ece5515e685",
+    "opensta_0~20191111gitc018cb2+dfsg-1build1_amd64.deb": "b1272a4816bc2c67098872f39820f27b4dddf640205e09a31444c71c9fe41e9e",
+    "yosys-abc_0.33-5build2_amd64.deb": "916ba59b6ca6dd1b6b927c7364357c2801ccb85db7eb3ca858ac9a856270fa44",
+    "yosys_0.33-5build2_amd64.deb": "94247f2157ec6ce63c6638326e419975d911ace5356b3dc276d1d8b36659efbd"
+  },
+  "decision": "Worth an isolated official-flow physical trial to quantify buffering and routing. All unbuffered 50MHz setup targets fail. No physical timing closure is claimed."
+}
