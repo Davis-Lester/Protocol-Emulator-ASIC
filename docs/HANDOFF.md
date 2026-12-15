@@ -1591,3 +1591,14 @@ hardware evidence applies to b076d02, not a newly executed integration job.
 PR title/body are prepared in PR_KV260_INTEGRATION.md. No push, remote PR
 creation or merge occurred. User will push; then create a draft against main
 and inspect exact-commit CI, including default ASIC-path RTL/GDS checks.
+
+## Variable-length packet software assessment, 2026-12-15
+
+Local Codex owns local/variable-packet-study, isolated from main 8d90127.
+Scope is a private symbolic instruction-event software model, CRC comparison,
+program-size accounting, buffering/latency/host-overhead analysis and ISA
+recommendations. Production RTL, public ISA/tools and existing models are
+unchanged. No GDS, synthesis, FPGA build, KV260 or publication is authorized
+for this assessment. Results and limitations are in VARIABLE_PACKET_STUDY.md;
+raw model output is ignored under runs/variable-packet-study. Codex authored
+the experiment and documentation; all proposed operations remain hypothetical.
