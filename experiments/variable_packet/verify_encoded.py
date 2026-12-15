@@ -120,6 +120,15 @@ def main():
         for payload in ([0]*16,[255]*16,[0xa5]*16,[]):
             req=frame(payload,'crc16');groups.append((req,45000,-1));expected.extend([0x5a,*req[1:]])
         episode('repeated_boundary_payloads',groups,expected)
+        bad_words=words.copy();bad_words[labels['send']]=0xC0005B
+        e=load(bad_words);e.checksum_pcs={labels['checksum_hi'],labels['checksum_lo']};e.send_pc=labels['send']
+        req=frame([],'crc16')
+        try:uart_episode(e,[(req,0,-1)],[0x5a,*req[1:]],tail=45000)
+        except AssertionError as failure:
+            detail=failure.args[0]
+            assert isinstance(detail,tuple) and detail[0][0]==0x5b and detail[1][0]==0x5a and not e.fault
+            record['negative_control']='Independent UART oracle rejected corrupted reply delimiter'
+        else:raise AssertionError('UART checker missed corrupted image')
         record['result']='PASS'
     finally:
         paths=[*sorted((ROOT/'experiments/variable_packet').glob('*')),*sorted((ROOT/'tools').glob('*.py')),ROOT/'model/engine.py',ROOT/'experiments/serial_rx/packet_contract_checks.py',ROOT/'experiments/serial_rx/packet_assessment.py',ROOT/'experiments/serial_rx/packet_variants.py',ROOT/'experiments/serial_rx/autonomous.py',ROOT/'experiments/serial_rx/study.py',ROOT/'experiments/programmable_serial/engine.py']
