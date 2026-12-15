@@ -1491,3 +1491,15 @@ the generated file and marks it Verilog Header. No new RTL simulation is
 needed for this project-file-only change. Infrastructure checks pass;
 Vivado rebuild and board execution remain pending. The failed extraction
 is kv260-packet-build.UR5kDC, build kv260-build-V5ybKn; preserve its logs.
+
+## KV260 job 2433 reviewed
+
+Local Codex reviewed the user-executed 50dfc17 checkpoint. All 14 hardware
+cases pass on kv260-16; archive/source manifests and submitted binary hashes
+match. Reported routed setup/hold slack is +42.763/+0.008 ns with no
+unconstrained internal endpoints. Full timing qualification remains open:
+TIMING-2/TIMING-4 report an internal primary-clock redefinition overriding
+the PS clock. Reset LUT warning LUTAR-1 and MMCM advisory CLKC-56 also remain
+unwaived. Functional board pass is recorded separately from timing signoff.
+See [the reviewed evidence and hashes](KV260_PACKET_JOB2433.md). Local Codex
+owns this evidence review; server constraint repair/rebuild is pending.
