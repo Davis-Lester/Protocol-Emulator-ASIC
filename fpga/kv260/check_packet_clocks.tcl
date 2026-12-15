@@ -1,13 +1,14 @@
 # Run against the open routed packet design. Do not suppress methodology rules.
 proc check_packet_clocks {out} {
+    report_clock_utilization -file [file join $out clock_utilization.rpt]
     report_clocks -file [file join $out clocks.rpt]
     report_clock_interaction -file [file join $out clock_interaction.rpt]
     report_methodology -file [file join $out methodology.rpt]
     set fd [open [file join $out methodology.rpt] r]
     set methodology [read $fd]
     close $fd
-    if {[regexp {TIMING-(2|4)#[0-9]+} $methodology]} {
-        error "Packet clock methodology failed: TIMING-2/TIMING-4 remain"
+    if {[regexp {(TIMING-(2|4)|LUTAR-1|CLKC-56)#[0-9]+} $methodology]} {
+        error "Packet reset/clock methodology failed: TIMING-2/4, LUTAR-1 or CLKC-56 remain"
     }
     set input_clocks [get_clocks -of_objects [get_pins design_1_i/clocks/inst/clk_in1]]
     set output_clocks [get_clocks -of_objects [get_pins design_1_i/clocks/inst/clk_out1]]

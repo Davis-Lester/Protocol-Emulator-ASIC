@@ -40,6 +40,18 @@ def main():
             f"-I{inc}",f"-I{inc / 'vltstd'}",*sorted((out / "obj_dir").glob("*.cpp")),
             inc / "verilated.cpp",inc / "verilated_threads.cpp",ROOT / "fpga/kv260/sim_main.cpp",
             ROOT / "fpga/kv260/packet_demo.cpp","-lws2_32","-o",out / "packet.exe")
+        reset_obj = "reset_obj"
+        run("reset-elaborate.log",vroot / "bin/verilator_bin.exe","--cc","--main","--timing",
+            "--top-module","reset_tb","--Mdir",reset_obj,"-Wno-fatal",
+            *[Path(os.path.relpath(p,out)).as_posix() for p in sources if p.name != "kv260_packet.v"],
+            Path(os.path.relpath(ROOT / "fpga/kv260/reset_tb.sv",out)).as_posix())
+        run("reset-build.log","g++","-std=c++20","-O0","-DVL_TIME_CONTEXT",f"-I{reset_obj}",
+            f"-I{inc}",f"-I{inc / 'vltstd'}",*sorted((out / reset_obj).glob("*.cpp")),
+            inc / "verilated.cpp",inc / "verilated_threads.cpp",inc / "verilated_timing.cpp",
+            "-lws2_32","-o",out / "reset.exe")
+        reset_log = run("reset-simulate.log",out / "reset.exe")
+        if "PASS default asynchronous and FPGA synchronous reset contract" not in reset_log:
+            raise RuntimeError("Reset contract marker missing")
         log = run("simulate.log",out / "packet.exe")
         rows = re.findall(r"^PASS packet scenario=(\d+).*sent=(\d+) replies=(\d+) mismatches=(\d+).*latency_cycles=(\d+)\.\.(\d+) elapsed_cycles=(\d+)",log,re.M)
         count = len(rows)

@@ -26,7 +26,7 @@ for line in original.splitlines():
         parser.error("Build manifest references a file outside build")
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         parser.error(f"Build hash mismatch for {path}")
-suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh"}
+suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh", ".xdc"}
 files = sorted(p for p in build.rglob("*") if p.is_file()
                and p.resolve() != output
                and (p.suffix in suffixes or p.name in required

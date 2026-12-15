@@ -4,10 +4,13 @@ set out [lindex $argv 0]
 file mkdir $out
 set mode clean
 proc report_clocks {args} {}
+proc report_clock_utilization {args} {}
 proc report_clock_interaction {args} {}
 proc report_methodology {args} {
     global mode
     set f [open [lindex $args 1] w]
+    if {$mode eq "reset"} {puts $f "LUTAR-1#1 Warning"}
+    if {$mode eq "placement"} {puts $f "CLKC-56#1 Advisory"}
     puts $f [expr {$mode eq "warning" ? "TIMING-4#1 Critical Warning" : "No clock definition violations"}]
     close $f
 }
@@ -27,7 +30,7 @@ proc get_property {property object} {
     }
     error "Unexpected property $property"
 }
-foreach mode {clean warning missing ancestry internal period} {
+foreach mode {clean warning reset placement missing ancestry internal period} {
     set failed [catch {check_packet_clocks $out} message]
     if {$failed != ($mode ne "clean")} {error "Incorrect acceptance for $mode: $message"}
     puts "PASS clock guard test $mode"

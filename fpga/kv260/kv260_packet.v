@@ -77,7 +77,7 @@ module kv260_packet(input wire clk, resetn, input wire [19:0] control,
             end
         end
     end
-    tt_um_davis_lester_protocol_emulator engine(
+    tt_um_davis_lester_protocol_emulator #(.FPGA_SYNC_RESET(1)) engine(
         .clk(clk),.ena(1'b1),.rst_n(rst_n),.ui_in({5'd0,control[2:0]}),
         .uo_out(status),.uio_in({5'd0,peer_line,2'd0}),.uio_out(pins),.uio_oe(oe));
     wire [31:0] elapsed = completed==0 ? 32'd0 : last_reply-first_launch;

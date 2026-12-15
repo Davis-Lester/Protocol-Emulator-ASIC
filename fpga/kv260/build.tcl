@@ -101,6 +101,9 @@ proc build {out root profile} {
     make_wrapper -files $bd -top -import
     set_property top design_1_wrapper [current_fileset]
     update_compile_order -fileset sources_1
+    if {$profile eq "packet"} {
+        add_files -fileset constrs_1 -norecurse [file join $root fpga kv260 packet_physical.xdc]
+    }
     set impl [get_runs impl_1]
     set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true $impl
     launch_runs impl_1 -to_step write_bitstream -jobs 2

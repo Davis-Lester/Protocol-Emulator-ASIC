@@ -1531,3 +1531,25 @@ timing acceptance pass. LUTAR-1 reset risk and CLKC-56 placement advisory
 remain unwaived; this is not a warning-free methodology signoff. See
 [the job 2434 review](KV260_PACKET_JOB2434.md). No new build, GDS or push
 was performed in this evidence review; job 2433 remains preserved.
+
+
+## KV260 reset and MMCM follow-up preparation
+
+Local Codex owns isolated local/kv260-reset-mmcm from reviewed 58629b8.
+The packet fixture opts into FPGA_SYNC_RESET=1: the combined request resets
+the release pipe synchronously, removing the LUT-to-async-reset topology.
+The default ASIC parameter remains 0 with the original asynchronous request
+path. FPGA controls require a running clock and sampled low reset; the
+fixture keeps ena=1. This FPGA option does not preserve between-clock reset
+pulses; the default ASIC path still does. Production program/ISA unchanged.
+
+Job 2434's clock utilization shows PS BUFG_PS_X0Y81 in region X0Y3 driving
+MMCM_X0Y3 in X1Y3. Packet-only XDC fixes that observed MMCM site and selects
+ANY_CMT_COLUMN dedicated global routing on the PS buffer output net, with
+object-count guards. No fabric-clock route or warning waiver was added.
+Routed methodology now rejects LUTAR-1/CLKC-56 as well as TIMING-2/TIMING-4.
+Local verification and ECE instructions are in KV260_RESET_MMCM.md.
+Actual warning removal, placement legality and new routed margins remain
+pending ECE Vivado; job 2434 remains the qualified prior functional result.
+AI contribution: Codex implemented the opt-in FPGA reset path, physical
+constraints, directed/default reset test, Tcl guards and this handoff.

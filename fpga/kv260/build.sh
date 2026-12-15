@@ -27,6 +27,7 @@ elif [[ "$profile" == rmii ]]; then
     demo="$src/rmii_demo.cpp"
 elif [[ "$profile" == packet ]]; then
     python3 "$src/packet_vectors.py" "$out"
+    cp "$src/packet_physical.xdc" "$out/"
     for name in SOURCE_REVISION BUNDLE_SHA256SUMS; do
         if [[ -f "$root/$name" ]]; then cp "$root/$name" .; fi
     done
