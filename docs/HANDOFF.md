@@ -1578,3 +1578,16 @@ TIMING-2/4 are gone. FPGA reset/MMCM follow-up acceptance passes. See
 qualification and external electrical behavior are separate. Prior jobs
 remain preserved. This review is isolated on local/kv260-reset-mmcm; no
 push, merge, GDS or new board run occurred.
+
+## Integration PR preparation, 2026-12-15
+
+Local Codex owns local/kv260-integration in a separate worktree. GitHub main
+was verified at 8e42734 (PR #12 merged; head c6404b7). Merged reviewed
+5532640 onto that exact main without conflicts. No duplicate packet ISA
+work is introduced. src/fpga/program/tool/model/test contents match 5532640
+byte for byte. Integration checks pass: 111 Python tests, eight clock guards,
+four physical guards, structure and Bash syntax checks. Existing job 2435
+hardware evidence applies to b076d02, not a newly executed integration job.
+PR title/body are prepared in PR_KV260_INTEGRATION.md. No push, remote PR
+creation or merge occurred. User will push; then create a draft against main
+and inspect exact-commit CI, including default ASIC-path RTL/GDS checks.
