@@ -28,6 +28,10 @@ proc build {out root profile} {
         set mhz 20
         set width 9
         if {$profile eq "stress"} { set fixture kv260_stress; set width 16 }
+        if {$profile eq "packet"} {
+            set fixture kv260_packet; set width 20
+            set_property include_dirs [list $out] [current_fileset]
+        }
         set initial 0x00000004
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     }
