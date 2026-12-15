@@ -1,3 +1,9 @@
+RTL branch status: an opt-in implementation and public assembler/loader
+support now exist on local/byte-packet-rtl. ENABLE_BYTE_OPS defaults off;
+capability bit 3 plus existing prerequisites are required. The original
+model-only milestone below remains the semantic reference. See
+[BYTE_PACKET_RTL.md](BYTE_PACKET_RTL.md) for current verification and limits.
+
 # Private byte-storage, counting, CRC16 and serializer ISA contract
 
 Local Codex owns local/variable-packet-isa from study 15e9e35. This is an

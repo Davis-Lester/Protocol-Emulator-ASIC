@@ -1644,3 +1644,24 @@ for the isolated length sweep (0.30 / 0.35 us at nominal 20 MHz), with FIFO
 high water one. These are cycle-model measurements, not FPGA/RTL results.
 Reviewed summary: BYTE_PACKET_ISA_RESULTS.json; raw logs/image/listing:
 runs/variable-packet-encoded. No physical size or maximum frequency is known.
+
+
+## Byte/CRC16 RTL implementation reviewed, 2026-12-15
+
+The user authorized RTL implementation; local Codex owns isolated
+local/byte-packet-rtl from 149241f, including software and behavioral RTL
+verification. ENABLE_BYTE_OPS defaults off in core and top; enabled builds
+advertise capability bit 3 only with all prerequisite features. Runtime v2
+is required. Public assembler/disassembler support and a 0F-capability loader
+preflight are implemented; the independent private model/encoder is retained.
+
+The unchanged 59-word /177-byte program passes 3,156,610 post-edge model/RTL
+comparisons and a 116,986-edge directed supplement. Final SPI/UART testing
+loads all 59 words and checks 383 reply bytes and recovery. Disabled RTL
+matches pinned 149241f on these bounded traces. Existing packet regressions
+pass 2,321,345 edges and their SPI/UART test. All negative controls reject
+injected disagreements; 116 software tests and structure pass. No synthesis,
+area/timing qualification, GDS, FPGA or KV260 run occurred. See
+BYTE_PACKET_RTL.md and BYTE_PACKET_RTL_RESULTS.json for exact evidence,
+source stages, tool versions and limitations. AI contributions are recorded.
+No default enablement, remote publication, merge or physical run is included.

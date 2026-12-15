@@ -10,6 +10,7 @@ import re
 import sys
 
 from tools.isa_v2 import SerialWord, branch_rx
+from tools.byte_ops import BYTE_NAMES, BYTE_ARGS, BYTE_TARGETS, BYTE_TAG, encode_byte, decode_byte
 
 
 class AssemblyError(ValueError):
@@ -53,6 +54,13 @@ def _integer(token, field, labels):
 
 
 def _assemble_v2(mnemonic, args, labels, size):
+    if mnemonic in BYTE_NAMES:
+        if len(args)!=(1 if mnemonic in BYTE_ARGS else 0):
+            raise AssemblyError(f"{mnemonic}: invalid operand count")
+        arg=_integer(args[0],"address" if mnemonic in BYTE_TARGETS else "value",labels) if args else 0
+        if mnemonic in BYTE_TARGETS and not 0<=arg<size:
+            raise AssemblyError("byte/CRC target outside this program")
+        return encode_byte(mnemonic,arg)
     if mnemonic == "XOR_RX_IMM":
         if len(args) != 1:
             raise AssemblyError("XOR_RX_IMM requires an eight-bit literal")
@@ -117,7 +125,11 @@ def disassemble(words, *, isa=1):
         if not 0 <= word <= 0xFFFFFF:
             raise AssemblyError(f"instruction {word} is outside 24 bits")
         opcode, operand = word >> 20, word & 0xFFFFF
-        if isa == 2 and word & 0xFF00FF == 0xE0003A:
+        if isa == 2 and word & 0xF000FF == BYTE_TAG:
+            try:name,arg=decode_byte(word)
+            except ValueError as exc:raise AssemblyError(str(exc)) from exc
+            lines.append(name+(f" {arg}" if name in BYTE_ARGS else ""))
+        elif isa == 2 and word & 0xFF00FF == 0xE0003A:
             lines.append(f"XOR_RX_IMM {(word >> 8) & 255}")
         elif isa == 2 and word & 0xFFC0FF == 0xE0004A:
             lines.append(f"BR_TX_RX {(word >> 8) & 63}")
@@ -176,7 +188,7 @@ def assemble(source, *, isa=1):
     words = []
     for line_number, mnemonic, args in instructions:
         try:
-            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX", "XOR_RX_IMM", "BR_TX_RX", "RX_OR", "RX_OR_IDLE", "RX_DISCARD"):
+            if isa == 2 and (mnemonic in BYTE_NAMES or mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX", "XOR_RX_IMM", "BR_TX_RX", "RX_OR", "RX_OR_IDLE", "RX_DISCARD")):
                 words.append(_assemble_v2(mnemonic, args, labels, len(instructions)))
                 continue
             if mnemonic not in FORMS:

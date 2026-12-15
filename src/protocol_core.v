@@ -4,7 +4,8 @@ module protocol_core #(
     parameter ENABLE_PACKED_SERIAL = 0,
     parameter ENABLE_TIMED_RX = 0,
     parameter ENABLE_AUTONOMOUS_RX = 0,
-    parameter ENABLE_PACKET_OPS = 0
+    parameter ENABLE_PACKET_OPS = 0,
+    parameter ENABLE_BYTE_OPS = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -65,6 +66,7 @@ module protocol_core #(
     wire [7:0] timed_rx_data, timed_rx_flags;
     wire autonomous_available = ENABLE_AUTONOMOUS_RX != 0 && ENABLE_TIMED_RX != 0;
     wire packet_available = ENABLE_PACKET_OPS != 0 && ENABLE_PACKED_SERIAL != 0 && autonomous_available;
+    wire byte_available = ENABLE_BYTE_OPS != 0 && packet_available;
     wire timed_take, packet_discard;
     reg [7:0] status;
     always @* begin
@@ -157,7 +159,7 @@ module protocol_core #(
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 5'd0, packet_available, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 4'd0, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -246,12 +248,37 @@ module protocol_core #(
     wire serial_msb = word[7], serial_idle = word[6], serial_phase = word[5];
     wire serial_tx_on = word[4], serial_rx_on = word[3];
     wire serial_from_latch = word[2], serial_capture_only = word[1];
+    wire byte_op = serial_enabled && byte_available && (word & 24'hf000ff)==24'he0005a;
+    wire [3:0] byte_kind = word[19:16];
+    wire [7:0] byte_arg = word[15:8];
+    reg [4:0] byte_length, byte_remaining, byte_cursor, byte_valid;
+    reg [15:0] byte_crc;
+    reg [3:0] byte_crc_left;
+    reg [5:0] byte_return;
+    reg byte_return_valid;
+    reg [7:0] byte_storage [0:15];
+    wire byte_branch = (byte_kind==1 && rx_shift>16) ||
+                       (byte_kind==2 && byte_remaining==0) ||
+                       (byte_kind==6 && byte_cursor==byte_valid);
+    reg byte_illegal;
+    always @* begin
+        case(byte_kind)
+            1,2,6,13: byte_illegal=|byte_arg[7:6];
+            9,12: byte_illegal=|byte_arg[7:1];
+            10: byte_illegal=byte_arg>2;
+            15: byte_illegal=0;
+            default: byte_illegal=|byte_arg;
+        endcase
+    end
+    wire [7:0] byte_feed = byte_kind==15 ? byte_arg :
+                           byte_arg==0 ? rx_shift : byte_arg==1 ? {3'd0,byte_length} : tx_shift;
     reg illegal;
     always @* begin
         case (opcode)
             0: illegal = |word[19:0];
             14: begin
-                if (serial_transfer)
+                if (byte_op) illegal=byte_illegal;
+                else if (serial_transfer)
                     illegal = !(serial_tx_on || serial_rx_on)
                            || (serial_tx_on ? serial_tx_pin == serial_clock_pin
                                             : serial_tx_pin != 0 || serial_from_latch)
@@ -324,6 +351,15 @@ module protocol_core #(
     always @* begin
         if (pc >= word_count) exec_fault = 2;                    // PC_RANGE
         else if (illegal) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if (byte_op && byte_kind==0 && rx_shift>16) exec_fault=8'h94;
+        else if (byte_op && byte_kind==3 && byte_remaining==0) exec_fault=8'h91;
+        else if (byte_op && ((byte_kind==4 && (byte_valid>=byte_length || byte_valid>=16)) ||
+                            (byte_kind==7 && byte_cursor>=byte_valid))) exec_fault=8'h90;
+        else if (byte_op && byte_kind==13 && byte_return_valid) exec_fault=8'h92;
+        else if (byte_op && byte_kind==14 && !byte_return_valid) exec_fault=8'h93;
+        else if (byte_op && ((byte_branch && packet_target>=word_count) ||
+                    (byte_kind==13 && (packet_target>=word_count || pc+7'd1>=word_count)) ||
+                    (byte_kind==14 && {1'b0,byte_return}>=word_count))) exec_fault=2;
         else if (get_timed && (!timed_rx_flags[5] || !timed_rx_flags[2])) exec_fault = 1;
         else if ((receive_or || discard_rx) && (!timed_rx_flags[5] || !timed_rx_flags[2])) exec_fault = 1;
         else if (((branch_tx_rx && packet_equal) || (receive_or && packet_rx_failed))
@@ -388,6 +424,38 @@ module protocol_core #(
             if (push) tx_tail <= tx_tail + write_count[1:0];
             if (pop) tx_head <= tx_head + 1'b1;
             tx_count <= tx_count + (push ? write_count : 3'd0) - {2'b0, pop};
+        end
+    end
+    // Payload RAM has a single synchronous write port and no bulk reset.
+    always @(posedge clk)
+        if (rst_n && execute && byte_op && byte_kind==4)
+            byte_storage[byte_valid[3:0]] <= rx_shift;
+    wire byte_clear = stopping || (running && (exec_fault!=0 || opcode==0)) ||
+        (accept && (command==START || command==CLEAR || command==CONFIG_SERIAL));
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            byte_length<=0; byte_remaining<=0; byte_cursor<=0; byte_valid<=0;
+            byte_crc<=0; byte_crc_left<=0; byte_return<=0; byte_return_valid<=0;
+        end else if (byte_clear) begin
+            byte_length<=0; byte_remaining<=0; byte_cursor<=0; byte_valid<=0;
+            byte_crc<=0; byte_crc_left<=0; byte_return<=0; byte_return_valid<=0;
+        end else if (execute && byte_op) begin
+            case(byte_kind)
+                0: begin byte_length<=rx_shift[4:0]; byte_remaining<=rx_shift[4:0];byte_cursor<=0;byte_valid<=0;end
+                3: byte_remaining<=byte_remaining-1'b1;
+                4: byte_valid<=byte_valid+1'b1;
+                5: byte_cursor<=0;
+                7: byte_cursor<=byte_cursor+1'b1;
+                9: byte_crc<=byte_arg[0] ? 16'hffff : 16'h0000;
+                10,15: byte_crc<=byte_crc ^ {byte_feed,8'd0};
+                11: begin
+                    byte_crc<={byte_crc[14:0],1'b0} ^ (byte_crc[15] ? 16'h1021 : 16'h0000);
+                    byte_crc_left<=byte_crc_left==0 ? 4'd7 : byte_crc_left-1'b1;
+                end
+                13: begin byte_return<=pc[5:0]+6'd1;byte_return_valid<=1;end
+                14: byte_return_valid<=0;
+                default: ;
+            endcase
         end
     end
     always @(posedge clk or negedge rst_n) begin
@@ -472,7 +540,19 @@ module protocol_core #(
                 end
                 13: pc <= branch_taken ? target : pc + 1'b1;
                 14: begin
-                    if (xor_rx_imm) begin
+                    if (byte_op) begin
+                        pc<=pc+1'b1;
+                        case(byte_kind)
+                            1,2,6: if (byte_branch) pc<=packet_target;
+                            7: rx_shift<=byte_storage[byte_cursor[3:0]];
+                            8: tx_shift<={3'd0,byte_length};
+                            11: if (byte_crc_left!=1) pc<=pc;
+                            12: tx_shift<=byte_arg[0] ? byte_crc[7:0] : byte_crc[15:8];
+                            13: pc<=packet_target;
+                            14: pc<={1'b0,byte_return};
+                            default: ;
+                        endcase
+                    end else if (xor_rx_imm) begin
                         rx_shift <= rx_shift ^ word[15:8];
                         pc <= pc + 1'b1;
                     end else if (branch_tx_rx) begin

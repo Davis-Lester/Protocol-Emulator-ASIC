@@ -1,0 +1,136 @@
+`timescale 1ns/1ps
+module byte_spi_tb;
+    reg clk=0, rst_n=0, ena=0;
+    reg [7:0] ui_in=8'h04,uio_in=8'h04;
+    wire [7:0] uo_out,uio_out,uio_oe;
+    always #1 clk=~clk;
+    tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKET_OPS(1),.ENABLE_BYTE_OPS(1)) board(.*);
+    task automatic clocks(input integer n);
+        repeat(n) @(negedge clk);
+    endtask
+    task automatic spi_byte(input [7:0] outgoing,output reg [7:0] incoming);
+        integer i;
+        for(i=7;i>=0;i--)begin
+            ui_in[1]=outgoing[i];clocks(10);
+            ui_in[0]=1;clocks(10);incoming[i]=uo_out[0];ui_in[0]=0;
+        end
+    endtask
+    task automatic host(input [7:0] op,input [7:0] n,input [31:0] data,input integer count,input [63:0] expected);
+        reg [7:0] byte_in;
+        reg [63:0] actual;
+        integer i;
+        ui_in[2]=0;clocks(10);
+        spi_byte(op,byte_in);spi_byte(n,byte_in);
+        for(i=int'(n)-1;i>=0;i--)spi_byte(data[i*8+:8],byte_in);
+        actual=0;
+        for(i=0;i<count;i++)begin spi_byte(0,byte_in);actual={actual[55:0],byte_in};end
+        ui_in[2]=1;clocks(10);
+        if(actual!==expected)$fatal(1,"packet SPI op %h expected %h got %h",op,expected,actual);
+    endtask
+    task automatic uart_byte(input [7:0] value,input bit good_stop=1);
+        integer i;
+        uio_in[2]=0;clocks(174);
+        for(i=0;i<8;i++)begin uio_in[2]=value[i];clocks(174);end
+        uio_in[2]=good_stop;clocks(174);uio_in[2]=1;
+    endtask
+    reg monitor=0;
+    reg [7:0] replies[0:2047];
+    integer received=0, monitor_cycle=0, monitor_due=-1, monitor_slot=0;
+    reg previous_tx=1, tx_level;
+    reg [7:0] decoded;
+    always @(negedge clk) begin
+        monitor_cycle++;
+        tx_level=uio_oe[1] ? uio_out[1] : 1'b1;
+        if(!monitor) begin monitor_due=-1; previous_tx=1; end
+        else begin
+            if(monitor_due==-1 && previous_tx && !tx_level)begin
+                monitor_due=monitor_cycle+87;monitor_slot=0;decoded=0;
+            end
+            if(monitor_cycle==monitor_due)begin
+                if(monitor_slot==0)begin
+                    if(tx_level!==0)$fatal(1,"bad TX start");
+                end else if(monitor_slot==9)begin
+                    if(tx_level!==1)$fatal(1,"bad TX stop");
+                    if(received>=wanted || decoded!==expected_bytes[received])
+                        $fatal(1,"byte reply mismatch index %0d got %h wanted %h",received,decoded,expected_bytes[received]);
+                    replies[received]=decoded;received++;monitor_due=-1;
+                end else decoded[monitor_slot-1]=tx_level;
+                if(monitor_due!=-1)monitor_due+=174;
+                monitor_slot++;
+            end
+            previous_tx=tx_level;
+        end
+    end
+
+    reg [7:0] expected_bytes[0:2047];
+    integer wanted=0;
+    reg [23:0] image[0:58];
+    reg [7:0] request_bytes[0:20];
+    function automatic [15:0] crc_byte(input [15:0] initial_crc,input [7:0] value);
+        reg [15:0] c;integer k;
+        begin
+            c=initial_crc^{value,8'h00};
+            for(k=0;k<8;k++) c=c[15] ? (c<<1)^16'h1021 : c<<1;
+            crc_byte=c;
+        end
+    endfunction
+    task automatic prepare_request(input integer n,input integer corrupt=0);
+        reg [15:0] c;integer k;
+        begin
+            request_bytes[0]=8'ha5;request_bytes[1]=1;request_bytes[2]=n[7:0];c=16'hffff;
+            c=crc_byte(c,1);c=crc_byte(c,n[7:0]);
+            for(k=0;k<n;k++)begin request_bytes[k+3]=(k*73+n)&255;c=crc_byte(c,request_bytes[k+3]);end
+            request_bytes[n+3]=c[15:8]^(corrupt==1 ? 8'h01 : 8'h00);
+            request_bytes[n+4]=c[7:0]^(corrupt==2 ? 8'h01 : 8'h00);
+        end
+    endtask
+    task automatic offer(input integer n,input integer corrupt=0,input integer bad_stop=-1,input integer prefix=-1);
+        integer k,total;
+        begin
+            prepare_request(n,corrupt);
+            if(corrupt==0 && bad_stop==-1 && prefix==-1)begin
+                expected_bytes[wanted]=8'h5a;wanted++;
+                for(k=1;k<n+5;k++)begin expected_bytes[wanted]=request_bytes[k];wanted++;end
+            end
+            total=prefix==-1 ? n+5 : prefix;
+            for(k=0;k<total;k++)uart_byte(request_bytes[k],k!=bad_stop);
+        end
+    endtask
+    task automatic drained;
+        begin
+            clocks(45000);
+            if(received!=wanted)$fatal(1,"missing replies %0d/%0d",received,wanted);
+            if(!uo_out[1] || uo_out[2])$fatal(1,"core fault or halt");
+        end
+    endtask
+    integer i;
+    initial begin
+        $readmemh("crc16.hex",image);
+        clocks(3);ena=1;clocks(4);rst_n=1;clocks(8);
+        host(12,0,0,4,64'h0002010f);
+        host(13,4,32'h000a0040,2,0);host(18,2,3000,2,0);
+        host(12,0,0,4,64'h0002020f);
+        host(2,1,59,2,0);
+        for(i=0;i<59;i++)host(3,3,{8'd0,image[i]},2,0);
+        host(4,0,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);
+        monitor=1;host(6,0,0,2,0);
+        for(i=0;i<=16;i++)begin offer(i);drained();end
+        offer(3,1);clocks(8000);offer(3);drained();
+        offer(3,2);clocks(8000);offer(3);drained();
+        for(i=0;i<8;i++)begin offer(3,0,i);clocks(8000);offer(3);drained();end
+        for(i=1;i<8;i++)begin offer(3,0,-1,i);clocks(8000);offer(3);drained();end
+        uart_byte(8'ha5);uart_byte(1);uart_byte(255);clocks(8000);offer(0);drained();
+        host(1,0,0,2,0);host(15,0,0,3,64'h000100);
+        if(uio_oe!=0)$fatal(1,"STOP pin release");
+        host(9,0,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);host(6,0,0,2,0);
+        offer(16);drained();
+        // Abort a live serialized reply through the top's asynchronous enable.
+        offer(16);clocks(25);monitor=0;ena=0;clocks(4);
+        if(uio_oe!=0)$fatal(1,"deselection pin release");
+        ena=1;rst_n=0;clocks(4);rst_n=1;clocks(8);
+        host(12,0,0,4,64'h0002010f);host(6,0,0,2,64'h0300);
+        $display("PASS byte SPI 59-word loading, lengths 0..16, %0d checked reply bytes, CRC/framing/truncation recovery, STOP/reset/deselection",received);
+        $finish;
+    end
+    initial begin #10000000;$fatal(1,"byte SPI deadline");end
+endmodule
