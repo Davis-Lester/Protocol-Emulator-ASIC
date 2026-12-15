@@ -1461,3 +1461,133 @@ Local Codex owns this documentation and draft-PR preparation. No RTL/test
 changes or merge are part of this review. KV260 and FPGA execution remain
 on hold. Subsequent documentation-only CI is distinct from qualification
 of f3e9a22 and must not be described as a new physical checkpoint.
+
+## KV260 programmable packet preparation, 2026-12-14
+
+The user lifted the KV260 hold. Local Codex owns local/kv260-packet from
+c6404b7, including board fixture/host implementation and local behavioral
+verification. Authenticated ECE server execution remains owned by the user
+or server Codex. ASIC src/ and the exact 35-word candidate are unchanged.
+The packet fixture's 14-case local run passed, including all 256 payloads,
+malformed/incomplete traffic, pressure, baud offsets, explicit checker
+injection and alternate-command program reload on the same RTL without ASIC
+reset. Measured clean latency is 1662 clocks from checksum launch to first
+reply start at nominal 20 MHz. See KV260_PACKET.md for commands, provenance,
+acceptance and output locations. Structure checks and 111 software tests pass.
+No Vivado or packet KV260 job is claimed: Vivado is absent locally and ECE
+SSH was reachable but denied unattended authentication. No GDS or merge is
+part of this task. AI contributions are recorded in the packet KV260 guide.
+
+The committed c2a017a fixture repeat passed all 14 cases in
+runs/kv260-packet-hzlz248_. Compiled RTL/C++/vector/program hashes match the
+delivered sources; only documentation and runner whitespace changed after
+that run. Packet source packaging is checksum-verified; hardware remains
+pending the authenticated ECE build and scheduler job.
+
+ECE packet build attempt: Vivado 2025.2.1 selected KV260 SOM 1.4 but failed
+before synthesis with filemgmt 56-591: packet_vectors.vh must be explicitly
+added to the project for module-reference elaboration. build.tcl now adds
+the generated file and marks it Verilog Header. No new RTL simulation is
+needed for this project-file-only change. Infrastructure checks pass;
+Vivado rebuild and board execution remain pending. The failed extraction
+is kv260-packet-build.UR5kDC, build kv260-build-V5ybKn; preserve its logs.
+
+## KV260 job 2433 reviewed
+
+Local Codex reviewed the user-executed 50dfc17 checkpoint. All 14 hardware
+cases pass on kv260-16; archive/source manifests and submitted binary hashes
+match. Reported routed setup/hold slack is +42.763/+0.008 ns with no
+unconstrained internal endpoints. Full timing qualification remains open:
+TIMING-2/TIMING-4 report an internal primary-clock redefinition overriding
+the PS clock. Reset LUT warning LUTAR-1 and MMCM advisory CLKC-56 also remain
+unwaived. Functional board pass is recorded separately from timing signoff.
+See [the reviewed evidence and hashes](KV260_PACKET_JOB2433.md). Local Codex
+owns this evidence review; server constraint repair/rebuild is pending.
+
+
+## Packet FPGA clock constraint repair preparation
+
+Local Codex owns this isolated local/kv260-packet repair. Packet Clocking
+Wizard now uses PRIM_SOURCE No_buffer because PS PL0 already supplies a
+buffered primary clock. The routed build records clock/methodology reports,
+rejects remaining TIMING-2/TIMING-4, verifies generated-clock ancestry and
+the nominal 20 MHz output period. No timing exception or warning waiver was
+added. Tcl command-double checks validate guard acceptance/rejection locally;
+actual Vivado IP generation and routed closure require the ECE rebuild.
+Job 2433 remains the prior functional checkpoint. LUTAR-1 reset warning and
+CLKC-56 MMCM placement advisory remain separate unwaived follow-up items.
+AI contribution: Codex implemented the fixture build correction, guard and
+local control-flow tests. Production ASIC RTL and packet programs unchanged.
+
+
+## KV260 job 2434 clock repair verified
+
+User-executed 61a914a passes all 14 packet cases on kv260-17; local Codex
+verified source/archive/submission hashes and exact simulation case metrics.
+Fresh routed methodology has no TIMING-2/TIMING-4; the clock ancestry guard
+passes. Setup/hold/pulse slack is +41.980/+0.003/+2.000 ns, zero failing
+endpoints and unconstrained internal endpoints. Clock repair and reported
+timing acceptance pass. LUTAR-1 reset risk and CLKC-56 placement advisory
+remain unwaived; this is not a warning-free methodology signoff. See
+[the job 2434 review](KV260_PACKET_JOB2434.md). No new build, GDS or push
+was performed in this evidence review; job 2433 remains preserved.
+
+
+## KV260 reset and MMCM follow-up preparation
+
+Local Codex owns isolated local/kv260-reset-mmcm from reviewed 58629b8.
+The packet fixture opts into FPGA_SYNC_RESET=1: the combined request resets
+the release pipe synchronously, removing the LUT-to-async-reset topology.
+The default ASIC parameter remains 0 with the original asynchronous request
+path. FPGA controls require a running clock and sampled low reset; the
+fixture keeps ena=1. This FPGA option does not preserve between-clock reset
+pulses; the default ASIC path still does. Production program/ISA unchanged.
+
+Job 2434's clock utilization shows PS BUFG_PS_X0Y81 in region X0Y3 driving
+MMCM_X0Y3 in X1Y3. Packet-only XDC fixes that observed MMCM site and selects
+ANY_CMT_COLUMN dedicated global routing on the PS buffer output net, with
+object-count guards. No fabric-clock route or warning waiver was added.
+Routed methodology now rejects LUTAR-1/CLKC-56 as well as TIMING-2/TIMING-4.
+Local verification and ECE instructions are in KV260_RESET_MMCM.md.
+Actual warning removal, placement legality and new routed margins remain
+pending ECE Vivado; job 2434 remains the qualified prior functional result.
+AI contribution: Codex implemented the opt-in FPGA reset path, physical
+constraints, directed/default reset test, Tcl guards and this handoff.
+
+
+Local verification passed with Verilator 5.026 / GCC 14.2.0 in
+runs/kv260-packet-mkytl5l8: all 14 packet cases, exactly 32 expected injected
+mismatches, and the directed default/FPGA reset contract. Packet cycle
+metrics remain identical to job 2434. Compiled HDL/C++ hashes match the
+committed 70eee35 inputs. The later build-only adjustment marks the physical
+XDC implementation-only and LATE, because OOC IP leaf cells are unavailable
+during top synthesis. Eight clock guards, four physical guards, 111 Python
+tests, structure and Bash syntax checks pass; logs are in
+runs/reset-mmcm-checks. No new Vivado or board pass is claimed.
+
+
+## KV260 job 2435 qualification reviewed, 2026-12-15
+
+Local Codex reviewed the user-executed b076d02 checkpoint on kv260-18.
+All 14 packet cases exactly match simulation; source/archive/submitted binary
+hashes verify. Routed setup/hold/pulse slack is +40.472/+0.014/+2.000 ns,
+with zero failing endpoints and unconstrained internal endpoints. Fresh
+routed methodology and DRC both report zero checks: LUTAR-1, CLKC-56 and
+TIMING-2/4 are gone. FPGA reset/MMCM follow-up acceptance passes. See
+[job 2435 evidence and hashes](KV260_PACKET_JOB2435.md). ASIC physical
+qualification and external electrical behavior are separate. Prior jobs
+remain preserved. This review is isolated on local/kv260-reset-mmcm; no
+push, merge, GDS or new board run occurred.
+
+## Integration PR preparation, 2026-12-15
+
+Local Codex owns local/kv260-integration in a separate worktree. GitHub main
+was verified at 8e42734 (PR #12 merged; head c6404b7). Merged reviewed
+5532640 onto that exact main without conflicts. No duplicate packet ISA
+work is introduced. src/fpga/program/tool/model/test contents match 5532640
+byte for byte. Integration checks pass: 111 Python tests, eight clock guards,
+four physical guards, structure and Bash syntax checks. Existing job 2435
+hardware evidence applies to b076d02, not a newly executed integration job.
+PR title/body are prepared in PR_KV260_INTEGRATION.md. No push, remote PR
+creation or merge occurred. User will push; then create a draft against main
+and inspect exact-commit CI, including default ASIC-path RTL/GDS checks.

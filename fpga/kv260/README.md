@@ -1,5 +1,10 @@
 # KV260 protocol demos
 
+The [programmable packet demonstration](../../docs/KV260_PACKET.md) uses
+`bash fpga/kv260/build.sh packet` for the 35-word checked two-byte reply
+program, malformed-packet recovery, latency measurements and program reload
+on one bitstream.
+
 The [autonomous timed RX test](../../docs/KV260_AUTONOMOUS_RX.md) uses
 `bash fpga/kv260/build.sh autonomous` for independent UART requests,
 program-controlled replies, malformed traffic and recovery checks.

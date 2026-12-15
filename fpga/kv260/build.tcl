@@ -28,6 +28,13 @@ proc build {out root profile} {
         set mhz 20
         set width 9
         if {$profile eq "stress"} { set fixture kv260_stress; set width 16 }
+        if {$profile eq "packet"} {
+            set fixture kv260_packet; set width 20
+            set_property include_dirs [list $out] [current_fileset]
+            set packet_header [file join $out packet_vectors.vh]
+            add_files -norecurse $packet_header
+            set_property file_type {Verilog Header} [get_files $packet_header]
+        }
         set initial 0x00000004
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]
     }
@@ -53,6 +60,14 @@ proc build {out root profile} {
     connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
     set_property -dict [list CONFIG.CLKOUT1_REQUESTED_OUT_FREQ $mhz \
         CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
+    if {$profile eq "packet"} {
+        # PS PL0 is already buffered and constrained. Do not create a second
+        # primary clock at the wizard input; derive MMCM clocks from PL0.
+        set_property CONFIG.PRIM_SOURCE No_buffer [get_bd_cells clocks]
+        if {[get_property CONFIG.PRIM_SOURCE [get_bd_cells clocks]] ne "No_buffer"} {
+            error "Clocking Wizard rejected PS-driven No_buffer configuration"
+        }
+    }
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
     set_property -dict [list CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:xlconstant:*] end]] zero
@@ -86,12 +101,23 @@ proc build {out root profile} {
     make_wrapper -files $bd -top -import
     set_property top design_1_wrapper [current_fileset]
     update_compile_order -fileset sources_1
+    if {$profile eq "packet"} {
+        set packet_physical [file join $root fpga kv260 packet_physical.xdc]
+        add_files -fileset constrs_1 -norecurse $packet_physical
+        # Leaf primitives in OOC IP are available after implementation link.
+        set_property USED_IN_SYNTHESIS false [get_files $packet_physical]
+        set_property PROCESSING_ORDER LATE [get_files $packet_physical]
+    }
     set impl [get_runs impl_1]
     set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true $impl
     launch_runs impl_1 -to_step write_bitstream -jobs 2
     wait_on_run impl_1
     if {[get_property PROGRESS $impl] ne "100%"} {error [get_property STATUS $impl]}
     open_run impl_1
+    if {$profile eq "packet"} {
+        source [file join $root fpga kv260 check_packet_clocks.tcl]
+        check_packet_clocks $out
+    }
     report_utilization -file [file join $out utilization.rpt]
     report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
     foreach delay {max min} {

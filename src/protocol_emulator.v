@@ -4,7 +4,8 @@ module tt_um_davis_lester_protocol_emulator #(
     parameter ENABLE_PACKED_SERIAL = 1,
     parameter ENABLE_TIMED_RX = 1,
     parameter ENABLE_AUTONOMOUS_RX = 1,
-    parameter ENABLE_PACKET_OPS = 1
+    parameter ENABLE_PACKET_OPS = 1,
+    parameter FPGA_SYNC_RESET = 0
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
@@ -19,9 +20,17 @@ module tt_um_davis_lester_protocol_emulator #(
 
     wire reset_request_n = rst_n && ena && armed;
     (* async_reg = "true" *) reg [1:0] reset_pipe;
-    always @(posedge clk or negedge reset_request_n)
-        if (!reset_request_n) reset_pipe <= 0;
-        else reset_pipe <= {reset_pipe[0], 1'b1};
+    generate if (FPGA_SYNC_RESET != 0) begin : fpga_reset
+        // Board fixture only: reset controls are sampled by the running PL
+        // clock. Keep combinational reset requests off FPGA async reset pins.
+        always @(posedge clk)
+            if (!reset_request_n) reset_pipe <= 0;
+            else reset_pipe <= {reset_pipe[0], 1'b1};
+    end else begin : asic_reset
+        always @(posedge clk or negedge reset_request_n)
+            if (!reset_request_n) reset_pipe <= 0;
+            else reset_pipe <= {reset_pipe[0], 1'b1};
+    end endgenerate
     wire active = reset_pipe[1];
 
     wire request;

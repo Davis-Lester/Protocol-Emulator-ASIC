@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 profile=${1:-uart}
-case "$profile" in uart|usb|rmii|packed|autonomous|stress) ;; *) echo "Usage: build.sh [uart|usb|rmii|packed|autonomous|stress]" >&2; exit 2 ;; esac
+case "$profile" in uart|usb|rmii|packed|autonomous|stress|packet) ;; *) echo "Usage: build.sh [uart|usb|rmii|packed|autonomous|stress|packet]" >&2; exit 2 ;; esac
 src=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$src/../.." && pwd)
 mkdir -p "$root/runs"
@@ -25,6 +25,13 @@ if [[ "$profile" == usb ]]; then
     demo="$src/usb_demo.cpp"
 elif [[ "$profile" == rmii ]]; then
     demo="$src/rmii_demo.cpp"
+elif [[ "$profile" == packet ]]; then
+    python3 "$src/packet_vectors.py" "$out"
+    cp "$src/packet_physical.xdc" "$out/"
+    for name in SOURCE_REVISION BUNDLE_SHA256SUMS; do
+        if [[ -f "$root/$name" ]]; then cp "$root/$name" .; fi
+    done
+    demo="$src/packet_demo.cpp"
 elif [[ "$profile" == stress ]]; then
     python3 "$src/stress_images.py" > stress_images.hpp
     for name in SOURCE_REVISION BUNDLE_SHA256SUMS; do

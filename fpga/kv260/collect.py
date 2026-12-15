@@ -26,11 +26,11 @@ for line in original.splitlines():
         parser.error("Build manifest references a file outside build")
     if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
         parser.error(f"Build hash mismatch for {path}")
-suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh"}
+suffixes = {".rpt", ".log", ".jou", ".bit", ".bin", ".hwh", ".xdc"}
 files = sorted(p for p in build.rglob("*") if p.is_file()
                and p.resolve() != output
                and (p.suffix in suffixes or p.name in required
-                    or p.name in {"exit-status.txt", "executable.txt", "uart_images.hpp", "packed_images.hpp", "autonomous_images.hpp", "stress_images.hpp", "SOURCE_REVISION", "BUNDLE_SHA256SUMS"}))
+                    or p.name in {"exit-status.txt", "executable.txt", "uart_images.hpp", "packed_images.hpp", "autonomous_images.hpp", "stress_images.hpp", "packet_images.hpp", "packet_vectors.vh", "packet_cases.json", "SOURCE_REVISION", "BUNDLE_SHA256SUMS"}))
 manifest = {str(p.relative_to(build)): hashlib.sha256(p.read_bytes()).hexdigest()
             for p in files}
 metadata = {"build_directory": str(build), "files": manifest,
