@@ -60,6 +60,14 @@ proc build {out root profile} {
     connect_bd_net [get_bd_pins ps/pl_clk0] [get_bd_pins clocks/clk_in1]
     set_property -dict [list CONFIG.CLKOUT1_REQUESTED_OUT_FREQ $mhz \
         CONFIG.USE_RESET false CONFIG.USE_LOCKED true] [get_bd_cells clocks]
+    if {$profile eq "packet"} {
+        # PS PL0 is already buffered and constrained. Do not create a second
+        # primary clock at the wizard input; derive MMCM clocks from PL0.
+        set_property CONFIG.PRIM_SOURCE No_buffer [get_bd_cells clocks]
+        if {[get_property CONFIG.PRIM_SOURCE [get_bd_cells clocks]] ne "No_buffer"} {
+            error "Clocking Wizard rejected PS-driven No_buffer configuration"
+        }
+    }
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:proc_sys_reset:*] end]] resets
     set_property -dict [list CONFIG.C_AUX_RESET_HIGH 1] [get_bd_cells resets]
     create_bd_cell -type ip -vlnv [get_property VLNV [lindex [get_ipdefs xilinx.com:ip:xlconstant:*] end]] zero
@@ -99,6 +107,10 @@ proc build {out root profile} {
     wait_on_run impl_1
     if {[get_property PROGRESS $impl] ne "100%"} {error [get_property STATUS $impl]}
     open_run impl_1
+    if {$profile eq "packet"} {
+        source [file join $root fpga kv260 check_packet_clocks.tcl]
+        check_packet_clocks $out
+    }
     report_utilization -file [file join $out utilization.rpt]
     report_timing_summary -report_unconstrained -file [file join $out timing.rpt]
     foreach delay {max min} {

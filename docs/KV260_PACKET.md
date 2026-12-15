@@ -185,3 +185,29 @@ does not establish physical job association. Raw outputs stay ignored.
 AI contribution: Codex implemented the board-only packet source/checker,
 host, generated program variant, packaging/build integration, local verification
 and this handoff. User/server execution and physical review remain pending.
+
+
+## Rebuild after job 2433 clock-definition review
+
+Use the updated bundle in the same Windows output folder. Upload both archive
+and checksum, then use the fresh-extraction build commands above. The packet
+profile now selects Clocking Wizard No_buffer for PS PL0, retaining the
+upstream primary clock and automatically derived MMCM output. A routed guard
+requires a fresh methodology report without TIMING-2/TIMING-4 and checks
+clock ancestry and 49–51 ns generated period. clocks.rpt,
+clock_interaction.rpt and methodology.rpt are collected with the checkpoint.
+Existing setup/hold slack gates still apply. Review timing.rpt for zero
+unconstrained endpoints and pulse-width failures before qualification.
+The reset LUT warning and MMCM LOC advisory have not been waived or repaired.
+
+Local verification uses `tclsh fpga/kv260/test_packet_clocks.tcl runs/clock-guard-test`.
+These six cases use Vivado command doubles and test clean acceptance plus
+rejection of warning, missing clock, wrong ancestry, internal primary source
+and wrong output period. They do not establish Vivado compatibility or timing.
+The previous board bitstream remains unchanged; the new build needs its own
+hashes and board job. Preserve job 2433 evidence when collecting new results.
+
+References: AMD UG906 clock-definition guidance and UG903 primary-clock rules:
+https://docs.amd.com/r/2024.2-English/ug903-vivado-using-constraints/Primary-Clocks
+AMD support on Clocking Wizard No buffer for TIMING-4:
+https://adaptivesupport.amd.com/s/question/0D52E00006hpjYhSAI/timing4-invalid-clock-redefinition-on-a-clock-tree?language=en_US

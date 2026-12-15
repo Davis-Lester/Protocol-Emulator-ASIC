@@ -1503,3 +1503,18 @@ the PS clock. Reset LUT warning LUTAR-1 and MMCM advisory CLKC-56 also remain
 unwaived. Functional board pass is recorded separately from timing signoff.
 See [the reviewed evidence and hashes](KV260_PACKET_JOB2433.md). Local Codex
 owns this evidence review; server constraint repair/rebuild is pending.
+
+
+## Packet FPGA clock constraint repair preparation
+
+Local Codex owns this isolated local/kv260-packet repair. Packet Clocking
+Wizard now uses PRIM_SOURCE No_buffer because PS PL0 already supplies a
+buffered primary clock. The routed build records clock/methodology reports,
+rejects remaining TIMING-2/TIMING-4, verifies generated-clock ancestry and
+the nominal 20 MHz output period. No timing exception or warning waiver was
+added. Tcl command-double checks validate guard acceptance/rejection locally;
+actual Vivado IP generation and routed closure require the ECE rebuild.
+Job 2433 remains the prior functional checkpoint. LUTAR-1 reset warning and
+CLKC-56 MMCM placement advisory remain separate unwaived follow-up items.
+AI contribution: Codex implemented the fixture build correction, guard and
+local control-flow tests. Production ASIC RTL and packet programs unchanged.
