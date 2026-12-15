@@ -175,3 +175,37 @@ binary hashes and reports before associating its scheduler job with this
 repair. The collected archive should preserve build.log and SOURCE_REVISION.
 Local Codex owns this repair; user owns the ECE rebuild and board submission.
 AI assistance implemented the declarative constraints and Tcl guard hook.
+
+## KV260 job 2437 verified checkpoint, 2026-12-15
+
+Local Codex reviewed job 2437 on kv260-00, source
+22e98538182abcbe68635a7297f5299d525fcf9f on codex/byte-crc-xdc-fix.
+All 88 archived file hashes verify. Actual executable and firmware hashes
+match both the archived and headnode manifests. The source-bundle manifest
+matches the locally packaged 22e9853 bundle. Both binaries are bit-identical
+to job 2436. Both new physical-constraint hooks printed their PASS markers.
+
+All 14 hardware scenario measurements match simulation exactly, including
+reply counts, latency and elapsed cycles. The negative control detects
+221/221 deliberately corrupted replies. Clean cases have zero mismatches
+and fault 00. Reply latency is 1664 fixture cycles. Engine clock measurement
+is 19.988 MHz.
+
+Vivado 2025.2.1 build 6403652 completes with exit zero and fully routed reports.
+Setup slack is +42.106 ns, hold +0.015 ns and pulse +2.000 ns. All setup,
+hold and pulse failing endpoint counts are zero. No unclocked, constant-clock
+or unconstrained internal endpoints are reported. Packet clock period is
+49.990 ns with verified clk_pl_0 ancestry. Routed DRC plus fresh and routed
+methodology reports have zero checks. LUTAR-1, CLKC-56 and TIMING-2/4 are
+absent from final reports.
+
+Both Designutils 20-1307 critical warnings from job 2436 are gone. A scan
+of all archived .log and .rpt files finds zero critical warnings. The XDC
+conditional-warning issue is closed by this build evidence. Ordinary tool
+and environment messages remain in the full logs, including board metadata
+and power-activity warnings. ASIC GDS qualification is tracked separately.
+
+Full copied evidence is in runs/kv260-job-2437-review. The archive SHA256 is
+667b786df9743a74ae498eb34847c4d3a28f010bc52015ed1b33759e96c6a7c1.
+KV260_JOB_2437_RESULTS.json records input and binary hashes and parsed checks.
+AI assistance performed the evidence review and handoff update.
