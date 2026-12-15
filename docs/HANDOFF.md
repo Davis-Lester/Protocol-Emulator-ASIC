@@ -1717,3 +1717,41 @@ fresh-extraction build, headnode submission and collection commands are in
 KV260_BYTE_CRC.md. User owns ECE/Vivado execution and KV260 submission.
 No new FPGA build or physical-board pass is claimed. AI contributions and
 simulation limitations are recorded in KV260_BYTE_CRC_RESULTS.json.
+
+## KV260 job 2436 evidence review, 2026-12-15
+
+Job 2436 on kv260-19 used source c6afc4c094ad54f874197c4fdfca891bc5edd523.
+The collection manifest verifies all 88 archived files. Both actual binary
+hashes match the archived SHA256SUMS and the headnode manifest. The build's
+source-bundle manifest matches the exact locally packaged c6afc4c bundle.
+The executable SHA256 is
+043f9a936a24bd6994431c24c86532578aeda5af96e8a8a1a8aed3441bb9385a.
+Firmware SHA256 is
+8a73fddd3ecb4853d3ab2ec5023da83eda45e2643fcefa502fb6e3fdfc41bb32.
+
+All 14 hardware measurement rows match the Verilator/real-host simulation
+exactly, including elapsed clocks, replies and the 221/221 injected mismatch
+negative control. Clean cases have zero mismatches and fault 00. Measured
+engine clock is 20.022 MHz. Reply latency is 1664 fixture clocks.
+
+Vivado 2025.2.1 reports a fully routed design, build exit zero, WNS +42.106 ns,
+WHS +0.015 ns and pulse slack +2.000 ns. Setup/hold/pulse failing endpoints
+are zero. No unclocked, constant-clock or unconstrained internal endpoints
+are reported. Packet clock period is 49.990 ns with verified clk_pl_0 ancestry.
+Routed DRC and both fresh/routed methodology reports have zero checks.
+LUTAR-1, CLKC-56 and TIMING-2/4 diagnostics are absent. MMCM placement is
+MMCM_X0Y3 with the input driven through BUFG_PS_X0Y85.
+
+Two Designutils 20-1307 critical warnings remain in the implementation log
+for conditional if commands on lines 5 and 9 of packet_physical.xdc. These
+are separate from the cleared reset/MMCM methodology diagnostics. Functional,
+binary identity and routed timing checks pass. Constraint-script warning
+cleanup remains open. Further diagnostics concern board-store inventory,
+IP clock metadata, explicit GPIO wiring, power activity, platform device
+metadata and multiple-clock timing assumptions. No power qualification is
+claimed. The final clock and timing reports were inspected independently of
+those messages. This checkpoint is recorded with the critical warnings visible.
+
+Local Codex owns this evidence review. Full copied evidence is preserved in
+runs/kv260-job-2436-review. Archive/input hashes and parsed acceptance are in
+KV260_JOB_2436_RESULTS.json. ASIC GDS qualification is tracked separately.
