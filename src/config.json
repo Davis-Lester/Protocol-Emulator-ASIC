@@ -15,6 +15,9 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "PL_TARGET_DENSITY_PCT": 60,
 
+  "//": "Keep chip I/O pad cells out of internal synthesis and repair mapping.",
+  "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IO*"],
+
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "RMII feasibility run with a 50 MHz reference clock and all three modes timed.",
   "CLOCK_PERIOD": 20,

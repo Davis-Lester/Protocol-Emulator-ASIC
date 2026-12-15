@@ -39,3 +39,33 @@ Local Codex owns candidate preparation and verification. User executes the
 push and reviews the remote run with Codex. AI contributions include the
 default selection and shared testbench integration. GDS execution awaits
 the user's push.
+
+## Failed run 49628206727 and mapping correction
+
+Source 8f8dbef failed OpenROAD.GlobalPlacement with GRT-0010 on _44756_.
+The detailed GDS_logs artifact SHA256 is
+19d8a3abe3ebad400178e497af0b7c44a13137523792c79079f6dedc1d737bce,
+matching the job upload log. The downloaded artifact is preserved under
+runs/gds-49628206727. The source netlist contains eight
+sg13cmos5l_IOPadOut16mA instances and one sg13cmos5l_IOPadOut4mA instance.
+_44756_ is one of these output pad cells. These instances remain unplaced
+in the DEF entering global placement and its routability check aborts.
+The run reached synthesis and placement. Routed timing, DRC/LVS and GL
+qualification were not reached.
+
+The flow used LibreLane 3.1.0rc1 and IHP revision
+e73adb4045731ddec21634146d536380057f6a26. Its synthesis configuration includes
+both standard-cell and pad Liberty views. EXTRA_EXCLUDED_CELLS was unset.
+The correction adds ["sg13cmos5l_IO*"] to EXTRA_EXCLUDED_CELLS in config.json
+so internal synthesis and physical optimization cannot select these pad cells.
+The variable is supported by the executed release. See the
+[release configuration definition](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/config/flow.py)
+and [exclusion documentation](https://librelane.readthedocs.io/en/latest/reference/common_flow_vars.html).
+
+Configuration parsing and an audit of the archived synthesized netlist
+confirm that the pattern excludes all nine pad instances and retains every
+standard-cell type present in that netlist. scripts/workflow.py check and
+git diff --check pass. These checks validate the configuration correction.
+A fresh official-flow run must confirm the resulting mapping and placement.
+No RTL was changed for this repair. Reviewed evidence is in
+BYTE_PACKET_GDS_FAILURE.json. Local Codex owns the mapping repair and review.

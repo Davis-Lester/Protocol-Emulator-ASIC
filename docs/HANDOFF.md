@@ -1697,3 +1697,19 @@ runs/questa-engine-s1y20eim. 116 software tests and infrastructure check pass.
 Official IHP CMOS5L /8x4 /50 MHz flow configuration is retained.
 See BYTE_PACKET_GDS.md. User push triggers physical execution. KV260
 preparation is authorized separately and uses a separate branch/worktree.
+
+## GDS mapping repair after run 49628206727, 2026-12-15
+
+Local Codex inspected the uploaded job log and downloaded its matching
+GDS_logs artifact. Source 8f8dbef failed placement because synthesis selected
+nine CMOS5L I/O pad cells for internal logic. _44756_ is an IOPadOut16mA,
+remaining unplaced when the routability check raises GRT-0010. The isolated
+codex/byte-crc-gds configuration now excludes sg13cmos5l_IO* through the
+supported EXTRA_EXCLUDED_CELLS variable. All nine pad instances match the
+exclusion; standard-cell types remain available. Infrastructure and diff
+checks pass. RTL is unchanged. Fresh synthesis/placement and physical
+qualification await user push. BYTE_PACKET_GDS.md and
+BYTE_PACKET_GDS_FAILURE.json contain evidence and provenance. KV260 job
+2436 functional results were supplied, while build hashes/reports still
+await transfer for physical-build review. This mapping repair affects the
+ASIC flow configuration.
