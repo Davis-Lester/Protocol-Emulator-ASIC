@@ -1,0 +1,72 @@
+{
+  "result": "PASS",
+  "model_only": true,
+  "source_commit": "f299cd2410cca6eb927720b1c8d30e3541f91959",
+  "program": {
+    "words": 59,
+    "bytes": 177,
+    "free_words": 5,
+    "labels": {
+      "seek": 2,
+      "command": 5,
+      "length": 8,
+      "payload": 16,
+      "checksum_hi": 23,
+      "checksum_lo": 27,
+      "send": 31,
+      "reply": 38,
+      "trailer": 43,
+      "recover": 48,
+      "uart": 50,
+      "bit": 53
+    },
+    "image_sha256": "eb1d31f156868aa91214319ab443b102ca1e439c29702eca61c66ca8cf798439"
+  },
+  "operations": {
+    "operand_encodings_checked": 4096,
+    "crc_byte_seed_cases": 512,
+    "feed_source_cases": 512,
+    "boundaries": "PASS",
+    "lifecycle": "PASS",
+    "disabled_and_legacy": "PASS"
+  },
+  "negative_control": "Independent UART oracle rejected corrupted reply delimiter",
+  "source_sha256": {
+    "experiments\\variable_packet\\byte_isa.py": "10724ec0d7fbac3a665ebf68dbdbc41fade8308e864d5dbc0077193d0539f175",
+    "experiments\\variable_packet\\crc16_reply.asm": "a2878bfdb84816bcb8203ded51460d5a28c3c277c13924f46c29490c4d12558f",
+    "experiments\\variable_packet\\study.py": "bf9dc11af2e6db0bc89895718859f6e2c6c5435f4e2d68c595f8a35a7ad8a5fa",
+    "experiments\\variable_packet\\verify_encoded.py": "dd9027cbb94a8c8fb033703e93a10d943b23059aa095198d8226ed5fd1e044a7",
+    "tools\\__init__.py": "3d4b6e0ef45bdbca7997c85b73b8dfddfdabb320ea4c045e006d30668ca6f95d",
+    "tools\\assembler.py": "bf56c3eab15b5550f7d0b9ac624a9533854abb472a5abe73c86f9c17e834a6bc",
+    "tools\\i2c.py": "bc4690638cb2b1b2ee0aa103fbba60825988c7df8668bef2daa77ce1513db79a",
+    "tools\\isa_benchmark.py": "67692c59cb44cc2bfe80f5271ab139cba2827c6340eb97db9d4a2219a9a82f09",
+    "tools\\isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95",
+    "tools\\jtag.py": "b18f50185297dbc9eb0f7d0b0dd3eed023a66956a9032936dce23081c02abc20",
+    "tools\\ps2.py": "54981e3d66fe3b547f13a0a896adc58e973338954981dec188e0671b75f3a974",
+    "tools\\rmii_host.py": "82598f658ff254f6f5f5ea4bd4e4b67eb6bfcd79ba261f737328ae2096ded4b2",
+    "tools\\serial_host.py": "89ce40f2ba14b929fabafa489d97f742e52e8d16cf41e2be769f35512d9def18",
+    "tools\\spi_host.py": "4c78b12a22eb2edb0d610e729331f69323eb717fad90b110949a051e6c11654b",
+    "tools\\swd.py": "e99a57d27db517a98cee5139ceae6aff43ab7c9e4c0e2a8394e431633635501c",
+    "tools\\swd_host.py": "04be67133b9a67412991045647d48c4ee8fe88c31e9807865b787a9b6cdf2b25",
+    "tools\\timed_rx_host.py": "7fa6fe9e231c819c54d0b982fbd7782e695dfd77ef7f567e37133e101094e5a1",
+    "tools\\transport_candidates.py": "02f982893adafd82cb4609a35b4ada3cb85d9528bd6c7cbc6b94b3f969db5d0c",
+    "tools\\usb_hid_host.py": "996499a4018f0360c125748fa5e3b1f81b74807d6a9f9ef2c666cbf13264eb5c",
+    "model\\engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553",
+    "experiments\\serial_rx\\packet_contract_checks.py": "f72f80e8a21399ada5a7f9be80c729cda4580c94b2d2b07cccdd2890f7b5546f",
+    "experiments\\serial_rx\\packet_assessment.py": "f4aece4b07df55df7f12f362be6173ed36f3926bbf17b57ef6b6eec31fed9e3e",
+    "experiments\\serial_rx\\packet_variants.py": "0ea5578b294df5bb36b10e7e5efa6fc2b5cb8dab91ff6b74a69040c92599b164",
+    "experiments\\serial_rx\\autonomous.py": "5c5c6558de336ca5d2d86542779fda95ec67249e16d67b1d47ad5affb83327aa",
+    "experiments\\serial_rx\\study.py": "83bc9715489936b4a81aaf9573b19da2dfd1c006bcd547cfbfaac3ea3944761a",
+    "experiments\\programmable_serial\\engine.py": "bee849ba55032aa9e929cf3965035a93359daf91c6665f2948e8c08e7bb2cea0"
+  },
+  "case_count": 38,
+  "execution_cycles": 3046040,
+  "baseline_software_tests": 111,
+  "first_reply_after_checksum_pop_cycles": [
+    6
+  ],
+  "first_reply_after_checksum_enqueue_cycles": [
+    7
+  ],
+  "peak_fifo": 1
+}

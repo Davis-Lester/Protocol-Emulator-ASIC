@@ -190,3 +190,17 @@ measurements and pass/fail are saved under ignored runs/variable-packet-encoded.
 AI contribution: Codex specified/encoded these private operations, extended
 the software model, authored assembly and tests and reviewed the evidence.
 Public ISA/loader and all hardware remain unchanged.
+
+
+Verified committed model f299cd2: PASS, 38 independent UART
+pin episodes / 3,046,040 execution edges, every payload length 0..16,
+and a corrupted-image negative control rejected by the UART checker.
+4096 operand encodings, 512 CRC byte/seed cases and 512 extra feed-source
+cases pass, along with bounds, target, lifecycle and compatibility checks.
+All recorded source hashes still match. The 59-word image SHA256 is unchanged.
+111 pre-existing software tests and structure checks pass. First reply start
+is six cycles after final checksum FIFO consumption / seven after enqueue
+for the isolated length sweep (0.30 / 0.35 us at nominal 20 MHz), with FIFO
+high water one. These are cycle-model measurements, not FPGA/RTL results.
+Reviewed summary: BYTE_PACKET_ISA_RESULTS.json; raw logs/image/listing:
+runs/variable-packet-encoded. No physical size or maximum frequency is known.
