@@ -102,7 +102,11 @@ proc build {out root profile} {
     set_property top design_1_wrapper [current_fileset]
     update_compile_order -fileset sources_1
     if {$profile eq "packet"} {
-        add_files -fileset constrs_1 -norecurse [file join $root fpga kv260 packet_physical.xdc]
+        set packet_physical [file join $root fpga kv260 packet_physical.xdc]
+        add_files -fileset constrs_1 -norecurse $packet_physical
+        # Leaf primitives in OOC IP are available after implementation link.
+        set_property USED_IN_SYNTHESIS false [get_files $packet_physical]
+        set_property PROCESSING_ORDER LATE [get_files $packet_physical]
     }
     set impl [get_runs impl_1]
     set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true $impl

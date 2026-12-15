@@ -106,3 +106,14 @@ When accepted, on the headnode:
 Collect the new build using collect.py --job <new-job>, as in KV260_PACKET.md.
 Keep the new archive, staged SHA256SUMS and job log in a distinct
 runs/kv260-packet/hardware-checkpoint-<new-job>/ folder.
+
+
+Local verification passed with Verilator 5.026 / GCC 14.2.0 in
+runs/kv260-packet-mkytl5l8: all 14 packet cases, exactly 32 expected injected
+mismatches, and the directed default/FPGA reset contract. Packet cycle
+metrics remain identical to job 2434. Compiled HDL/C++ hashes match the
+committed 70eee35 inputs. The later build-only adjustment marks the physical
+XDC implementation-only and LATE, because OOC IP leaf cells are unavailable
+during top synthesis. Eight clock guards, four physical guards, 111 Python
+tests, structure and Bash syntax checks pass; logs are in
+runs/reset-mmcm-checks. No new Vivado or board pass is claimed.
