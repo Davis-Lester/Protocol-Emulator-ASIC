@@ -413,6 +413,7 @@ initial begin
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
 `endif
+    wait(byte_packet_done);
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

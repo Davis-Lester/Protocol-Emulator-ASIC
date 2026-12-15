@@ -1,10 +1,22 @@
 `timescale 1ns/1ps
+`ifdef BYTE_SPI_EMBEDDED
+module byte_spi_tb(input wire start, output reg done=0);
+`else
 module byte_spi_tb;
+`endif
     reg clk=0, rst_n=0, ena=0;
     reg [7:0] ui_in=8'h04,uio_in=8'h04;
     wire [7:0] uo_out,uio_out,uio_oe;
+`ifdef BYTE_SPI_EMBEDDED
+    always #25 clk=~clk;
+`else
     always #1 clk=~clk;
+`endif
+`ifdef GL_TEST
+    tt_um_davis_lester_protocol_emulator board(.*);
+`else
     tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKET_OPS(1),.ENABLE_BYTE_OPS(1)) board(.*);
+`endif
     task automatic clocks(input integer n);
         repeat(n) @(negedge clk);
     endtask
@@ -34,6 +46,8 @@ module byte_spi_tb;
         uio_in[2]=good_stop;clocks(174);uio_in[2]=1;
     endtask
     reg monitor=0;
+    reg [7:0] expected_bytes[0:2047];
+    integer wanted=0;
     reg [7:0] replies[0:2047];
     integer received=0, monitor_cycle=0, monitor_due=-1, monitor_slot=0;
     reg previous_tx=1, tx_level;
@@ -62,8 +76,6 @@ module byte_spi_tb;
         end
     end
 
-    reg [7:0] expected_bytes[0:2047];
-    integer wanted=0;
     reg [23:0] image[0:58];
     reg [7:0] request_bytes[0:20];
     function automatic [15:0] crc_byte(input [15:0] initial_crc,input [7:0] value);
@@ -105,7 +117,12 @@ module byte_spi_tb;
     endtask
     integer i;
     initial begin
+        `ifdef BYTE_SPI_EMBEDDED
+        wait(start);
+        $readmemh("sim_build/crc16.hex",image);
+`else
         $readmemh("crc16.hex",image);
+`endif
         clocks(3);ena=1;clocks(4);rst_n=1;clocks(8);
         host(12,0,0,4,64'h0002010f);
         host(13,4,32'h000a0040,2,0);host(18,2,3000,2,0);
@@ -130,7 +147,15 @@ module byte_spi_tb;
         ena=1;rst_n=0;clocks(4);rst_n=1;clocks(8);
         host(12,0,0,4,64'h0002010f);host(6,0,0,2,64'h0300);
         $display("PASS byte SPI 59-word loading, lengths 0..16, %0d checked reply bytes, CRC/framing/truncation recovery, STOP/reset/deselection",received);
+`ifdef BYTE_SPI_EMBEDDED
+        done=1;
+`else
         $finish;
+`endif
     end
+`ifdef BYTE_SPI_EMBEDDED
+    initial begin wait(start); #200000000; if(!done)$fatal(1,"byte SPI deadline");end
+`else
     initial begin #10000000;$fatal(1,"byte SPI deadline");end
+`endif
 endmodule

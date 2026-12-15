@@ -1685,3 +1685,15 @@ and BYTE_PACKET_SYNTH_RESULTS.json record assumptions, exact commands,
 warnings, source/tool/library hashes and parsed results. Full ignored run
 is runs/byte-synth-dqjfak3w. Infrastructure check passed. GDS and KV260 remain
 on hold. AI contributions are documented.
+
+## Extension-enabled GDS preparation, 2026-12-15
+
+Local Codex prepared codex/byte-crc-gds from e7ae728 under user authorization.
+The top default enables byte/CRC operations and official RTL/GL testing now
+runs the independent 59-word CRC16 SPI/UART checker concurrently with the
+full inherited suite. All 383 reply bytes and inherited protocols passed
+Questa 2023.3, zero compile/simulation errors or warnings, run
+runs/questa-engine-s1y20eim. 116 software tests and infrastructure check pass.
+Official IHP CMOS5L /8x4 /50 MHz flow configuration is retained.
+See BYTE_PACKET_GDS.md. User push triggers physical execution. KV260
+preparation is authorized separately and uses a separate branch/worktree.

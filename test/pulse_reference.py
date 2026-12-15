@@ -44,6 +44,8 @@ def prepare(directory):
     packet = assemble((ROOT / "programs/packet_uart_reply.asm").read_text(), isa=2)
     if len(packet) != 35: raise ValueError("packet regression requires 35 words")
     (directory / "packet_reply.hex").write_text(hex_text(packet))
+    crc16 = assemble((ROOT / "experiments/variable_packet/crc16_reply.asm").read_text(), isa=2)
+    (directory / "crc16.hex").write_text(hex_text(crc16))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")

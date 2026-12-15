@@ -31,6 +31,7 @@ def main():
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
                     "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "programs/autonomous_uart_reply.asm", "model/engine.py",
                     "tools/assembler.py", "scripts/questa_engine.py", "test/spi_controller_checks.vh")]
+    inputs.append(ROOT / "experiments/variable_packet/byte_spi_tb.sv")
     inputs.extend(ROOT / "programs" / f"spi_mode{mode}.asm" for mode in range(4))
     inputs.extend(ROOT / path for path in ("programs/i2c.asm.in", "programs/i2c_receive.asm.in", "tools/i2c.py",
                                             "programs/serial_command_reply.asm", "test/packed_serial_checks.vh", "tools/isa_v2.py",
@@ -71,7 +72,7 @@ def main():
         for tool in ("vlog", "vsim"):
             record[tool] = run(tool, ["-version"], tool + "-version.log").strip()
         run("vlib", ["work"], "vlib.log")
-        run("vlog", ["+define+QUESTA_STANDALONE", "+incdir+" + str(ROOT / "test"),
+        run("vlog", ["-sv", "+define+QUESTA_STANDALONE", "+incdir+" + str(ROOT / "test"), "+incdir+" + str(ROOT / "experiments/variable_packet"),
                      *rtl, ROOT / "test/tb.v"], "compile.log")
         output = run("vsim", ["-c", "-onfinish", "stop", "work.tb", "-do",
                      "onerror {quit -code 1}; run 220 ms; quit -code 0"], "simulate.log")

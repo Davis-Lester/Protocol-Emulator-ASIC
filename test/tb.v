@@ -55,6 +55,12 @@ module tb ();
                            : swd_checking ? {uio_in[7:4], swd_clock, swd_line, uio_in[1:0]}
                            : {uio_in[7:3], serial_input, uio_in[1:0]};
 
+  wire byte_packet_done;
+`ifdef QUESTA_STANDALONE
+  byte_spi_tb crc_packet_check(.start(1'b1),.done(byte_packet_done));
+`else
+  byte_spi_tb crc_packet_check(.start(start_tests),.done(byte_packet_done));
+`endif
   tt_um_davis_lester_protocol_emulator user_project (
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
@@ -68,3 +74,7 @@ module tb ();
 
   `include "engine_checks.vh"
 endmodule
+
+`define BYTE_SPI_EMBEDDED
+`include "byte_spi_tb.sv"
+`undef BYTE_SPI_EMBEDDED
