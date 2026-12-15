@@ -1,4 +1,4 @@
-; PRIVATE ISA, software model only. P2 UART RX, P1 UART TX.
+; Opt-in byte/CRC ISA v2. P2 UART RX, P1 UART TX.
 OUT 2,2
 OE 2,2
 seek:

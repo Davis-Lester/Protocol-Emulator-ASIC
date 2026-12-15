@@ -128,3 +128,20 @@ tool support does not enable the feature in ordinary hardware builds.
 AI contribution: Codex implemented the default-disabled RTL, capability bit,
 public tool integration, directed/model comparisons, independent pin test,
 negative controls and this review. No GDS, synthesis, KV260, merge or push.
+
+## Correctness review of 60e9331
+
+The complete committed vector set reproduced 3,165,648 matching model/RTL
+edges in `runs/byte-rtl-ljt25e4m`. This includes the directed cases that
+were added after the earlier full sweep. The disabled core also matched
+149241f on the same trace.
+
+Review found that Python optimization could silently remove the runner's
+acceptance assertions. The runner now rejects that mode before generating
+vectors (verified exit 1 with `python -O`). The SPI test now loads the public
+assembler output, checks it against the reference encoder and requires the
+383-byte completion marker. With these changes, `runs/byte-rtl-dg9u_w23`
+passed 116,986 directed edges, rejected the injected mismatch at row zero
+and checked all 383 UART reply bytes across lengths 0 through 16 and recovery
+cases. Both encoders reproduced the documented 177-byte image. All 116
+software tests passed. The isolated RTL sources are identical to 60e9331.

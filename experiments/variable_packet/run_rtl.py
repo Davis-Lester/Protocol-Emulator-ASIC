@@ -17,6 +17,8 @@ ROOT=Path(__file__).resolve().parents[2]
 
 
 def main():
+    if not __debug__:
+        raise SystemExit("Run with Python assertions enabled. Vector generation uses assertions.")
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--verilator-root',type=Path,default=Path('C:/msys64/ucrt64/share/verilator'))
     parser.add_argument('--compiler',default='g++')
@@ -79,13 +81,15 @@ def main():
         (out/'negative.txt').write_text(' '.join(first)+'\n',encoding='ascii')
         run('negative-control.log',[executable,'+VECTORS=negative.txt'],expected_failure=True)
         record['negative_control']='PASS: deliberate expected-output mutation rejected'
-        words,_=compile_source((ROOT/'experiments/variable_packet/crc16_reply.asm').read_text(encoding='utf-8'))
-        assert len(words)==59
+        source=(ROOT/'experiments/variable_packet/crc16_reply.asm').read_text(encoding='utf-8')
+        words=assemble(source,isa=2)
+        reference_words,_=compile_source(source)
+        assert len(words)==59 and words==reference_words, 'Public assembler differs from the 59-word model image'
         (out/'crc16.hex').write_text(hex_text(words),encoding='ascii')
         board_sources=[p for p in sorted((ROOT/'src').glob('*.v')) if p.name!='project.v']
         executable=build('byte_spi_tb',board_sources+[ROOT/'experiments/variable_packet/byte_spi_tb.sv'])
         text=run('packet-spi-simulate.log',[executable])
-        assert 'PASS byte SPI 59-word loading' in text,text[-2000:]
+        assert 'PASS byte SPI 59-word loading, lengths 0..16, 383 checked reply bytes,' in text,text[-2000:]
         print(text,flush=True)
         record['result']='PASS'
     finally:
