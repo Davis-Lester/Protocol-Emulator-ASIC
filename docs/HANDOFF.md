@@ -1564,3 +1564,17 @@ XDC implementation-only and LATE, because OOC IP leaf cells are unavailable
 during top synthesis. Eight clock guards, four physical guards, 111 Python
 tests, structure and Bash syntax checks pass; logs are in
 runs/reset-mmcm-checks. No new Vivado or board pass is claimed.
+
+
+## KV260 job 2435 qualification reviewed, 2026-12-15
+
+Local Codex reviewed the user-executed b076d02 checkpoint on kv260-18.
+All 14 packet cases exactly match simulation; source/archive/submitted binary
+hashes verify. Routed setup/hold/pulse slack is +40.472/+0.014/+2.000 ns,
+with zero failing endpoints and unconstrained internal endpoints. Fresh
+routed methodology and DRC both report zero checks: LUTAR-1, CLKC-56 and
+TIMING-2/4 are gone. FPGA reset/MMCM follow-up acceptance passes. See
+[job 2435 evidence and hashes](KV260_PACKET_JOB2435.md). ASIC physical
+qualification and external electrical behavior are separate. Prior jobs
+remain preserved. This review is isolated on local/kv260-reset-mmcm; no
+push, merge, GDS or new board run occurred.
