@@ -27,7 +27,7 @@ directory is kv260-byte-crc-submit to identify this experiment.
 Run in PowerShell.
 
 ```powershell
-$bundle = "C:\Users\Lester\.codex\worktrees\byte-crc-kv260\protocol-emulator-asic\runs\kv260-byte-crc-src.tar.gz"
+$bundle = "C:\Users\Lester\.codex\worktrees\byte-crc-xdc-fix\protocol-emulator-asic\runs\kv260-byte-crc-src.tar.gz"
 scp $bundle "$bundle.sha256" davislester@ece-lnx-03:~/
 ```
 
@@ -147,3 +147,31 @@ those messages. This checkpoint is recorded with the critical warnings visible.
 Local Codex owns this evidence review. Full copied evidence is preserved in
 runs/kv260-job-2436-review. Archive/input hashes and parsed acceptance are in
 KV260_JOB_2436_RESULTS.json. ASIC GDS qualification is tracked separately.
+
+## Constraint-script warning repair
+
+The isolated codex/byte-crc-xdc-fix branch starts from reviewed job-2436
+checkpoint 7adeeaf. packet_physical.xdc now contains only set_property LOC
+and CLOCK_DEDICATED_ROUTE assignments. Conditional object-count and property
+validation lives in check_packet_physical.tcl, executed through the
+STEPS.OPT_DESIGN.TCL.PRE implementation hook after link and XDC processing,
+and again after open_run impl_1. Both stages require exactly one MMCM, site,
+PS output pin and PS output net, plus MMCM_X0Y3 and ANY_CMT_COLUMN properties.
+The hook path is absolute, as implementation runs use a separate directory.
+See AMD's [Tcl hook documentation](https://docs.amd.com/r/2024.2-English/ug894-vivado-tcl-scripting/Defining-Tcl-Hook-Scripts).
+
+All eight physical guard cases and eight existing clock/methodology guard
+cases pass under local Tcl. Tests include absent/ambiguous objects, wrong
+LOC and a disabled dedicated route. Structural checks verify declarative XDC
+commands, pre-implementation hook ordering and post-route validation wiring.
+The repository infrastructure check passes. These are Tcl/configuration
+checks. Vivado is exercised by the supplied ECE rebuild commands.
+Detailed source hashes and acceptance are in KV260_XDC_FIX_RESULTS.json.
+
+Use the transfer/build/submission commands above with the updated bundle.
+The next build must retain the clock, timing, DRC and methodology checks
+and clear both Designutils 20-1307 critical warnings. Review the actual new
+binary hashes and reports before associating its scheduler job with this
+repair. The collected archive should preserve build.log and SOURCE_REVISION.
+Local Codex owns this repair; user owns the ECE rebuild and board submission.
+AI assistance implemented the declarative constraints and Tcl guard hook.

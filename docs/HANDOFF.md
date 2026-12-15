@@ -1755,3 +1755,18 @@ those messages. This checkpoint is recorded with the critical warnings visible.
 Local Codex owns this evidence review. Full copied evidence is preserved in
 runs/kv260-job-2436-review. Archive/input hashes and parsed acceptance are in
 KV260_JOB_2436_RESULTS.json. ASIC GDS qualification is tracked separately.
+
+## KV260 XDC critical-warning repair prepared, 2026-12-15
+
+Local Codex owns isolated codex/byte-crc-xdc-fix from reviewed 7adeeaf.
+packet_physical.xdc contains only the two declarative physical constraints.
+check_packet_physical.tcl holds object-count and exact-property checks and
+runs before opt_design through an absolute-path Tcl hook, then after routing.
+The existing MMCM_X0Y3 and ANY_CMT_COLUMN constraint values are validated.
+Eight physical guard tests and eight clock/methodology guard tests pass.
+XDC-command and build-hook wiring checks and workflow.py check pass.
+No new Vivado/board result is claimed. The ECE rebuild must clear both
+Designutils 20-1307 critical warnings and preserve timing/DRC/methodology
+acceptance. KV260_XDC_FIX_RESULTS.json records evidence. Updated source
+bundle and commands are in runs/kv260-byte-crc-src.tar.gz and
+KV260_BYTE_CRC.md in this worktree. User executes rebuild and submission.
