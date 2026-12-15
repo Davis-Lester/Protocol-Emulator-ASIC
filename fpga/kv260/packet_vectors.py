@@ -7,46 +7,57 @@ sys.path.insert(0, str(ROOT))
 from tools.assembler import assemble
 
 def cases():
+    import binascii
     result=[]
     def new(name,period=174):
-        result.append(dict(name=name,period=period,wire=[],replies=[]))
-    def raw(values,gap=8000,bad=-1,spacing=25):
+        result.append(dict(name=name,period=period,wire=[],replies=[],first=[]))
+    def raw(values,gap=45000,bad=-1,spacing=25):
         for i,value in enumerate(values):
             result[-1]['wire'].append((value,int(i!=bad),gap if i==len(values)-1 else spacing))
-    def packet(value,command=1,valid=True):
-        raw([0xa5,command,value,command^value],gap=5000)
-        if valid: result[-1]['replies'].extend([value,command^value])
-    new('all-payloads')
-    for value in range(256): packet(value)
-    new('bad-checksum-recovery')
-    for value in range(16):
-        raw([0xa5,1,value,(1^value)^0x80]); packet(value)
+    def request(payload,command=1):
+        body=[command,len(payload),*payload]
+        crc=binascii.crc_hqx(bytes(body),0xffff)
+        return [0xa5,*body,crc>>8,crc&255]
+    def packet(payload,command=1,valid=True,gap=45000):
+        values=request(payload,command)
+        raw(values,gap=gap)
+        if valid:
+            result[-1]['first'].append(len(result[-1]['replies']))
+            result[-1]['replies'].extend([0x5a,*values[1:]])
+    def payload(n): return [(i*73+n)&255 for i in range(n)]
+    new('all-lengths')
+    for n in range(17): packet(payload(n))
+    new('bad-crc-recovery')
+    for index in (-1,-2):
+        values=request([0,0xa5,255]);values[index]^=1
+        raw(values,gap=8000);packet([0,0xa5,255])
     new('junk-command-recovery')
-    for value in range(8):
-        raw([0x55,0,0xff,0xa5,0x7e,value,0x7e^value]); packet(value)
+    raw([0x55,0xff,0],gap=8000)
+    raw(request([0xa5],2),gap=8000);packet([0xa5])
+    for n in (17,255):
+        raw([0xa5,1,n],gap=8000);packet([])
     new('truncation-recovery')
-    for length in range(1,4):
-        raw([0xa5,1,0x55][:length]); packet(length)
+    values=request(payload(16))
+    for n in range(1,len(values)):
+        raw(values[:n],gap=8000);packet([n])
     new('bad-stop-recovery')
-    for index in range(4):
-        raw([0xa5,1,0x55,0x54],bad=index); packet(index)
+    for index in range(len(values)):
+        raw(values,gap=8000,bad=index);packet([index])
     for period in (168,181):
         new('baud-'+str(period),period)
-        for value in range(64): packet(value)
+        for n in range(17):packet(payload(n))
     new('receive-pressure-recovery')
-    # First reply blocks the interpreter while the independent RX FIFO fills.
-    raw([0xa5,1,0x55,0x54],gap=25)
-    result[-1]['replies'].extend([0x55,0x54])
-    raw([0]*64,spacing=0,gap=12000)
-    for value in range(8): packet(value)
+    packet(payload(16),gap=25)
+    raw([0]*64,spacing=0,gap=45000)
+    for data in ([],[0]*16,[255]*16,[165]*16):packet(data)
     new('checker-negative-control')
-    for value in range(16): packet(value)
+    for n in range(17):packet(payload(n))
     new('reloaded-command-two')
-    for value in range(16): packet(value,command=2)
+    for n in range(17):packet(payload(n),command=2)
     new('reject-command-two')
-    for value in range(8): packet(value,command=2,valid=False)
+    for n in (0,1,16):packet(payload(n),command=2,valid=False)
     new('reject-command-one')
-    for value in range(8): packet(value,valid=False)
+    for n in (0,1,16):packet(payload(n),valid=False)
     return result
 
 def generate(out):
@@ -66,16 +77,17 @@ def generate(out):
         expected.extend(case['replies'])
     function('source_rom',25,wire)
     function('reply_rom',8,expected)
+    function('reply_first',1,[int(i in c['first']) for c in data for i in range(len(c['replies']))])
     function('source_start',16,starts)
     function('source_length',16,lengths)
     function('reply_start',16,expected_starts)
     function('reply_length',16,[len(c['replies']) for c in data])
     function('bit_period',16,[c['period'] for c in data])
     (out/'packet_vectors.vh').write_text('\n'.join(lines)+'\n')
-    source=(ROOT/'programs/packet_uart_reply.asm').read_text()
-    programs=[assemble(source,isa=2),assemble(source.replace('BRRX 1, handler0','BRRX 2, handler0')
-               .replace('XOR_RX_IMM 1','XOR_RX_IMM 2'),isa=2)]
-    assert all(len(p)==35 for p in programs)
+    source=(ROOT/'experiments/variable_packet/crc16_reply.asm').read_text()
+    programs=[assemble(source,isa=2),assemble(source.replace('BRRX 1, length','BRRX 2, length')
+               .replace('CRC_FEED_IMM 1','CRC_FEED_IMM 2').replace('LOAD_TX 1','LOAD_TX 2'),isa=2)]
+    assert all(len(p)==59 for p in programs)
     header=['// Generated from the exact candidate and an independently specified wire oracle.']
     for i,words in enumerate(programs):
         header.append(f'static constexpr uint32_t packet_program_{i}[] = {{'+','.join(hex(w) for w in words)+'};')

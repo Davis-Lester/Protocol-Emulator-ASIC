@@ -1697,3 +1697,23 @@ runs/questa-engine-s1y20eim. 116 software tests and infrastructure check pass.
 Official IHP CMOS5L /8x4 /50 MHz flow configuration is retained.
 See BYTE_PACKET_GDS.md. User push triggers physical execution. KV260
 preparation is authorized separately and uses a separate branch/worktree.
+
+## Byte/CRC16 KV260 preparation, 2026-12-15
+
+The user authorized KV260 bundle preparation using remaining usage capacity.
+Local Codex owns codex/byte-crc-kv260, isolated from the GDS branch 8f8dbef.
+The fixture and host now exercise the exact 59-word CRC16 image, lengths
+0..16 and malformed/recovery/pressure/baud/reload cases. The same firmware
+accepts command two after SPI reprogramming and restores command one.
+
+Final Verilator/real-host simulation passed 14 scenario executions in
+runs/kv260-packet-p7e6adda, clean mismatches zero, injected mismatches 221/221,
+reply latency 1664 cycles. Reset regression, 116 software tests and
+infrastructure checks passed. Retained clock and MMCM guards passed their
+mocked Tcl tests. Job-2435 clock/reset/MMCM fixes remain in the board build.
+
+The checksum-verified bundle is runs/kv260-byte-crc-src.tar.gz. Transfer,
+fresh-extraction build, headnode submission and collection commands are in
+KV260_BYTE_CRC.md. User owns ECE/Vivado execution and KV260 submission.
+No new FPGA build or physical-board pass is claimed. AI contributions and
+simulation limitations are recorded in KV260_BYTE_CRC_RESULTS.json.
