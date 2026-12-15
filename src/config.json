@@ -38,6 +38,8 @@
   "//": "The RX layout has a 685 um one-sink route with a slow-corner slew violation.",
   "//": "Repair long wires with global-route parasitics before detailed routing.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "//": "Repair routed-estimate timing after design repair and before detailed routing.",
+  "RUN_POST_GRT_RESIZER_TIMING": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],

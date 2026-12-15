@@ -1713,3 +1713,43 @@ BYTE_PACKET_GDS_FAILURE.json contain evidence and provenance. KV260 job
 2436 functional results were supplied, while build hashes/reports still
 await transfer for physical-build review. This mapping repair affects the
 ASIC flow configuration.
+
+## Routed hold failure in run 49657485304
+
+Source 2eac591 gets through placement and routing. The synthesized netlist
+contains zero I/O pad instances, confirming the previous mapping repair.
+The GDS_logs artifact SHA256 is
+c37eeba603dae8b568df858f740f0ea3da5c2c77763c28eb9c4f4af4e56a9aba,
+matching its upload log. Raw evidence is preserved in runs/gds-49657485304.
+
+Final extracted STA has one hold violation. At nom_slow_1p08V_125C,
+uio_in[4] reaches engine.pin_meta[4] (_56196_/D) at 2.249822 ns, against
+2.324563 ns required, giving -0.074741 ns hold slack. The input has the
+1.5 ns RMII minimum external delay. A delay gate and input buffer already
+exist on the path, but final extracted clock insertion/uncertainty leaves
+this shortfall. Register-to-register hold passes in every corner. Fast,
+typical and slow hold slack are +0.171130, +0.373852 and -0.074741 ns.
+
+Setup passes every corner, with worst slow-corner slack +0.074484 ns at
+the RMII TX output uio_out[2]. Slow register-to-register setup is +2.133030 ns.
+Routed and Magic DRC, antenna and LVS error metrics are zero. The repository
+fanout checker passes all three corners with zero violations. Gate-level
+and precheck jobs depending on successful GDS were not reached.
+
+The log shows post-CTS hold repair inserted 10712 buffers with a 0.2 ns
+margin. After global routing and design repair, ResizerTimingPostGRT was
+skipped because its enabling flag defaults false. The retry enables
+RUN_POST_GRT_RESIZER_TIMING, using the existing 0.15 ns GRT hold margin.
+This runs timing optimization after design/antenna repair and before
+detailed routing. The exact release's Classic flow supports this stage and
+defaults it off. It is documented as experimental with potential extra
+runtime. See [the release flow definition](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/flows/classic.py)
+and [flow configuration documentation](https://librelane.readthedocs.io/en/latest/reference/flows.html).
+
+Configuration parsing, a baseline comparison confirming only the timing-stage
+flag changes, workflow.py check and git diff --check pass. RTL and timing
+budgets are identical to the failed run. Local Codex owns this isolated flow
+repair. Routed closure of the retry remains unverified until a new official
+run. Inspect setup, hold, slew, capacitance, fanout, DRC, LVS and dependent
+precheck/GL jobs for that exact commit. Reviewed metrics are in
+BYTE_PACKET_GDS_HOLD_RESULTS.json.
