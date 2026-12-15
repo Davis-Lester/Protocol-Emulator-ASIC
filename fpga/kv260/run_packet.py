@@ -53,4 +53,3 @@ def main():
         (out / "result.json").write_text(json.dumps(record,indent=2)+"\n")
 
 if __name__ == "__main__": main()
-

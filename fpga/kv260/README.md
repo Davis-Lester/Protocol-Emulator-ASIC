@@ -134,4 +134,4 @@ On the headnode run `kv-submit -s ./protocol_demo -b ./protocol_demo.bin` from t
 
 Success requires all four peer captures and engine readbacks to agree, both FIFOs to empty, all five SWD outcomes and attempt counts to match, and the final A6 echo to print before `PASS KV260 UART/SWD/UART`. The Verilator test uses the same C++ transaction code at the AXI GPIO channel boundary. Local simulation excludes the vendor IP, Linux memory mapping, and board clock setup.
 
-[UF board project](https://eel5721-reconfigurable-computing.github.io/documentation/software/vivado/vivado-kv260-project.html) Ã‚Â· [UF scheduler](https://eel5721-reconfigurable-computing.github.io/documentation/kv260-cluster-headnode/kv260-cluster-headnode.html)
+[UF board project](https://eel5721-reconfigurable-computing.github.io/documentation/software/vivado/vivado-kv260-project.html) Â· [UF scheduler](https://eel5721-reconfigurable-computing.github.io/documentation/kv260-cluster-headnode/kv260-cluster-headnode.html)
