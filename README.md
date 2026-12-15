@@ -339,3 +339,10 @@ python scripts/workflow.py demo
 | runs/, cadence-work/ | Ignored run output and authoritative local Cadence workspace |
 
 Keep PDKs, credentials and proprietary assets out of Git. Follow the template's license for imported materials; choose and document a compatible license for original project work before public submission.
+
+## Opt-in packet RTL experiment
+
+The isolated [35-word packet implementation](docs/PACKET_RTL.md) adds byte
+XOR/compare and recoverable timed receive. The standalone core defaults ENABLE_PACKET_OPS to zero; this physical-test
+branch enables it in the Tiny Tapeout top. See [the physical candidate](docs/PACKET_PHYSICAL.md);
+its behavioral verification is separate from prior physical checkpoints.

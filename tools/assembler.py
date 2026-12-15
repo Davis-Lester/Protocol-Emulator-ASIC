@@ -53,6 +53,25 @@ def _integer(token, field, labels):
 
 
 def _assemble_v2(mnemonic, args, labels, size):
+    if mnemonic == "XOR_RX_IMM":
+        if len(args) != 1:
+            raise AssemblyError("XOR_RX_IMM requires an eight-bit literal")
+        value = _integer(args[0], "value", labels)
+        if not 0 <= value <= 255:
+            raise AssemblyError("value must be 0-255")
+        return 0xE0003A | value << 8
+    if mnemonic == "RX_DISCARD":
+        if args:
+            raise AssemblyError("RX_DISCARD takes no operands")
+        return 0xE0001E
+    if mnemonic in ("BR_TX_RX", "RX_OR", "RX_OR_IDLE"):
+        if len(args) != 1:
+            raise AssemblyError(f"{mnemonic} requires a branch target")
+        target = _integer(args[0], "address", labels)
+        if not 0 <= target < size:
+            raise AssemblyError(f"branch target {target} is outside this program")
+        base = 0xE0004A if mnemonic == "BR_TX_RX" else 0xE0000E | (64 if mnemonic == "RX_OR_IDLE" else 0)
+        return base | target << 8
     if mnemonic == "MOV_RX_TX":
         if args:
             raise AssemblyError("MOV_RX_TX takes no operands")
@@ -98,7 +117,15 @@ def disassemble(words, *, isa=1):
         if not 0 <= word <= 0xFFFFFF:
             raise AssemblyError(f"instruction {word} is outside 24 bits")
         opcode, operand = word >> 20, word & 0xFFFFF
-        if isa == 2 and opcode == 14 and operand & 15 == 2:
+        if isa == 2 and word & 0xFF00FF == 0xE0003A:
+            lines.append(f"XOR_RX_IMM {(word >> 8) & 255}")
+        elif isa == 2 and word & 0xFFC0FF == 0xE0004A:
+            lines.append(f"BR_TX_RX {(word >> 8) & 63}")
+        elif isa == 2 and word & 0xFFC0BF == 0xE0000E:
+            lines.append(f"{'RX_OR_IDLE' if word & 64 else 'RX_OR'} {(word >> 8) & 63}")
+        elif isa == 2 and word == 0xE0001E:
+            lines.append("RX_DISCARD")
+        elif isa == 2 and opcode == 14 and operand & 15 == 2:
             lines.append(f"GET_TIMED_RX {operand >> 4}")
         elif isa == 2 and word == 0xE00006:
             lines.append("MOV_RX_TX")
@@ -149,7 +176,7 @@ def assemble(source, *, isa=1):
     words = []
     for line_number, mnemonic, args in instructions:
         try:
-            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX"):
+            if isa == 2 and mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX", "XOR_RX_IMM", "BR_TX_RX", "RX_OR", "RX_OR_IDLE", "RX_DISCARD"):
                 words.append(_assemble_v2(mnemonic, args, labels, len(instructions)))
                 continue
             if mnemonic not in FORMS:

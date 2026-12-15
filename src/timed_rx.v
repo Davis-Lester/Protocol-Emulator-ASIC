@@ -4,6 +4,7 @@ module timed_rx (
     input wire clk,
     input wire rst_n,
     input wire enable,
+    input wire discard,
     input wire pin_sample,
     input wire [15:0] bit_ticks,
     input wire [2:0] width_minus_one,
@@ -39,8 +40,10 @@ module timed_rx (
             second <= 0;
             framing_error <= 0;
             overrun <= 0;
-        end else if (!enable) begin
-            state <= WAIT_IDLE;
+        end else if (!enable || discard) begin
+            // Explicit discard matches model reset followed by this edge's
+            // idle qualification. Profile/ownership live in the parent core.
+            state <= enable && discard && sample_bit ? WAIT_START : WAIT_IDLE;
             count <= 0;
             framing_error <= 0;
             overrun <= 0;

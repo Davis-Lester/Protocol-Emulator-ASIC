@@ -282,3 +282,10 @@ for future RTL comparison. They are not evidence of working hardware.
 - [Competition architecture, CMOS5L and board requirements](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/), checked 2026-11-19.
 - [Tiny Tapeout recommended protocol pinouts](https://tinytapeout.com/specs/pinouts/), checked 2026-11-19.
 - Imported template commit: 4b1204ab387b5ab94db1d57067051d8d89a2f83c.
+
+## Experimental packet extension
+
+The opt-in packet extension retains the 64-word memory and existing shifters.
+It adds a 16-bit packet timeout configuration and the operations specified in
+[the packet RTL contract](PACKET_RTL.md). It is disabled by default and has
+separate behavioral verification; prior physical results do not qualify it.

@@ -1382,3 +1382,82 @@ Job 2432 passed the KV260 stress suite. All 51 checkpoint payloads and
 both submitted binary hashes verified. Vivado setup/hold slack was
 +42.567/+0.030 ns with zero failing endpoints. See
 [the reviewed hardware checkpoint](KV260_JOB_2432.md).
+
+## Multi-byte packet software assessment, 2026-12-14
+
+Local Codex owns local/packet-model-review, based on
+96e3aad30317081d4dee4a3b1d3f6d0d6b6effb8. It reuses and reviews the interrupted
+local/packet-assessment prototype without editing that checkout. The
+[packet assessment](PACKET_ASSESSMENT.md) defines request/reply formats,
+private model-only candidate operations, recovery contracts and measured
+program size, latency and buffering across UART, SPI and PS/2.
+
+A 35-word shifter-reuse candidate handles a four-byte UART ECHO request,
+returns a checked two-byte reply and recovers from tested truncation and
+framing damage without host service. The two-command version with one-byte
+replies uses 31 words, or 33 with recovery. Proposed arithmetic adds no byte
+register; mapped area and timing are unmeasured. Existing production src/
+and public tools/ are unchanged. No synthesis, GDS, RTL or KV260 run was
+performed for this task. The passing baseline regression contains 104 tests.
+The four documented model commands are the reproduction gate before RTL work.
+Raw JSON, logs, generated programs and a self-contained snapshot are retained
+in this chat's packet-assessment output bundle. AI contributions are recorded
+in the assessment. No publication or remote repository operation is authorized
+or performed by this task.
+
+## Packet RTL implementation, 2026-12-14
+
+At the user's request, local Codex owns RTL implementation and behavioral
+verification on local/packet-rtl, isolated from c86ce9d. This explicitly
+extends local ownership to the RTL/simulation task; server physical execution
+remains deferred. See [the packet RTL contract](PACKET_RTL.md).
+ENABLE_PACKET_OPS defaults to zero. The exact 35-word candidate, byte
+operations, recoverable receive, exclusive discard and configurable timeout
+are implemented behind capability bit 2. No GDS, synthesis, FPGA build or
+KV260 job is part of this task. Verification results are recorded below.
+
+Packet RTL verification passed on frozen implementation d16655a: 2,321,345
+model-compared edges across 24 cases, the independent SPI/UART loading and
+recovery fixture, a deliberate checker negative control, and 2,429,235
+extension-disabled edges compared with pinned c86ce9d RTL. The existing
+83,471-edge autonomous and 24,419-edge packed comparisons and 111 Python
+tests passed. All recorded input hashes still match. See PACKET_RTL.md for
+raw run directories, tool versions and limits. The optional full legacy
+pin suite was stopped during compilation of its 172 MB generated C++ bench;
+no full-suite PASS is claimed. No GDS or KV260 execution occurred. The
+extension remains opt-in and disabled by default; mapped cost is unmeasured.
+
+## Extension-enabled physical candidate, 2026-12-14
+
+Local Codex owns preparation on local/packet-physical from 316965b, including
+local synthesis and behavioral execution. The user will push and run the
+official GDS flow. The top enables packet operations; the core default stays
+off. Shared official RTL/GL packet regression passes locally; 111 Python
+tests and structure checks pass. Typical CMOS5L core mapping increases
+area by 2,661.3468 µm² (1.6197%), cells by 163 and register bits by 16.
+Generic logic depth increases 66 to 69; routed timing remains unmeasured.
+See PACKET_PHYSICAL.md for exact library hashes, logs and push command.
+No remote publication, GDS/GL job, FPGA build or KV260 run was performed.
+
+The extension-enabled timed/autonomous RX pin regression also passed in
+runs/packed-rtl-0tp6v08s. The focused shared packet run is packed-rtl-f2of81gk.
+CLI modes are mutually exclusive; tested RTL/bench/image hashes were reviewed
+against final files. The physical candidate remains unpushed.
+
+## Packet physical qualification and CI review, 2026-12-14
+
+The user pushed f3e9a22. GDS run 49224876027, RTL run 49224876029,
+infrastructure/software run 49224876005 and docs run 49224875999 all pass.
+Authenticated RTL and GL logs both contain PACKET REPLY PIN CHECKS PASSED
+and ENGINE PIN CHECKS PASSED; RTL also passes FIFO EDGE CHECKS. Archived RTL
+matches the candidate. DRC/LVS/antenna, precheck and three-corner electrical
+checks pass, with zero TNS. Worst setup/hold slack is +2.516622/+0.165966 ns.
+The actual resolved timing constraint is 20 ns (50 MHz), correcting the
+preparation note's 50 ns target. The PDK revision is e73adb4045731ddec21634146d536380057f6a26;
+the older local synthesis library was 89d42ee6. The UART program still assumes
+20 MHz operation. See [the detailed review](PACKET_GDS_REVIEW.md).
+
+Local Codex owns this documentation and draft-PR preparation. No RTL/test
+changes or merge are part of this review. KV260 and FPGA execution remain
+on hold. Subsequent documentation-only CI is distinct from qualification
+of f3e9a22 and must not be described as a new physical checkpoint.
