@@ -31,6 +31,9 @@ proc build {out root profile} {
         if {$profile eq "packet"} {
             set fixture kv260_packet; set width 20
             set_property include_dirs [list $out] [current_fileset]
+            set packet_header [file join $out packet_vectors.vh]
+            add_files -norecurse $packet_header
+            set_property file_type {Verilog Header} [get_files $packet_header]
         }
         set initial 0x00000004
         add_files -norecurse [file join $root fpga kv260 kv260_swd_peer.v]

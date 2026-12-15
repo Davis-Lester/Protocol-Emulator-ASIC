@@ -1483,3 +1483,11 @@ runs/kv260-packet-hzlz248_. Compiled RTL/C++/vector/program hashes match the
 delivered sources; only documentation and runner whitespace changed after
 that run. Packet source packaging is checksum-verified; hardware remains
 pending the authenticated ECE build and scheduler job.
+
+ECE packet build attempt: Vivado 2025.2.1 selected KV260 SOM 1.4 but failed
+before synthesis with filemgmt 56-591: packet_vectors.vh must be explicitly
+added to the project for module-reference elaboration. build.tcl now adds
+the generated file and marks it Verilog Header. No new RTL simulation is
+needed for this project-file-only change. Infrastructure checks pass;
+Vivado rebuild and board execution remain pending. The failed extraction
+is kv260-packet-build.UR5kDC, build kv260-build-V5ybKn; preserve its logs.
