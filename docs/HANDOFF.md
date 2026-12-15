@@ -1616,3 +1616,17 @@ mechanisms are needed for the selected autonomous ECHO contract. Existing
 two-byte timed FIFO loses back-to-back traffic during blocking replies.
 Recommend specifying the bounded byte path and serial CRC candidate before
 RTL; physical cost and actual opcode fit remain unmeasured. No GDS or KV260.
+
+
+## Private byte/CRC ISA encoding, 2026-12-15
+
+Local Codex owns isolated local/variable-packet-isa from 15e9e35. Private
+24-bit E/op/arg/5A words specify bounded storage/counting, CRC16 bit-serial
+updates and single-level CALL/RET. Public ISA/tools, production model and
+RTL remain unchanged; there is no hardware capability for these new words.
+The CRC16 ECHO program assembles and round-trips at exactly 59 words /177
+bytes with five free words, and executes its shared UART routine on the
+cycle model against independent UART pins. Full contract and verification
+limits are in BYTE_PACKET_ISA.md. This remains a software-only proposal;
+no RTL, GDS, synthesis, FPGA/KV260, push or publication occurred.
+AI contributions and ownership are documented in the contract.
