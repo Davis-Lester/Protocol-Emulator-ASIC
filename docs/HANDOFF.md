@@ -1602,3 +1602,17 @@ unchanged. No GDS, synthesis, FPGA build, KV260 or publication is authorized
 for this assessment. Results and limitations are in VARIABLE_PACKET_STUDY.md;
 raw model output is ignored under runs/variable-packet-study. Codex authored
 the experiment and documentation; all proposed operations remain hypothetical.
+
+
+The committed e039d7c study passes 357 valid, 125 recovery and 464 single-bit
+rejection/recovery cases, plus 160 traffic sweeps and five capacity checks.
+111 baseline software tests and structure pass. Reviewed summary and limits:
+VARIABLE_PACKET_STUDY.md and VARIABLE_PACKET_RESULTS.json. Shared serializer
+estimates are 50 XOR / 53 assisted CRC8 / 59 assisted CRC16 words; these are
+not encoded or executed shared ISA images. Inline private VM latency is nine
+clocks from final checksum stop center, with no UART benefit from parallel
+CRC. Sixteen payload bytes and explicit count/storage/CRC/code-sharing
+mechanisms are needed for the selected autonomous ECHO contract. Existing
+two-byte timed FIFO loses back-to-back traffic during blocking replies.
+Recommend specifying the bounded byte path and serial CRC candidate before
+RTL; physical cost and actual opcode fit remain unmeasured. No GDS or KV260.
