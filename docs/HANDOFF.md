@@ -1753,3 +1753,42 @@ repair. Routed closure of the retry remains unverified until a new official
 run. Inspect setup, hold, slew, capacitance, fanout, DRC, LVS and dependent
 precheck/GL jobs for that exact commit. Reviewed metrics are in
 BYTE_PACKET_GDS_HOLD_RESULTS.json.
+
+## Third run 49678759031 and setup-reserve candidate
+
+Source 0c47d10 executed ResizerTimingPostGRT, which reported no estimated
+setup violations with its default 0.025 ns setup margin and inserted two
+hold buffers. Final extracted hold passes in all corners. Worst hold slack
+is +0.170311 ns overall and +0.234271 ns at the slow corner.
+
+The run fails one extracted slow-corner setup check at -0.142727 ns.
+The startpoint is _56240_, whose Q output is usb_mode in the mapped netlist.
+Its path traverses mode-selection logic to output uio_out[2]. This is the
+same launch/endpoint pair that had only +0.074484 ns setup slack in the
+previous run. The final worst setup slack shifted by about 0.217 ns between
+those two routing results. Fast and typical setup slack remain +4.303400 and
++3.698196 ns. Routed/Magic DRC, antenna and LVS error metrics are zero.
+The repository fanout check passes all three corners with zero violations.
+Dependent precheck and gate-level jobs remain pending successful hardening.
+
+The retry sets GRT_RESIZER_SETUP_SLACK_MARGIN to 0.5 ns, keeping the enabled
+post-global-route repair stage and its 0.15 ns hold margin. The 0.5 ns target
+is an engineering reserve to trigger setup optimization and protect setup
+during hold repair before placement/routing changes. Its adequacy requires
+another physical run. The target is supported by the executed LibreLane
+3.1.0rc1 resizer script and applies to both setup and hold repair calls.
+See the [release resizer script](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/scripts/openroad/rsz_timing_postgrt.tcl)
+and [timing-closure guidance](https://librelane.readthedocs.io/en/latest/usage/timing_closure/index.html).
+
+Configuration comparison confirms this is the sole functional config change.
+RTL, the 20 ns clock and I/O timing budgets match the failed-run source.
+workflow.py check and git diff --check pass as infrastructure checks.
+Local Codex owns this isolated flow candidate. Physical closure remains
+unverified. The next run must pass setup and hold together, DRC/LVS,
+antenna, slew/capacitance and fanout, followed by precheck and GL testing.
+
+The detailed artifact matches the uploaded log's SHA256,
+a993bc00f9f424e52b22ad33ae4df64baa0bb2a82f0a8062ccc57d84aaf76759.
+Full logs/reports remain in runs/gds-49678759031. Reviewed metrics are in
+BYTE_PACKET_GDS_SETUP_RESULTS.json. AI assistance inspected the reports,
+identified the mapped launch register and prepared this configuration retry.

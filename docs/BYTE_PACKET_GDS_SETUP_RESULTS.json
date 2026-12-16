@@ -1,0 +1,48 @@
+{
+  "run": 49678759031,
+  "source_commit": "0c47d10",
+  "artifact_sha256": "a993bc00f9f424e52b22ad33ae4df64baa0bb2a82f0a8062ccc57d84aaf76759",
+  "result": "FAIL one routed slow-corner setup violation; hold passes all corners",
+  "failed_path": {
+    "start": "_56240_/Q = usb_mode",
+    "end": "uio_out[2]",
+    "corner": "nom_slow_1p08V_125C",
+    "setup_slack_ns": -0.14272672336871872
+  },
+  "corner_timing": {
+    "nom_fast_1p32V_m40C": {
+      "timing__hold__ws": 0.1703112143963956,
+      "timing__setup__ws": 4.303400424482684,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0
+    },
+    "nom_typ_1p20V_25C": {
+      "timing__hold__ws": 0.37648862870688216,
+      "timing__setup__ws": 3.6981956321826575,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0
+    },
+    "nom_slow_1p08V_125C": {
+      "timing__hold__ws": 0.2342712756762674,
+      "timing__setup__ws": -0.14272672336871872,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 1
+    }
+  },
+  "other_checks": {
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0
+  },
+  "fanout": "PASS zero violations at all three corners",
+  "post_grt_repair": "Executed; setup reports no violations under estimates; two hold buffers inserted",
+  "retry": {
+    "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.5,
+    "old_value": 0.025,
+    "hold_margin_ns": 0.15,
+    "status": "configuration verified; physical closure pending"
+  },
+  "raw": "runs/gds-49678759031/GDS_logs.zip"
+}
