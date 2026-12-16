@@ -1,0 +1,214 @@
+{
+  "failure_run": 49736031021,
+  "failure_source": "e7dfc87",
+  "failure": {
+    "setup_ns": 2.5951863614870727,
+    "hold_ns": -1.2777821384872257,
+    "fast_hold_violations": 4453,
+    "typical_hold_violations": 3
+  },
+  "fix": "Restore all-corner optimization and model reset-latched mode controls with a two-clock maximum settling delay plus hold-only exception to RMII TX outputs",
+  "replay": {
+    "tool": "OpenROAD 26Q2-1164-g08f67ee5ec",
+    "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "fifth_run_reproduced": {
+      "fast": {
+        "hold_ns": -1.277782,
+        "setup_ns": 4.376624
+      },
+      "slow": {
+        "hold_ns": 0.173982,
+        "setup_ns": 2.595186
+      },
+      "typ": {
+        "hold_ns": -0.57537,
+        "setup_ns": 3.828317
+      }
+    },
+    "fourth_run_before_slow_setup_ns": -0.142727,
+    "fourth_run_after_production_sdc": {
+      "fast": {
+        "hold_ns": 0.170311,
+        "setup_ns": 4.303401
+      },
+      "slow": {
+        "hold_ns": 0.234271,
+        "setup_ns": 0.620697
+      },
+      "typ": {
+        "hold_ns": 0.376489,
+        "setup_ns": 3.698196
+      }
+    },
+    "mode_settling_slow_slack_ns": 19.857273,
+    "scope": "Existing fourth-run routing/parasitics; fresh route pending",
+    "limitations": [
+      "Older binary cannot read CI OpenDB schema 0.141; portable netlist/LEF/SPEF used",
+      "Automated repair probe on imported geometry crashed; no result accepted from that attempt",
+      "Local replay does not qualify a newly routed implementation"
+    ]
+  },
+  "rtl": {
+    "run": "runs\\questa-engine-tzgfojwx",
+    "result": "PASS full protocol bench, 383 CRC reply bytes, three modes with twelve live strap changes and two-clock release checks",
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "log": "vlog-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "log": "vsim-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "log": "vlib.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+QUESTA_STANDALONE",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_core.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\timed_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "log": "compile.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 220 ms; quit -code 0"
+        ],
+        "log": "simulate.log",
+        "exit_code": 0
+      }
+    ]
+  },
+  "constraint_scope_tests": "PASS four Tcl scope/guard cases",
+  "input_sha256": {
+    "runs/openroad-replay/run.sh": "3dd60ca4080c1479d336cc527e74ee3e3c257bffcfbb3cc14acf12740ffb757e",
+    "runs/openroad-replay/portable-sta.tcl": "cf8ee1d78ea974006ac70a1e27acf4fbfc27960562f189de08f93f2ebefd8f2a",
+    "runs/openroad-replay/portable-sta.log": "9bba15fd3434263961737de9c5da8c79be12e4c77e9bd8bc74fa43d383dd806f",
+    "runs/openroad-replay/before-sdc-probe.tcl": "d5285de3d273161bc3c338c3942d4aef0706ea41c64ccaf7a3383b3e9eb0c39d",
+    "runs/openroad-replay/before-sdc-probe.log": "2d73f7fc7efa25cc1a0502c5f0868b7ac27f1eb39eefbf924d6cd63b93937ec4",
+    "runs/openroad-replay/production-sdc-probe.tcl": "977e6e667b6c15f3078b57ff2b3918d711ba26e22aef807719f6958372aa1237",
+    "runs/openroad-replay/production-sdc-probe.log": "42fac742d326ecb1a7ca82cd9d8556ed4db1bee2086a1acebcb42969b952ce72",
+    "runs/openroad-replay/mode-settle-probe.tcl": "5d7660083cffdd04c572d6dd7fbe99e04ed4f878137e53e32e11154b32dbcbb8",
+    "runs/openroad-replay/mode-settle-probe.log": "8bdf1dd2ec4fb2e9ca5abb955a000d3d9a22b2e7db3f30867a4e2a5418c6e886",
+    "runs/openroad-replay/fourth.v": "c173d3b4a983497e9e8857f567cf1719eec728c7ca432da894f00cbab9badde1",
+    "runs/openroad-replay/fourth.spef": "4dff78fe221d8733547808ae443dd7eb97db8b25ff46d391943850c67ba4687e",
+    "runs/openroad-replay/candidate.sdc": "8cb2dab52798f9f979da52d6fc39868678748c6cf32ae9beb1e9161a892f8dcc",
+    "runs/openroad-replay/tools/openroad.deb": "f3f1eeaa18f327503f72cc45dcef5b1514ec2e89726ec53b4553bf4f951168a3",
+    "runs/openroad-replay/lib/sg13cmos5l_stdcell.lef": "c47c436758ae87288324aa1f5a84fcc8faf813bf19df1a400b32258fff4e1219",
+    "runs/openroad-replay/lib/sg13cmos5l_stdcell_fast_1p32V_m40C.lib": "af12d75a72d19648fa690027d29843fbae550aa91f4e40dd3339c7116d6e425d",
+    "runs/openroad-replay/lib/sg13cmos5l_stdcell_slow_1p08V_125C.lib": "3ee222c580ba33acb2131ac2bf224ff8ee9700751835b73aaec72b670bb31d3c",
+    "runs/openroad-replay/lib/sg13cmos5l_stdcell_typ_1p20V_25C.lib": "34163f3e7de9f854afac57332ba06f1739b78e7ac35660a8a5ddd39c570124ad",
+    "runs/openroad-replay/lib/sg13cmos5l_tech.lef": "d16bb609a966ce4463e18c30a7bcd44c925d793a51ab47a259b5acc0ba49ed47",
+    "src/rmii_io.sdc": "9093d741bf1164b412c1a6b972a4b7598c2ebbeb6a9814c089e6561babea4aae",
+    "src/config.json": "be9b38de707720df5e63f18c04cc380e0fe516eab1a8ea25dbf3732515cfb18e",
+    "test/engine_checks.vh": "4021d25b656d34cd9bdaabdb292d041707d58cd77f317060dd4e3048d78e1dd8",
+    "verification/test_static_mode_constraints.tcl": "6b85330923a4c2d3f47b7ac75faadd3f240d2fa0ea4fffaf757b6a74a516f6a1",
+    "verification/replay_static_mode_timing.tcl": "d78399385714b7d401d15b4a2dcad50d2c30860f3f49c10f55314a575df8e777",
+    "runs/openroad-replay/final.v": "47167ef4ca896dfa834bee2dfd1792112fc2acbf6d13fbeae62156954852e090",
+    "runs/openroad-replay/final.spef": "ecabee399fcd7d7998d56f160d872c2addd6e52a6b54e7e4f1baf836d20aa5f9",
+    "runs/openroad-replay/repro-baseline.log": "ed6f078f3ec91c04708318b092a4e353c56635fce925c3be6ea6ca157207bd56",
+    "runs/openroad-replay/repro-candidate.log": "ced7c43ad26025825714839237471ca746ae5d6311c11090014b816d0c690379"
+  },
+  "failure_archive_sha256": "2dd2b1955a0ab99a00ec5d86e504526cd22937f2a8477b8a0560c2b70089275b",
+  "failure_artifact_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/49736031021/artifacts/16977653777",
+  "ownership": {
+    "preparation_review": "Local Codex on codex/byte-crc-gds",
+    "physical_execution": "Official CI after user push",
+    "production_rtl_modified": false,
+    "qualification": "Fresh route, all-corner signoff, physical checks, precheck and GL pending"
+  },
+  "checks": [
+    {
+      "command": "tclsh verification/test_static_mode_constraints.tcl",
+      "exit_status": 0,
+      "parsed_result": "4 PASS cases"
+    },
+    {
+      "command": "python -B scripts/workflow.py check",
+      "exit_status": 0,
+      "parsed_result": "PASS infrastructure only"
+    },
+    {
+      "command": "git diff --check",
+      "exit_status": 0,
+      "parsed_result": "No whitespace errors"
+    }
+  ],
+  "reusable_harness_runs": [
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=/mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=baseline bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
+      "exit_status": 0,
+      "log": "runs/openroad-replay/repro-baseline.log",
+      "parsed_slacks": {
+        "fast": {
+          "hold_ns": 0.170311,
+          "setup_ns": 4.303401
+        },
+        "slow": {
+          "hold_ns": 0.234271,
+          "setup_ns": -0.142727
+        },
+        "typ": {
+          "hold_ns": 0.376489,
+          "setup_ns": 3.698196
+        }
+      },
+      "parsed_result": "Complete, no errors, all expected slacks matched"
+    },
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=/mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=candidate bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
+      "exit_status": 0,
+      "log": "runs/openroad-replay/repro-candidate.log",
+      "parsed_slacks": {
+        "fast": {
+          "hold_ns": 0.170311,
+          "setup_ns": 4.303401
+        },
+        "slow": {
+          "hold_ns": 0.234271,
+          "setup_ns": 0.620697
+        },
+        "typ": {
+          "hold_ns": 0.376489,
+          "setup_ns": 3.698196
+        }
+      },
+      "parsed_result": "Complete, no errors, all expected slacks matched"
+    }
+  ]
+}

@@ -1832,3 +1832,31 @@ Raw reports remain in runs/gds-49718167687. Parsed comparison and hypothesis
 are recorded in BYTE_PACKET_GDS_CORNER_DIAGNOSTIC.json. Local Codex owns the
 isolated diagnostic. ASIC qualification remains open. AI assistance performed
 the comparison and prepared the explicit corner override.
+
+## Fifth GDS failure and static-mode timing correction, 2026-12-16
+
+Run 49736031021 at e7dfc87 passes setup but fails 4,456 hold checks after the
+slow-only resizer diagnostic. Fast worst hold is -1.277782 ns; typical is
+-0.575370 ns. The diagnostic is superseded. Local Codex restores all-corner
+optimization and bounds reset-latched usb_mode/rmii_mode settling to two
+clock periods, with a hold-only exception through these two static controls
+to the three RMII TX outputs. Active data retains its 20 ns checks and all
+existing RMII I/O budgets. Production RTL is unchanged.
+
+A local OpenROAD replay reproduces the failed run's timing. Paired replay
+of fourth-run routing changes slow setup from -0.142727 to +0.620697 ns;
+all corners pass, with worst hold +0.170311 ns. Mode settling remains
+checked and has +19.857273 ns slack. The full Questa regression passes,
+including 383 CRC reply bytes and new black-box reset/mode tests covering
+three modes, twelve post-reset strap changes and two-clock release.
+Four Tcl scope/guard cases and infrastructure/diff checks pass.
+
+See BYTE_PACKET_STATIC_MODE_TIMING.md and its RESULTS.json for commands,
+hashes, tools, limitations and provenance. Tools and full logs are under
+ignored runs/. The local replay uses portable views because its OpenDB
+schema predates CI; a separate exploratory repair probe crashed and supplies
+no accepted result. No fresh route is claimed. Official all-corner GDS,
+DRC/LVS, antenna, fanout, precheck and GL qualification remain pending user
+push of codex/byte-crc-gds. Local Codex owns the isolated repair and review;
+CI owns the next physical execution. KV260 job 2437 remains qualified
+separately. AI contributions are recorded in the detailed report.

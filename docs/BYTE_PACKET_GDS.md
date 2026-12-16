@@ -188,3 +188,13 @@ Raw reports remain in runs/gds-49718167687. Parsed comparison and hypothesis
 are recorded in BYTE_PACKET_GDS_CORNER_DIAGNOSTIC.json. Local Codex owns the
 isolated diagnostic. ASIC qualification remains open. AI assistance performed
 the comparison and prepared the explicit corner override.
+
+## Fifth failure and corrected mode contract, 2026-12-16
+
+The slow-only diagnostic in run 49736031021 introduces 4,456 hold violations.
+It is superseded by restored all-corner optimization and an explicit
+reset-latched mode settling contract. All-corner STA replay on prior routed
+views passes with worst setup +0.620697 ns and hold +0.170311 ns. Full RTL
+regression also passes. Fresh physical qualification is pending. See
+[the detailed review](BYTE_PACKET_STATIC_MODE_TIMING.md) and
+[recorded results](BYTE_PACKET_STATIC_MODE_TIMING_RESULTS.json).
