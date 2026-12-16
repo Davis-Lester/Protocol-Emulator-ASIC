@@ -1792,3 +1792,43 @@ a993bc00f9f424e52b22ad33ae4df64baa0bb2a82f0a8062ccc57d84aaf76759.
 Full logs/reports remain in runs/gds-49678759031. Reviewed metrics are in
 BYTE_PACKET_GDS_SETUP_RESULTS.json. AI assistance inspected the reports,
 identified the mapped launch register and prepared this configuration retry.
+
+## Fourth run 49718167687 and resizer diagnostic, 2026-12-16
+
+Source a94e517 failed with exactly the same final setup slack -0.142727 ns
+and hold slack +0.170311 ns as run 49678759031. There is one slow-corner setup
+violation and zero hold violations. The failing launch/endpoint remain
+usb_mode (_56240_) and uio_out[2]. DRC, LVS and antenna error metrics are zero.
+The artifact SHA256 matches the uploaded log,
+42cad04e7431c72faa472569d4bc3d3a56317c9b78c0f697e32667566e3a8a62.
+
+The post-global-route repair log confirms the requested 0.5 ns margin, then
+reports no setup violations and inserts the same two hold buffers. Comparing
+the emitted repair-stage .nl.v and .def files against the third run shows
+byte-for-byte identical logic and placement. The margin-only candidate did
+not change the implementation. The prior expectation that extra setup reserve
+would trigger optimization was not borne out by this run.
+
+The next isolated candidate sets RSZ_CORNERS to [nom_slow_1p08V_125C]. This
+is a diagnostic forcing resizer steps to load only the failing slow model.
+The executed release's ResizerStep directly uses this override, while final
+STA still iterates all original STA_CORNERS. The previous configuration
+loaded all models for the resizer. The command's failure to optimize the
+slow signoff violation is observed; a corner-selection cause is a hypothesis.
+This configuration must not be described as proven timing closure.
+See the [release ResizerStep implementation](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/steps/openroad.py)
+and [resizer configuration](https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html).
+
+Only RSZ_CORNERS changes in this candidate. The post-GRT timing stage,
+0.5 ns setup target and 0.15 ns hold target are retained. Infrastructure and
+configuration-diff checks pass. A local replay was investigated, but native
+OpenROAD and Nix are unavailable in the inspected WSL environment. No actual
+optimization of the diagnostic has been run locally. Fresh all-corner signoff
+is required, especially fast-corner hold since resizer optimization is now
+restricted to the slow corner. Capture evidence that the slow library alone
+is loaded during resizer steps and that the implementation changes.
+
+Raw reports remain in runs/gds-49718167687. Parsed comparison and hypothesis
+are recorded in BYTE_PACKET_GDS_CORNER_DIAGNOSTIC.json. Local Codex owns the
+isolated diagnostic. ASIC qualification remains open. AI assistance performed
+the comparison and prepared the explicit corner override.
