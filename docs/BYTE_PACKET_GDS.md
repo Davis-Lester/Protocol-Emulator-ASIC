@@ -198,3 +198,14 @@ views passes with worst setup +0.620697 ns and hold +0.170311 ns. Full RTL
 regression also passes. Fresh physical qualification is pending. See
 [the detailed review](BYTE_PACKET_STATIC_MODE_TIMING.md) and
 [recorded results](BYTE_PACKET_STATIC_MODE_TIMING_RESULTS.json).
+
+## Routed pass and gate-level harness repair, 2026-12-16
+
+Run 49873030226 at 5d99ae9 passes official GDS and fanout. Delivered metrics
+show worst setup +0.897479 ns, hold +0.186202 ns and zero physical/timing
+violation counts described in [the reviewed results](BYTE_PACKET_GL_REVIEW.md).
+GL stops during Icarus elaboration on a forward declaration of start_tests.
+The isolated testbench repair compiles under Icarus, and the full routed
+functional regression passes in Questa. Official GL completion and precheck
+review remain qualification requirements. See BYTE_PACKET_GL_RESULTS.json
+for exact tool/artifact provenance and current job status.

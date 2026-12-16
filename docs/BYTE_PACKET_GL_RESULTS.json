@@ -1,0 +1,274 @@
+{
+  "run": 49873030226,
+  "source_commit": "5d99ae9f3cf234aac6eb1dbbbed952cb8507b440",
+  "flow": "LibreLane 3.1.0rc1, TinyTapeout ttihp27a",
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "slack_ns": {
+    "fast_1p32V_m40C": {
+      "setup": 4.267306628842107,
+      "hold": 0.1947875249564265
+    },
+    "slow_1p08V_125C": {
+      "setup": 0.8974785613152324,
+      "hold": 0.18620194801957857
+    },
+    "typ_1p20V_25C": {
+      "setup": 3.6451429573166974,
+      "hold": 0.4159116502255585
+    }
+  },
+  "inspected_zero_metrics": {
+    "route__drc_errors": "0",
+    "magic__drc_error__count": "0",
+    "design__lvs_error__count": "0",
+    "antenna__violating__nets": "0",
+    "antenna__violating__pins": "0",
+    "route__antenna_violation__count": "0",
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_fanout_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": "0",
+    "timing__hold_r2r_vio__count__corner:nom_fast_1p32V_m40C": "0",
+    "timing__setup_vio__count__corner:nom_fast_1p32V_m40C": "0",
+    "timing__setup_r2r_vio__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_fanout_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "timing__hold_vio__count__corner:nom_slow_1p08V_125C": "0",
+    "timing__hold_r2r_vio__count__corner:nom_slow_1p08V_125C": "0",
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": "0",
+    "timing__setup_r2r_vio__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_fanout_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "timing__hold_vio__count__corner:nom_typ_1p20V_25C": "0",
+    "timing__hold_r2r_vio__count__corner:nom_typ_1p20V_25C": "0",
+    "timing__setup_vio__count__corner:nom_typ_1p20V_25C": "0",
+    "timing__setup_r2r_vio__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_slew_violation__count": "0",
+    "design__max_fanout_violation__count": "0",
+    "design__max_cap_violation__count": "0",
+    "timing__hold_vio__count": "0",
+    "timing__hold_r2r_vio__count": "0",
+    "timing__setup_vio__count": "0",
+    "timing__setup_r2r_vio__count": "0"
+  },
+  "ci_gl_result": "FAIL compilation/elaboration before simulation",
+  "cause": "start_tests declared after CRC checker instance, rejected by Icarus 13.0",
+  "local_before_exit_status": 2,
+  "local_before_errors": [
+    "Unable to bind wire/reg/memory start_tests",
+    "Failed to elaborate input port start expression"
+  ],
+  "local_fix": "Move sole start_tests declaration from engine_checks.vh to tb.v before CRC checker instance",
+  "local_simulation": "PASS full routed Questa functional regression; Icarus compilation and reset/mode checks pass, full local Icarus run interrupted for runtime",
+  "functional_model": true,
+  "sdf_annotated": false,
+  "input_sha256": {
+    "runs/gl-49873030226/tt_submission.zip": "b8d3026e47c40bb85ba9b202e7df4ee573feac24dfc8cb20f0df4a6910ecbc3e",
+    "runs/gl-49873030226/iverilog.deb": "888bca6b06289ea8b55368d43db38dc88932938319ab40d45a763ce5114e8505",
+    "runs/gl-49873030226/ci-gl.log": "5d1a96f1aed977c76ac17a9bd81e614f0af6ba7067a21c09e42f277bcf7e588f",
+    "runs/gl-49873030226/before-compile.log": "e5f14d0869021f9eb054fed98a30bd2c05bcdddf8c3cb17caae0eec38b01e776",
+    "runs/gl-49873030226/after-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/gl-49873030226/compile.sh": "7e2f691971da89f27e39411b252739007a021748592ec9c34717f0d2966752e8",
+    "runs/gl-49873030226/compile-full.sh": "3313b18ff254c455c94090be810db4434536eb6b2b1902b705f84defc1ebdb7e",
+    "runs/gl-49873030226/local_control.v": "985c8c1a9999506466a18d7e39e5fe0428834c6fd3d8243ddf7814f8e6078d69",
+    "runs/gl-49873030226/run-full.sh": "b72dceab592ee6a1b8064f71d90c0a26c380757800f51e50d8aa1f2d1cb06067",
+    "runs/gl-49873030226/iverilog-version.log": "3adef901b030d47bf8160ed2b8fbb00f1b47ec8998dc35c1ddedc6debd4865d1",
+    "runs/gl-49873030226/artifact/tt_submission/tt_um_davis_lester_protocol_emulator.v": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5",
+    "runs/gl-49873030226/artifact/tt_submission/stats/metrics.csv": "3a120dd7e56bce290b0842e90d60e17a96c64568125acba9320c92b37bdbe15d",
+    "runs/gl-49873030226/artifact/tt_submission/pdk.json": "073c0106a38e13ebae26ec97a477faea6e7ff44a6f33b669ac3104c765c4e8b2",
+    "runs/gl-49873030226/models/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "runs/gl-49873030226/models/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "runs/gl-49873030226/models/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "runs/gl-49873030226/simulate.log": "9603b6e47ae1141fec83ed235fa751219a4853b54ebc61eb05554645da42e602",
+    "runs/gl-49873030226/icarus-diagnostic.log": "9ab93e9075ef7b389b837f0487201f1475d3a2676d16300de0ada5748d917a74",
+    "runs/gl-49873030226/diagnose-icarus.sh": "5449bc6370defa2f8383cc5b15f1e2d4e77f25d1cfe771eaa48085cd7cf1657b",
+    "runs/gl-49873030226/compile-rtl.sh": "6b3f73f20cb119f5d400a1b5e52941a4ceb7ba6de830fb13cc7cda4c13e3b13a",
+    "runs/gl-49873030226/rtl-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/gl-49873030226/run_questa_gl.py": "28baa30a53eb0fad359a2ee1c41651fd2efe1a1a88659d504efcbd101f798aac",
+    "runs/gl-49873030226/questa/result.json": "6840eff46ee542036d592a7a21442862eaf862744d83617883a31815f6a196a8",
+    "runs/gl-49873030226/questa/compile.log": "b32c9d09222109e32ff3817fa2a8a1a6af23f21e40b216256c894b5c84112d3b",
+    "runs/gl-49873030226/questa/simulate.log": "61ad61cb84d34bf6f2aeb17d43a57ce5669970f129cd2bcd75475b704c8db698",
+    "runs/gl-49873030226/questa/sim_build/autonomous_reply.hex": "335644a3e0d328ff483caa3ed280c2115450a503d88b2f5701ed681a1c4b0816",
+    "runs/gl-49873030226/questa/sim_build/crc16.hex": "b403a650777ffe3b7a3c1aab22d42694cb7e99ce2f3aa0b209e140f016e12abd",
+    "runs/gl-49873030226/questa/sim_build/i2c_programs.hex": "c13e24e05cf22aba4f8148ad6488a728240e5fe21f21348d2da3988c533e6e9a",
+    "runs/gl-49873030226/questa/sim_build/i2c_transactions.hex": "99c3fc02b4af2d895864584b0ab4b5a0ced719131bd27c06e21fb8e5d9a2829a",
+    "runs/gl-49873030226/questa/sim_build/jtag_cycles.hex": "6bc811e0d3a6919df664b1d9be880e5d5994ee2903337e20d743591d4bb22ca0",
+    "runs/gl-49873030226/questa/sim_build/jtag_program.hex": "5f3c87fb6363ce20df32510f9b1093a395f8163fcc8ca4ad680c8e3636e9fd39",
+    "runs/gl-49873030226/questa/sim_build/jtag_replies.hex": "e7deb4257f5ff18836bcd2d88cbb4fb82ebfc7232a0928ad14d59df8ff4f190e",
+    "runs/gl-49873030226/questa/sim_build/packed_command.hex": "4b1eaabd6f296ba72a8733f2246f7afbfc48c510b2bd0e1db4a1f37e62197a28",
+    "runs/gl-49873030226/questa/sim_build/packet_reply.hex": "63a57886d18ba2a0ce9b5d2ec3cf5b568b923d51a26f3fe59fed8adda61508ef",
+    "runs/gl-49873030226/questa/sim_build/ps2_echo.hex": "c19ca1881923765ac66ce159f0cafd02bb868a87d1c27b4e1d4079d5cd1dcf30",
+    "runs/gl-49873030226/questa/sim_build/ps2_rx.hex": "04c21d5a4fe5f220234d326e59a98361b71ddecc8c4e6383a02dabdbcce0215e",
+    "runs/gl-49873030226/questa/sim_build/pulse-rtl.csv": "d905c2e27c6eee9858d6b3db5971caee39bccd0c419790336f4c0dfa92a7c080",
+    "runs/gl-49873030226/questa/sim_build/pulse.hex": "f763d2e24ade8f4fc3278d30a13df1744f4f0cd4224efb74885fcde71de84c5c",
+    "runs/gl-49873030226/questa/sim_build/spi_programs.hex": "3a84dabe3d50803340018afe61e1280680345451a0de75f032962e998253449b",
+    "runs/gl-49873030226/questa/sim_build/swd_dpidr.hex": "9cff4e350fcbcda44a715577d5bed701de94c1c412d67c5871cc94abc4c731a3",
+    "runs/gl-49873030226/questa/sim_build/swd_replies.hex": "6891c1eccb59bcc2dd2b2bfbc33049d6be8877540d9bbf4af8a5a1ee66ce4a7b",
+    "runs/gl-49873030226/questa/sim_build/swj_dpidr.hex": "b2b33f397c97eebe3fae400862f671e83e42995fe98cae375dd3783185de18dc",
+    "runs/gl-49873030226/questa/sim_build/swj_key.hex": "965e4fd8c9604cfd21987d4f341ddb93280e4410a8bff1db4ca9e7a5d28fa95a",
+    "runs/gl-49873030226/questa/sim_build/uart-fifo-rtl.csv": "523508b0b272ebd4d0af816412627639a400c80644540b0992c19fcb15a9f6f0",
+    "runs/gl-49873030226/questa/sim_build/uart-rtl.csv": "07c50a56a186e184cbc6c48d6d889960b15058da1486c15566e2591a6be8a546",
+    "runs/gl-49873030226/questa/sim_build/uart_fifo_tx.hex": "6a8f17097d39dfc301515ce9f08d712406589acde9e658cae1b15d7aef2eedf5",
+    "runs/gl-49873030226/questa/sim_build/uart_rx.hex": "d77b64b69c392a4cd22b5c3ab5fe1e84e5dac541989fceefbc23147cea617953",
+    "runs/gl-49873030226/questa/sim_build/uart_tx.hex": "ca6112583cdad6c2e0f255b43bae5a17265e03c096234273f35c6ec9475f2fe6",
+    "runs/gl-49873030226/questa/sim_build/usb_hid_trace.txt": "c39653046513f1de82ede51179ebfb4efb8068c5de3e269b74421d3e7739a9dd",
+    "runs/gl-49873030226/ci-jobs.json": "c689d2c2ebd6241ce00b8ffc0605f4418f8990eb5f2cd9db427d1ea624507863"
+  },
+  "source_sha256": {
+    "test/tb.v": "3fce7ca4d6987ff7c12400993e598d4463c48505ee8efdf5c4bedc3a72f2817f",
+    "test/engine_checks.vh": "47b318c225badbdcaf53e00c7f38943af9e7cc37f5d4e77990135757db44ba6b"
+  },
+  "questa": {
+    "result": "PASS",
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "exit_status": 0,
+        "log": "vlog-version.log"
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "exit_status": 0,
+        "log": "vsim-version.log"
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "exit_status": 0,
+        "log": "vlib.log"
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+GL_TEST+FUNCTIONAL+SIM+QUESTA_STANDALONE",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "exit_status": 0,
+        "log": "compile.log"
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 220 ms; quit -code 0"
+        ],
+        "exit_status": 0,
+        "log": "simulate.log"
+      }
+    ],
+    "input_sha256": {
+      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5",
+      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v": "3fce7ca4d6987ff7c12400993e598d4463c48505ee8efdf5c4bedc3a72f2817f"
+    },
+    "simulation_time_ms": 192.484303054,
+    "reviewed_warnings": {
+      "compile": {
+        "vlog-13288": 1
+      },
+      "simulation": {
+        "vopt-2685": 420,
+        "vopt-2718": 420
+      },
+      "reason": "Unused clock-load buffer/inverter output connections X/Y in routed netlist across two DUTs; no other categories or errors"
+    }
+  },
+  "local_icarus": {
+    "gl_compile_exit_status": 0,
+    "rtl_compile_exit_status": 0,
+    "partial_run_exit_status": 0,
+    "partial_run_result": "Manually terminated after slow progress; exit zero on termination is not a full pass",
+    "diagnostic_exit_status": 124,
+    "diagnostic_time_steps": 3456,
+    "diagnostic_result": "Reset/mode PASS; progressing slowly; 30-second wall-time limit",
+    "full_ci_cocotb_run": "Pending new push"
+  },
+  "commands": [
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile.sh",
+      "before_exit_status": 2
+    },
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/run-full.sh",
+      "exit_status": 0,
+      "accepted_result": "GL compile and reset-mode checks; partial simulation interrupted"
+    },
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile-rtl.sh",
+      "exit_status": 0
+    },
+    {
+      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/diagnose-icarus.sh",
+      "exit_status": 124
+    },
+    {
+      "command": "python -B runs/gl-49873030226/run_questa_gl.py",
+      "exit_status": 0,
+      "parsed_result": "Full pin suite and independent pulse/UART/JTAG/SWD Python scoreboards PASS"
+    },
+    {
+      "command": "python -B scripts/check_fanout.py runs/gl-49873030226/artifact/tt_submission/stats/metrics.csv",
+      "exit_status": 0,
+      "parsed_result": "Zero violations in three corners"
+    },
+    {
+      "command": "python -B scripts/workflow.py check",
+      "exit_status": 0,
+      "parsed_result": "Infrastructure only"
+    },
+    {
+      "command": "git diff --check",
+      "exit_status": 0
+    }
+  ],
+  "limits": [
+    "Functional simulation without SDF; routed STA supplies timing evidence",
+    "Questa standalone start; official cocotb/Icarus GL completion pending",
+    "Precheck still in progress at review; no overall qualification claimed"
+  ],
+  "official_job_status": {
+    "gds": {
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "fanout": {
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "viewer": {
+      "status": "completed",
+      "conclusion": "success"
+    },
+    "gl_test": {
+      "status": "completed",
+      "conclusion": "failure"
+    },
+    "precheck": {
+      "status": "in_progress",
+      "conclusion": null
+    }
+  }
+}

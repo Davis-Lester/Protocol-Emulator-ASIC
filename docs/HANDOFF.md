@@ -1860,3 +1860,32 @@ DRC/LVS, antenna, fanout, precheck and GL qualification remain pending user
 push of codex/byte-crc-gds. Local Codex owns the isolated repair and review;
 CI owns the next physical execution. KV260 job 2437 remains qualified
 separately. AI contributions are recorded in the detailed report.
+
+## GDS closure and GL declaration repair, 2026-12-16
+
+Run 49873030226 at 5d99ae9 completes official GDS and fanout successfully.
+The tt_submission archive matches the supplied Actions SHA256, its source
+commit manifest and PDK revision. Reviewed metrics have worst setup
++0.897479 ns and hold +0.186202 ns, with zero setup/hold, DRC, LVS, antenna,
+slew, capacitance and fanout violations at the applicable corners. The
+reset-latched mode timing correction now has freshly routed evidence.
+
+The GL job fails during Icarus 13 elaboration because start_tests is declared
+after its CRC checker port connection. Local Codex reproduced both errors
+with the exact CI simulator, CMOS5L models and routed netlist, then moved
+the sole initialized declaration into tb.v ahead of the checker instance.
+Production RTL and ASIC timing constraints remain unchanged. Both RTL and
+GL configurations compile successfully under Icarus 13 after the fix.
+
+Full routed functional simulation passes in Questa 2023.3 at
+192.484303054 ms, including 383 CRC reply bytes, reset/mode startup checks,
+all inherited protocols and independent pulse/UART/JTAG/SWD scoreboards.
+Reviewed elaboration warnings concern unused clock-load outputs only.
+Local Icarus passes reset/mode checks but its full run was stopped for
+runtime; no complete local Icarus pass is claimed. A bounded verbose run
+confirms slow progress. Official cocotb/Icarus GL completion remains pending
+a new push, and precheck status is recorded in BYTE_PACKET_GL_RESULTS.json.
+See BYTE_PACKET_GL_REVIEW.md for evidence, commands, hashes and limitations.
+Infrastructure/diff checks pass. Local Codex owns this isolated harness
+repair and local verification; official CI owns subsequent qualification.
+AI assistance contributions are documented in the review. No FPGA changes.

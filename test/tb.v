@@ -55,6 +55,8 @@ module tb ();
                            : swd_checking ? {uio_in[7:4], swd_clock, swd_line, uio_in[1:0]}
                            : {uio_in[7:3], serial_input, uio_in[1:0]};
 
+  // Declare the cocotb start signal before checker port connections (Icarus).
+  reg start_tests = 0;
   wire byte_packet_done;
 `ifdef QUESTA_STANDALONE
   byte_spi_tb crc_packet_check(.start(1'b1),.done(byte_packet_done));

@@ -1,6 +1,5 @@
 // Shared pin-level driver for the official RTL/GL jobs and Questa.
 // The reference traces use 1 MHz SPI. The asynchronous test uses 503 ns halves.
-reg start_tests = 0;
 reg tests_done = 0;
 reg capture = 0;
 reg async_host = 0;
