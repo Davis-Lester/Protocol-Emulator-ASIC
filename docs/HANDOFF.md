@@ -2144,3 +2144,31 @@ The next implementation requires production host/capability integration,
 RTL equivalence and measured area/timing before physical/board execution.
 AI assistance implemented and reviewed the private spec, model, encoding,
 tests and report. Server execution ownership remains unchanged.
+
+## Autonomous TX RTL and byte enqueue implementation
+
+Local Codex owns isolated codex/autonomous-tx-rtl based on 26c620e. The
+ENABLE_AUTONOMOUS_TX parameter is opt-in (default zero). A dedicated 32-byte
+snapshot FIFO/frame engine implements configurable framing, exclusive
+producer/pin ownership, stalls/timeouts/drain, STOP/HALT/fault abort and pin
+release. Reset/deselection also clear configuration. Public v2 tools support
+E...6A and capability-aware preflight. Atomic host configuration uses
+0x13/14/15, with disable/status at 0x16/17, retaining four-byte SPI payloads.
+
+The reference model and 45-word /135-byte program are unchanged. Verification
+passes 3,767,611 per-edge packet/control comparisons plus 346,354 host-burst
+comparisons, with disabled RTL matching the frozen pre-change core over both.
+The mismatch negative control is rejected. Independent top-level SPI/UART
+loads the 45-word image and checks 383 reply bytes, rollback, partial-frame,
+ownership, STOP/restart and deselection behavior. Default full RTL regression
+passes, zero compile/simulation errors/warnings. All 135 software tests pass,
+Icarus 13 compilation passes, and infrastructure/diff checks pass. Five lint
+parameter-width notices are inherited from the baseline, confirmed by lint
+of that frozen source. Full logs and failed setup trials remain ignored.
+
+AUTONOMOUS_TX_RTL.md and AUTONOMOUS_TX_RTL_RESULTS.json record commands,
+tools, hashes and limits. No synthesis, GDS, Vivado, FPGA fixture or KV260
+execution occurred. Older physical/board evidence does not qualify this
+new feature. Independent review and measured synthesis cost/timing precede
+any physical execution. Nothing was pushed. AI assistance implemented and
+reviewed RTL/tools/tests and this handoff. Server EDA ownership is unchanged.

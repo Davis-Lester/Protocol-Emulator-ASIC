@@ -5,7 +5,8 @@ module protocol_core #(
     parameter ENABLE_TIMED_RX = 0,
     parameter ENABLE_AUTONOMOUS_RX = 0,
     parameter ENABLE_PACKET_OPS = 0,
-    parameter ENABLE_BYTE_OPS = 0
+    parameter ENABLE_BYTE_OPS = 0,
+    parameter ENABLE_AUTONOMOUS_TX = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -20,7 +21,9 @@ module protocol_core #(
                WRITE_TX_BURST = 8'h0a, READ_RX_BURST = 8'h0b,
                SERIAL_CAPS = 8'h0c, CONFIG_SERIAL = 8'h0d,
                CONFIG_TIMED_RX = 8'h0e, TIMED_RX_STATUS = 8'h0f, READ_TIMED_RX = 8'h10,
-               CONFIG_TIMED_OWNER = 8'h11, CONFIG_PACKET_TIMEOUT = 8'h12;
+               CONFIG_TIMED_OWNER = 8'h11, CONFIG_PACKET_TIMEOUT = 8'h12,
+               TX_CONFIG_HEAD=8'h13, TX_CONFIG_TIMING=8'h14, TX_CONFIG_COMMIT=8'h15,
+               TX_DISABLE=8'h16, TX_STATUS=8'h17;
     localparam OK = 8'd0, BAD_COMMAND = 8'd1, BAD_LENGTH = 8'd2,
                BAD_STATE = 8'd3, BAD_COUNT = 8'd4, FIFO_FULL = 8'd5, FIFO_EMPTY = 8'd6;
     reg [23:0] memory [0:63];
@@ -46,7 +49,6 @@ module protocol_core #(
     reg [7:0] tx_fifo [0:3];
     reg [1:0] tx_head, tx_tail;
     reg [2:0] tx_count;
-    assign tx_ready = tx_count < 4;
     assign fault = |fault_code;
     reg [15:0] delay_left;
     reg serial_selected, serial_active, rx_parity;
@@ -56,14 +58,35 @@ module protocol_core #(
     reg [1:0] serial_samples;
     reg [7:0] serial_tx, serial_rx;
     reg [7:0] out_latch, oe_latch, od_mask;
-    assign pin_out = out_latch & ~od_mask;
-    assign pin_oe = oe_latch & ~(out_latch & od_mask);
+    wire atx_available=ENABLE_AUTONOMOUS_TX!=0 && ENABLE_PACKED_SERIAL!=0;
+    reg atx_selected,atx_owner,atx_msb,atx_idle,atx_two_stop;
+    reg [2:0] atx_pin;
+    reg [3:0] atx_width;
+    reg [1:0] atx_parity,atx_stage;
+    reg [31:0] atx_header,atx_timing;
+    reg [15:0] atx_ticks,atx_gap,atx_timeout,atx_wait;
+    wire atx_configured=atx_available && atx_selected;
+    wire [5:0] atx_count,atx_free;
+    wire atx_busy,atx_drain,atx_level;
+    assign tx_ready = atx_configured ? (running && !atx_owner && atx_free!=0) : tx_count < 4;
+    wire [7:0] atx_mask=8'b1<<atx_pin;
+    wire atx_drive=atx_configured && running;
+    assign pin_out = atx_drive ? ((out_latch & ~od_mask & ~atx_mask) | (atx_level ? atx_mask:8'd0)) : out_latch & ~od_mask;
+    assign pin_oe = (oe_latch & ~(out_latch & od_mask)) | (atx_drive ? atx_mask : 8'd0);
+    wire [15:0] staged_ticks={atx_timing[23:16],atx_timing[31:24]};
+    wire [15:0] staged_gap={atx_timing[7:0],atx_timing[15:8]};
+
+
 
     wire [2:0] write_count = command == WRITE_TX ? 3'd1 : length[2:0];
     wire [2:0] read_count = command == READ_RX ? 3'd1 : payload[2:0];
     wire [2:0] tx_free = 3'd4 - tx_count;
+    wire [2:0] timed_rx_pin;
     wire timed_rx_valid;
     wire [7:0] timed_rx_data, timed_rx_flags;
+    wire atx_config_bad=atx_header[31:24]!=1 || atx_header[23] ||
+        atx_header[15:8]<5 || atx_header[15:8]>8 || atx_header[7:0]>2 || staged_ticks<4 ||
+        od_mask[atx_header[18:16]] || (timed_rx_flags[2] && atx_header[18:16]==timed_rx_pin);
     wire autonomous_available = ENABLE_AUTONOMOUS_RX != 0 && ENABLE_TIMED_RX != 0;
     wire packet_available = ENABLE_PACKET_OPS != 0 && ENABLE_PACKED_SERIAL != 0 && autonomous_available;
     wire byte_available = ENABLE_BYTE_OPS != 0 && packet_available;
@@ -83,6 +106,7 @@ module protocol_core #(
             BEGIN_LOAD, CONFIG_OD: begin
                 if (length != 1) status = BAD_LENGTH;
                 else if (running) status = BAD_STATE;
+                else if (command == CONFIG_OD && atx_configured && payload[{2'd0,atx_pin}]) status=BAD_STATE;
                 else if (command == BEGIN_LOAD && (payload[7:0] == 0 || payload[7:0] > 64))
                     status = BAD_COUNT;
             end
@@ -92,6 +116,7 @@ module protocol_core #(
             end
             WRITE_TX: begin
                 if (length != 1) status = BAD_LENGTH;
+                else if (atx_configured && (!running || atx_owner)) status=BAD_STATE;
                 else if (!tx_ready) status = FIFO_FULL;
             end
             READ_RX: begin
@@ -100,7 +125,8 @@ module protocol_core #(
             end
             WRITE_TX_BURST: begin
                 if (length == 0 || length > 4) status = BAD_LENGTH;
-                else if (write_count > tx_free) status = FIFO_FULL;
+                else if (atx_configured && (!running || atx_owner)) status=BAD_STATE;
+                else if ({3'd0,write_count} > (atx_configured ? atx_free : {3'd0,tx_free})) status = FIFO_FULL;
             end
             READ_RX_BURST: begin
                 if (length != 1) status = BAD_LENGTH;
@@ -122,6 +148,7 @@ module protocol_core #(
                 else if (length != 3) status = BAD_LENGTH;
                 else if (running) status = BAD_STATE;
                 else if (payload[0] && payload[23:8] < 4) status = BAD_COUNT;
+                else if (atx_configured && payload[0] && payload[3:1]==atx_pin) status=BAD_STATE;
             end
             TIMED_RX_STATUS, READ_TIMED_RX: begin
                 if (!ENABLE_TIMED_RX) status = BAD_COMMAND;
@@ -141,6 +168,19 @@ module protocol_core #(
                 else if (running) status = BAD_STATE;
                 else if (payload[7:0] > 1) status = BAD_COUNT;
             end
+            TX_CONFIG_HEAD,TX_CONFIG_TIMING,TX_CONFIG_COMMIT: begin
+                if(!atx_available) status=BAD_COMMAND;
+                else if(length!=(command==TX_CONFIG_COMMIT ? 2 : 4)) status=BAD_LENGTH;
+                else if(running) status=BAD_STATE;
+                else if(command==TX_CONFIG_TIMING && atx_stage!=1) status=BAD_STATE;
+                else if(command==TX_CONFIG_COMMIT && atx_stage!=2) status=BAD_STATE;
+                else if(command==TX_CONFIG_COMMIT && atx_config_bad) status=BAD_COUNT;
+            end
+            TX_DISABLE,TX_STATUS: begin
+                if(!atx_available) status=BAD_COMMAND;
+                else if(length!=0) status=BAD_LENGTH;
+                else if(command==TX_DISABLE && running) status=BAD_STATE;
+            end
             default: status = BAD_COMMAND;
         endcase
     end
@@ -159,13 +199,15 @@ module protocol_core #(
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 4'd0, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 3'd0, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
                     ? {OK, 8'd1, timed_rx_flags, 40'd0}
                     : (command == READ_TIMED_RX && status == OK)
                     ? {OK, 8'd1, timed_rx_data, 40'd0}
+                    : (command==TX_STATUS && status==OK)
+                    ? {OK,8'd4,4'd0,atx_count==32,atx_busy,atx_owner,atx_configured,2'd0,atx_count,8'd32,5'd0,atx_pin,16'd0}
                     : {status, 56'b0};
     wire accept = request && status == OK;
     wire serial_configuring = ENABLE_PACKED_SERIAL != 0 && accept && command == CONFIG_SERIAL;
@@ -173,6 +215,7 @@ module protocol_core #(
         reg armed, idle_level, engine_owner;
         reg [2:0] pin_index, width_minus_one;
         reg [15:0] bit_ticks;
+        assign timed_rx_pin=pin_index;
         wire [1:0] count;
         wire framing_error, overrun;
         wire reconfigure = accept && command == CONFIG_TIMED_RX;
@@ -212,6 +255,7 @@ module protocol_core #(
             .overrun(overrun)
         );
     end else begin : no_independent_rx
+        assign timed_rx_pin=0;
         assign timed_rx_valid = 1'b0;
         assign timed_rx_data = 8'd0;
         assign timed_rx_flags = 8'd0;
@@ -272,12 +316,22 @@ module protocol_core #(
     end
     wire [7:0] byte_feed = byte_kind==15 ? byte_arg :
                            byte_arg==0 ? rx_shift : byte_arg==1 ? {3'd0,byte_length} : tx_shift;
+    wire atx_escape=serial_enabled && atx_available && (word & 24'hf000ff)==24'he0006a;
+    wire [3:0] atx_kind=word[19:16];
+    wire atx_bad_word=atx_kind>3 || (atx_kind!=2 && word[15:8]!=0);
+    wire atx_instruction_ready=atx_kind==3 ? atx_drain : atx_free!=0;
+    wire atx_deadline=atx_timeout!=0 && (atx_wait==1 || (atx_wait==0 && atx_timeout==1));
+    wire atx_pin_conflict=atx_configured &&
+        (((opcode==1 || opcode==2) && |(mask & atx_mask)) ||
+         (opcode==9 && word[2:0]==atx_pin) || opcode==8 ||
+         (serial_transfer && (serial_clock_pin==atx_pin || (serial_tx_on && serial_tx_pin==atx_pin))));
     reg illegal;
     always @* begin
         case (opcode)
             0: illegal = |word[19:0];
             14: begin
-                if (byte_op) illegal=byte_illegal;
+                if (atx_escape) illegal=atx_bad_word;
+                else if (byte_op) illegal=byte_illegal;
                 else if (serial_transfer)
                     illegal = !(serial_tx_on || serial_rx_on)
                            || (serial_tx_on ? serial_tx_pin == serial_clock_pin
@@ -308,7 +362,8 @@ module protocol_core #(
 
     wire [6:0] target = {1'b0, word[5:0]};
     wire [6:0] serial_target = {1'b0, word[8:3]};
-    wire push = accept && (command == WRITE_TX || command == WRITE_TX_BURST);
+    wire host_tx_push=accept && (command==WRITE_TX || command==WRITE_TX_BURST);
+    wire push=host_tx_push && !atx_configured;
     // The SPI receiver right-aligns staged bytes. Align the oldest at the MSB.
     reg [31:0] tx_bytes;
     always @* begin
@@ -350,7 +405,8 @@ module protocol_core #(
     reg [7:0] exec_fault;
     always @* begin
         if (pc >= word_count) exec_fault = 2;                    // PC_RANGE
-        else if (illegal) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if (illegal || atx_pin_conflict || (atx_escape && (!atx_configured || !atx_owner))) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if(atx_escape && !atx_instruction_ready && atx_deadline) exec_fault=4;
         else if (byte_op && byte_kind==0 && rx_shift>16) exec_fault=8'h94;
         else if (byte_op && byte_kind==3 && byte_remaining==0) exec_fault=8'h91;
         else if (byte_op && ((byte_kind==4 && (byte_valid>=byte_length || byte_valid>=16)) ||
@@ -425,6 +481,46 @@ module protocol_core #(
             if (pop) tx_head <= tx_head + 1'b1;
             tx_count <= tx_count + (push ? write_count : 3'd0) - {2'b0, pop};
         end
+    end
+    wire atx_abort=stopping || (running && (exec_fault!=0 || opcode==0)) ||
+        (accept && (command==START || command==CLEAR || command==TX_CONFIG_COMMIT || command==TX_DISABLE));
+    wire atx_enqueue=execute && atx_escape && atx_kind!=3 && atx_instruction_ready;
+    wire [7:0] atx_byte=atx_kind==2 ? word[15:8] : atx_kind==1 ? rx_shift : tx_shift;
+    wire [2:0] atx_push_count=atx_configured && host_tx_push ? write_count : atx_enqueue ? 3'd1 : 3'd0;
+    generate if(ENABLE_AUTONOMOUS_TX!=0 && ENABLE_PACKED_SERIAL!=0) begin : independent_tx
+      autonomous_tx sender(.clk(clk),.rst_n(rst_n),.enable(atx_configured && running),.abort(atx_abort),
+        .width(atx_width),.parity(atx_parity),.two_stop(atx_two_stop),.msb(atx_msb),.idle_level(atx_idle),
+        .bit_ticks(atx_ticks),.gap(atx_gap),.push_count(atx_push_count),
+        .push_bytes(host_tx_push ? tx_bytes : {atx_byte,24'd0}),.free_after_advance(atx_free),
+        .count(atx_count),.busy(atx_busy),.drain_ready(atx_drain),.level(atx_level));
+    end else begin : no_independent_tx
+      assign atx_free=0;assign atx_count=0;assign atx_busy=0;assign atx_drain=1;assign atx_level=1;
+    end endgenerate
+    always @(posedge clk or negedge rst_n) begin
+      if(!rst_n) begin
+        atx_selected<=0;atx_owner<=0;atx_msb<=0;atx_idle<=1;atx_two_stop<=0;
+        atx_pin<=0;atx_width<=8;atx_parity<=0;atx_stage<=0;atx_header<=0;atx_timing<=0;
+        atx_ticks<=0;atx_gap<=0;atx_timeout<=0;atx_wait<=0;
+      end else begin
+        if(atx_abort) atx_wait<=0;
+        else if(execute && atx_escape) begin
+          if(atx_instruction_ready) atx_wait<=0;
+          else if(atx_timeout!=0) atx_wait<=(atx_wait==0 ? atx_timeout : atx_wait)-1'b1;
+        end
+        if(accept) case(command)
+          TX_CONFIG_HEAD: begin atx_header<=payload;atx_stage<=1;end
+          TX_CONFIG_TIMING: begin atx_timing<=payload;atx_stage<=2;end
+          TX_CONFIG_COMMIT: begin
+            atx_selected<=1;atx_pin<=atx_header[18:16];atx_owner<=atx_header[19];
+            atx_msb<=atx_header[20];atx_idle<=atx_header[21];atx_two_stop<=atx_header[22];
+            atx_width<=atx_header[11:8];atx_parity<=atx_header[1:0];
+            atx_ticks<=staged_ticks;atx_gap<=staged_gap;atx_timeout<={payload[7:0],payload[15:8]};atx_stage<=0;
+          end
+          TX_DISABLE: begin atx_selected<=0;atx_stage<=0;end
+          STOP,CLEAR: atx_stage<=0;
+          default: ;
+        endcase
+      end
     end
     // Payload RAM has a single synchronous write port and no bulk reset.
     always @(posedge clk)
@@ -540,7 +636,9 @@ module protocol_core #(
                 end
                 13: pc <= branch_taken ? target : pc + 1'b1;
                 14: begin
-                    if (byte_op) begin
+                    if(atx_escape) begin
+                        if(atx_instruction_ready) pc<=pc+1'b1;
+                    end else if (byte_op) begin
                         pc<=pc+1'b1;
                         case(byte_kind)
                             1,2,6: if (byte_branch) pc<=packet_target;

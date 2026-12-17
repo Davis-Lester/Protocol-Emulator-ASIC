@@ -25,6 +25,8 @@ def load(exchange, words, *, half_period, fifo_timeout, open_drain=0, packet_tim
                            for word in words)
     if needs_autonomous and not features & 2:
         raise OSError("Autonomous timed receive capability is unavailable")
+    if any(word&0xF000FF==0xE0006A for word in words) and not features&16:
+        raise OSError('Autonomous TX capability is unavailable')
     needs_byte = any(word & 0xF000FF == 0xE0005A for word in words)
     if needs_byte and features & 15 != 15:
         raise OSError('Byte/CRC operations capability is unavailable')

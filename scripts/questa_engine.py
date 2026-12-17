@@ -23,7 +23,7 @@ def main():
     directory = Path(tempfile.mkdtemp(prefix="questa-engine-", dir=runs))
     print(f"Run directory: {directory}", flush=True)
     rtl = [ROOT / "src" / name for name in (
-        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "timed_rx.v",
+        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "autonomous_tx.v", "timed_rx.v",
         "usb_hid_device.v", "usb_ls_device.v", "usb_ls_rx.v", "usb_ls_tx.v", "usb_report_spi.v",
         "rmii_mac.v", "rmii_packet_spi.v",
     )]

@@ -10,6 +10,10 @@ payload lengths 0..16, autonomous replies and malformed-packet recovery.
 See [the integration review](docs/BYTE_CRC_INTEGRATION.md) for the ISA/model,
 FPGA job 2437 and qualified ASIC/GL source identities.
 
+The opt-in autonomous transmitter (`ENABLE_AUTONOMOUS_TX=1`) supports owned
+byte queues and a 45-word CRC16 program. See [the RTL verification record](docs/AUTONOMOUS_TX_RTL.md).
+It is disabled by default and has no new physical/board qualification.
+
 ## Run the pin tests
 
 From the repository root on Windows:

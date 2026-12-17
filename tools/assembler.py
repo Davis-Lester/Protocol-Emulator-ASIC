@@ -10,6 +10,7 @@ import re
 import sys
 
 from tools.isa_v2 import SerialWord, branch_rx
+from tools.tx_ops import TX_NAMES,TX_TAG,encode_tx,decode_tx
 from tools.byte_ops import BYTE_NAMES, BYTE_ARGS, BYTE_TARGETS, BYTE_TAG, encode_byte, decode_byte
 
 
@@ -54,6 +55,9 @@ def _integer(token, field, labels):
 
 
 def _assemble_v2(mnemonic, args, labels, size):
+    if mnemonic in TX_NAMES:
+        if len(args)!=(1 if mnemonic=='TX_IMM' else 0):raise AssemblyError('Invalid TX operand count')
+        return encode_tx(mnemonic,_integer(args[0],'value',labels) if args else 0)
     if mnemonic in BYTE_NAMES:
         if len(args)!=(1 if mnemonic in BYTE_ARGS else 0):
             raise AssemblyError(f"{mnemonic}: invalid operand count")
@@ -125,7 +129,11 @@ def disassemble(words, *, isa=1):
         if not 0 <= word <= 0xFFFFFF:
             raise AssemblyError(f"instruction {word} is outside 24 bits")
         opcode, operand = word >> 20, word & 0xFFFFF
-        if isa == 2 and word & 0xF000FF == BYTE_TAG:
+        if isa==2 and word&0xF000FF==TX_TAG:
+            try:name,arg=decode_tx(word)
+            except ValueError as exc:raise AssemblyError(str(exc)) from exc
+            lines.append(name+(f' {arg}' if name=='TX_IMM' else ''))
+        elif isa == 2 and word & 0xF000FF == BYTE_TAG:
             try:name,arg=decode_byte(word)
             except ValueError as exc:raise AssemblyError(str(exc)) from exc
             lines.append(name+(f" {arg}" if name in BYTE_ARGS else ""))
@@ -188,7 +196,7 @@ def assemble(source, *, isa=1):
     words = []
     for line_number, mnemonic, args in instructions:
         try:
-            if isa == 2 and (mnemonic in BYTE_NAMES or mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX", "XOR_RX_IMM", "BR_TX_RX", "RX_OR", "RX_OR_IDLE", "RX_DISCARD")):
+            if isa == 2 and (mnemonic in TX_NAMES or mnemonic in BYTE_NAMES or mnemonic in ("SERIAL", "BRRX", "BRPARITY", "GET_TIMED_RX", "MOV_RX_TX", "XOR_RX_IMM", "BR_TX_RX", "RX_OR", "RX_OR_IDLE", "RX_DISCARD")):
                 words.append(_assemble_v2(mnemonic, args, labels, len(instructions)))
                 continue
             if mnemonic not in FORMS:

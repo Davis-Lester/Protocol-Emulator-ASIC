@@ -1,0 +1,62 @@
+`default_nettype none
+// Dedicated snapshot FIFO and integer-period frame serializer.
+module autonomous_tx (
+ input wire clk,rst_n,enable,abort,
+ input wire [3:0] width,
+ input wire [1:0] parity,
+ input wire two_stop,msb,idle_level,
+ input wire [15:0] bit_ticks,gap,
+ input wire [2:0] push_count,input wire [31:0] push_bytes,
+ output wire [5:0] free_after_advance,output reg [5:0] count,
+ output reg busy,output wire drain_ready,output wire level
+);
+ reg [7:0] fifo[0:31];
+ reg [4:0] head,tail;
+ reg [7:0] data;
+ reg [3:0] slot;
+ reg [15:0] left,gap_left;
+ wire [3:0] last_slot=width+{3'd0,parity!=0}+(two_stop?4'd2:4'd1);
+ wire finish=busy && left==1 && slot==last_slot;
+ wire ready=(!busy && gap_left<=1) || (finish && gap==0);
+ wire advance_pop=enable && count!=0 && ready;
+ wire pop=advance_pop && !abort;
+ assign free_after_advance=6'd32-count+{5'd0,advance_pop};
+ assign drain_ready=count==0 && (!busy || finish);
+ wire [3:0] selected_bit=msb ? width-slot : slot-4'd1;
+ reg logical_level;
+ reg [7:0] data_mask;
+ always @* begin
+   data_mask=8'hff >> (4'd8-width);
+   if (!busy) logical_level=1;
+   else if (slot==0) logical_level=0;
+   else if (slot<=width) logical_level=data[selected_bit[2:0]];
+   else if (parity!=0 && slot==width+1) logical_level=(^(data & data_mask)) ^ (parity==2);
+   else logical_level=1;
+ end
+ assign level=(busy ? logical_level : 1'b1) ^ !idle_level;
+ genvar i;
+ generate for(i=0;i<32;i=i+1) begin : write_slot
+   localparam [4:0] INDEX=i;
+   wire [4:0] offset=INDEX-tail;
+   always @(posedge clk)
+     if (enable && !abort && {1'b0,offset}<{3'd0,push_count})
+       fifo[i]<=push_bytes[31-(offset*8) -: 8];
+ end endgenerate
+ always @(posedge clk or negedge rst_n) begin
+   if(!rst_n) begin head<=0;tail<=0;count<=0;busy<=0;data<=0;slot<=0;left<=0;gap_left<=0;end
+   else if(!enable || abort) begin head<=0;tail<=0;count<=0;busy<=0;slot<=0;left<=0;gap_left<=0;end
+   else begin
+     count<=count+{3'd0,push_count}-{5'd0,pop};
+     if(push_count!=0) tail<=tail+{2'd0,push_count};
+     if(busy) begin
+       if(left==1) begin
+         if(finish) begin busy<=0;gap_left<=gap;end
+         else begin slot<=slot+1'b1;left<=bit_ticks;end
+       end else left<=left-1'b1;
+     end else if(gap_left!=0) gap_left<=gap_left-1'b1;
+     if(pop) begin
+       head<=head+1'b1;data<=fifo[head];slot<=0;left<=bit_ticks;busy<=1;gap_left<=0;
+     end
+   end
+ end
+endmodule

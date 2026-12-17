@@ -1,5 +1,9 @@
 # Configurable autonomous TX and byte enqueue — model-only contract
 
+Current implementation status: opt-in RTL and public tools are documented in
+[AUTONOMOUS_TX_RTL.md](AUTONOMOUS_TX_RTL.md). The original model-stage contract
+and evidence below remain the reference for semantics.
+
 This proposal extends the isolated duplex study at 420e3b2. It advances reusable
 programmable serial behavior by separating frame timing from packet parsing.
 No production assembler, RTL, FPGA source, timing constraint or CI flow changes.
