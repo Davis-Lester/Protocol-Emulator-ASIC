@@ -1889,3 +1889,44 @@ See BYTE_PACKET_GL_REVIEW.md for evidence, commands, hashes and limitations.
 Infrastructure/diff checks pass. Local Codex owns this isolated harness
 repair and local verification; official CI owns subsequent qualification.
 AI assistance contributions are documented in the review. No FPGA changes.
+
+## GL timeout diagnosis and isolated matrix, 2026-12-17
+
+Local Codex owns codex/gl-shards, based on 6800afc, under the user's explicit
+request to split GL checks and reuse the successful GDS. Source RTL, physical
+config and info.yaml are unchanged. No new GDS or KV260 run is started.
+Official GDS, precheck and fanout pass in run 49908870651. GL reaches the
+six-hour limit after successful compilation and cocotb startup. Authenticated
+log inspection was authorized for this log only. No assertion failure was
+emitted. Completed waveform blocks reach 153.667825 ms of the known
+192.484303054 ms suite, demonstrating simulation progress rather than a
+startup stall. The unfinalized global FST end time is not used as evidence.
+
+The new reusable workflow partitions all checks into 23 jobs, including five
+USB scenarios and six CRC groups totaling 383 reply bytes. Each shard
+elaborates one DUT, omits full-hierarchy waveform dumping, retains assertion
+checks and independent scoreboards, and uploads separate results/logs and
+netlist identity. The original full regression remains available. See
+GL_SHARDS.md for the complete coverage map and GL_SHARDS_RESULTS.json for
+reviewed verification evidence and limits.
+
+A push to codex/gl-shards reuses tt_submission from run 49908870651 and skips
+fresh GDS. Downloads are isolated from the checkout. The guard rejects
+changed or new physical inputs and wrong PDK identity. The standard GDS
+workflow invokes the same matrix on its own artifact for future builds.
+Official IHP CMOS5L /8x4 physical flow remains authoritative. CI uses the
+same Icarus 13.0, pinned PDK and cocotb version as the official GL action.
+Local Questa checks are serialized because of the one-session license.
+CI matrix completion/runtime remain unverified until the user pushes.
+Local Codex owns testbench/CI changes and local verification; GitHub CI owns
+the next matrix execution. AI assistance contributions are in GL_SHARDS.md.
+
+Final local verification passes all 23 routed functional shards, retaining
+383 CRC reply bytes and 10,745 USB trace words. The default full RTL entry
+point also passes, zero compile/simulation errors or warnings. Icarus 13
+compiles representative engine/USB/CRC GL configurations and completes CRC
+shard 20 RTL simulation with 81 bytes through the external start/done
+interface. All 117 software/model tests, artifact guard positive/negative
+checks, actionlint workflow checks and infrastructure/diff checks pass.
+CI matrix wall time/completion remains pending push. Exact commands, tools,
+input/log hashes and reviewed limitations are in GL_SHARDS_RESULTS.json.

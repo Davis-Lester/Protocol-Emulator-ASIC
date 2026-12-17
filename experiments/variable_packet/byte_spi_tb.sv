@@ -131,12 +131,36 @@ module byte_spi_tb;
         for(i=0;i<59;i++)host(3,3,{8'd0,image[i]},2,0);
         host(4,0,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);
         monitor=1;host(6,0,0,2,0);
+`ifndef GL_SHARD
         for(i=0;i<=16;i++)begin offer(i);drained();end
+`else
+        if (`GL_SHARD==20) for(i=0;i<=8;i++)begin offer(i);drained();end
+        if (`GL_SHARD==21) for(i=9;i<=16;i++)begin offer(i);drained();end
+`endif
+`ifdef GL_SHARD
+        if (`GL_SHARD==22) begin
+`endif
         offer(3,1);clocks(8000);offer(3);drained();
         offer(3,2);clocks(8000);offer(3);drained();
+`ifdef GL_SHARD
+        end
+        if (`GL_SHARD==23) begin
+`endif
         for(i=0;i<8;i++)begin offer(3,0,i);clocks(8000);offer(3);drained();end
+`ifdef GL_SHARD
+        end
+        if (`GL_SHARD==24) begin
+`endif
         for(i=1;i<8;i++)begin offer(3,0,-1,i);clocks(8000);offer(3);drained();end
+`ifdef GL_SHARD
+        end
+        if (`GL_SHARD==22) begin
+`endif
         uart_byte(8'ha5);uart_byte(1);uart_byte(255);clocks(8000);offer(0);drained();
+`ifdef GL_SHARD
+        end
+        if (`GL_SHARD==25) begin
+`endif
         host(1,0,0,2,0);host(15,0,0,3,64'h000100);
         if(uio_oe!=0)$fatal(1,"STOP pin release");
         host(9,0,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);host(6,0,0,2,0);
@@ -146,6 +170,19 @@ module byte_spi_tb;
         if(uio_oe!=0)$fatal(1,"deselection pin release");
         ena=1;rst_n=0;clocks(4);rst_n=1;clocks(8);
         host(12,0,0,4,64'h0002010f);host(6,0,0,2,64'h0300);
+`ifdef GL_SHARD
+        end
+`endif
+`ifdef GL_SHARD
+        case (`GL_SHARD)
+          20: if(received!=81) $fatal(1,"CRC length-low count");
+          21: if(received!=140) $fatal(1,"CRC length-high count");
+          22: if(received!=21) $fatal(1,"CRC integrity count");
+          23: if(received!=64) $fatal(1,"CRC stop count");
+          24: if(received!=56) $fatal(1,"CRC truncation count");
+          25: if(received!=21) $fatal(1,"CRC abort count");
+        endcase
+`endif
         $display("PASS byte SPI 59-word loading, lengths 0..16, %0d checked reply bytes, CRC/framing/truncation recovery, STOP/reset/deselection",received);
 `ifdef BYTE_SPI_EMBEDDED
         done=1;

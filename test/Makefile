@@ -1,3 +1,8 @@
+# Separate compiled images are essential when selecting a GL shard.
+ifneq ($(SHARD),)
+COMPILE_ARGS += -DGL_SHARD=$(SHARD)
+export GL_SHARD := $(SHARD)
+endif
 # Makefile
 # See https://docs.cocotb.org/en/stable/quickstart.html for more info
 
@@ -19,7 +24,7 @@ VERILOG_SOURCES += $(addprefix $(SRC_DIR)/,$(PROJECT_SOURCES))
 else
 
 # Gate level simulation:
-SIM_BUILD				= sim_build/gl
+SIM_BUILD = sim_build/gl$(if $(SHARD),-$(SHARD))
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DSIM

@@ -217,23 +217,8 @@ endtask
 
 integer i;
 reg discard_bit;
-initial begin
-    clk = 0;
-    rst_n = 0;
-    ena = 0;
-    ui_in = 4;
-    uio_in = 0;
-`ifndef QUESTA_STANDALONE
-    wait (start_tests);
-`endif
-`ifdef PACKED_PIN_ONLY
-    run_packed_serial;
-`elsif PACKET_PIN_ONLY
-    run_packet_reply;
-`elsif TIMED_RX_PIN_ONLY
-    run_timed_rx;
-    run_autonomous_rx;
-`else
+task run_engine_baseline;
+    begin
     run_mode_latching;
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
@@ -431,6 +416,48 @@ initial begin
     release_host;
     command(8'h0b,1,1,6);
     $display("FIFO BURST PIN CHECKS PASSED");
+    end
+endtask
+
+initial begin
+    clk = 0;
+    rst_n = 0;
+    ena = 0;
+    ui_in = 4;
+    uio_in = 0;
+`ifndef QUESTA_STANDALONE
+    wait (start_tests);
+`endif
+`ifdef GL_SHARD
+    if (`GL_SHARD < 20) reset_chip;
+    case (`GL_SHARD)
+        0: run_engine_baseline;
+        1: run_spi_controller;
+        2: run_i2c_controller;
+        3: run_jtag_controller;
+        4: run_ps2_keyboard;
+        5: run_ps2_echo;
+        6: run_swd_dpidr;
+        7: run_packed_serial;
+        8: run_timed_rx;
+        9: run_autonomous_rx;
+        10: run_packet_reply;
+        11: run_rmii;
+        12,13,14,15,16: run_usb_hid;
+        20,21,22,23,24,25: begin end
+        default: $fatal(1,"Invalid GL shard");
+    endcase
+    wait(byte_packet_done);
+    $display("GL SHARD %0d PASSED at %0t", `GL_SHARD, $time);
+`elsif PACKED_PIN_ONLY
+    run_packed_serial;
+`elsif PACKET_PIN_ONLY
+    run_packet_reply;
+`elsif TIMED_RX_PIN_ONLY
+    run_timed_rx;
+    run_autonomous_rx;
+`else
+    run_engine_baseline;
     run_spi_controller;
     run_i2c_controller;
     run_jtag_controller;
