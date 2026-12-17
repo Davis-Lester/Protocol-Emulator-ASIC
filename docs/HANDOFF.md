@@ -2110,3 +2110,37 @@ STOP/reset/abort contracts before RTL. A second context and cooperative
 scheduler remain alternatives requiring separate proofs. AI assistance
 implemented the private models/tests, analyzed results and wrote the review.
 Server execution ownership is unchanged. Nothing was pushed remotely.
+
+## Encoded configurable autonomous TX proposal
+
+Local Codex owns isolated codex/autonomous-tx-model based on duplex-study
+420e3b2. Private E...6A operations TX_PUT, TX_RX, TX_IMM and TX_DRAIN have
+validated encodings, reserved-bit rejection and old-decoder rejection.
+A versioned ten-byte configuration covers pin, engine/host producer, data
+width, parity, bit order, idle polarity, stop bits, integer period, gap and
+wait timeout. There is no allocated production host command or RTL support.
+
+The model defines exclusive pin/queue ownership, atomic host bursts, byte
+snapshots, pre-edge dequeue/no empty bypass, full-queue stall, timeout and
+explicit drain. STOP/HALT/fault abort and release TX; reset/deselection also
+clear configuration. Config survives STOP/CLEAR for restart. Tests verify
+abort priority at framing phases, full replacement, host ownership, framing
+modes and legacy behavior when unconfigured.
+
+The real encoded CRC16 image is 45 words /135 bytes, leaving 19 words free,
+SHA256 845694e93b707ac355e4e4d2c209e5caa14ffce95f7ba861bd8f97f543fe64f5.
+It passes 39 packet workloads, including all lengths, 32 maximum-length
+packets (672 reply bytes, RX peak 1, TX peak 20), mixed traffic, corruption,
+framing/truncation recovery and an independent bad-delimiter negative
+control. Ten new contract tests and the complete 132-test software suite
+pass. All 4,096 escape operand patterns and 96 framing combinations were
+checked. This is software verification, without hardware timing/area proof.
+
+AUTONOMOUS_TX_SPEC.md and AUTONOMOUS_TX_MODEL_RESULTS.json contain the exact
+contract, commands, input/artifact hashes and limits. The production
+assembler/model/RTL, FPGA files and constraints are unchanged. No RTL,
+synthesis, GDS, Vivado or KV260 execution and no remote push occurred.
+The next implementation requires production host/capability integration,
+RTL equivalence and measured area/timing before physical/board execution.
+AI assistance implemented and reviewed the private spec, model, encoding,
+tests and report. Server execution ownership remains unchanged.

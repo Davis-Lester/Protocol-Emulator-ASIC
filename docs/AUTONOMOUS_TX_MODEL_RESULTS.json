@@ -1,0 +1,522 @@
+{
+  "result": "PASS",
+  "model_only": true,
+  "source_commit": "420e3b274bee4413a4cfa268dc780e9058fd039c",
+  "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "cases": {
+    "length_0": {
+      "requests_replied": 1,
+      "reply_bytes": 5,
+      "rx_peak": 1,
+      "tx_peak": 4,
+      "enqueue_stall_cycles": 0,
+      "cycles": 53720,
+      "first_reply_starts": [
+        8641
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_1": {
+      "requests_replied": 1,
+      "reply_bytes": 6,
+      "rx_peak": 1,
+      "tx_peak": 5,
+      "enqueue_stall_cycles": 0,
+      "cycles": 55460,
+      "first_reply_starts": [
+        10381
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_2": {
+      "requests_replied": 1,
+      "reply_bytes": 7,
+      "rx_peak": 1,
+      "tx_peak": 6,
+      "enqueue_stall_cycles": 0,
+      "cycles": 57200,
+      "first_reply_starts": [
+        12121
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_3": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 58940,
+      "first_reply_starts": [
+        13861
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_4": {
+      "requests_replied": 1,
+      "reply_bytes": 9,
+      "rx_peak": 1,
+      "tx_peak": 8,
+      "enqueue_stall_cycles": 0,
+      "cycles": 60680,
+      "first_reply_starts": [
+        15601
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_5": {
+      "requests_replied": 1,
+      "reply_bytes": 10,
+      "rx_peak": 1,
+      "tx_peak": 9,
+      "enqueue_stall_cycles": 0,
+      "cycles": 62420,
+      "first_reply_starts": [
+        17341
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_6": {
+      "requests_replied": 1,
+      "reply_bytes": 11,
+      "rx_peak": 1,
+      "tx_peak": 10,
+      "enqueue_stall_cycles": 0,
+      "cycles": 64160,
+      "first_reply_starts": [
+        19081
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_7": {
+      "requests_replied": 1,
+      "reply_bytes": 12,
+      "rx_peak": 1,
+      "tx_peak": 11,
+      "enqueue_stall_cycles": 0,
+      "cycles": 65900,
+      "first_reply_starts": [
+        20821
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_8": {
+      "requests_replied": 1,
+      "reply_bytes": 13,
+      "rx_peak": 1,
+      "tx_peak": 12,
+      "enqueue_stall_cycles": 0,
+      "cycles": 67640,
+      "first_reply_starts": [
+        22561
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_9": {
+      "requests_replied": 1,
+      "reply_bytes": 14,
+      "rx_peak": 1,
+      "tx_peak": 13,
+      "enqueue_stall_cycles": 0,
+      "cycles": 69380,
+      "first_reply_starts": [
+        24301
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_10": {
+      "requests_replied": 1,
+      "reply_bytes": 15,
+      "rx_peak": 1,
+      "tx_peak": 14,
+      "enqueue_stall_cycles": 0,
+      "cycles": 71120,
+      "first_reply_starts": [
+        26041
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_11": {
+      "requests_replied": 1,
+      "reply_bytes": 16,
+      "rx_peak": 1,
+      "tx_peak": 15,
+      "enqueue_stall_cycles": 0,
+      "cycles": 72860,
+      "first_reply_starts": [
+        27781
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_12": {
+      "requests_replied": 1,
+      "reply_bytes": 17,
+      "rx_peak": 1,
+      "tx_peak": 16,
+      "enqueue_stall_cycles": 0,
+      "cycles": 74600,
+      "first_reply_starts": [
+        29521
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_13": {
+      "requests_replied": 1,
+      "reply_bytes": 18,
+      "rx_peak": 1,
+      "tx_peak": 17,
+      "enqueue_stall_cycles": 0,
+      "cycles": 76340,
+      "first_reply_starts": [
+        31261
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_14": {
+      "requests_replied": 1,
+      "reply_bytes": 19,
+      "rx_peak": 1,
+      "tx_peak": 18,
+      "enqueue_stall_cycles": 0,
+      "cycles": 78080,
+      "first_reply_starts": [
+        33001
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_15": {
+      "requests_replied": 1,
+      "reply_bytes": 20,
+      "rx_peak": 1,
+      "tx_peak": 19,
+      "enqueue_stall_cycles": 0,
+      "cycles": 79820,
+      "first_reply_starts": [
+        34741
+      ],
+      "host_operations_during_run": 0
+    },
+    "length_16": {
+      "requests_replied": 1,
+      "reply_bytes": 21,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 81560,
+      "first_reply_starts": [
+        36481
+      ],
+      "host_operations_during_run": 0
+    },
+    "stream_32_maximum": {
+      "requests_replied": 32,
+      "reply_bytes": 672,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 1214300,
+      "first_reply_starts": [
+        36481
+      ],
+      "host_operations_during_run": 0
+    },
+    "mixed": {
+      "requests_replied": 6,
+      "reply_bytes": 78,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 180740,
+      "first_reply_starts": [
+        8641
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_crc_-1": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_crc_-2": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_0": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_1": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_2": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_3": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_4": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_5": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_6": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "bad_stop_7": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 80860,
+      "first_reply_starts": [
+        35781
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_1": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 68680,
+      "first_reply_starts": [
+        23601
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_2": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 70420,
+      "first_reply_starts": [
+        25341
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_3": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 72160,
+      "first_reply_starts": [
+        27081
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_4": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 73900,
+      "first_reply_starts": [
+        28821
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_5": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 75640,
+      "first_reply_starts": [
+        30561
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_6": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 77380,
+      "first_reply_starts": [
+        32301
+      ],
+      "host_operations_during_run": 0
+    },
+    "truncated_7": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 79120,
+      "first_reply_starts": [
+        34041
+      ],
+      "host_operations_during_run": 0
+    },
+    "reject_2_0": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 75640,
+      "first_reply_starts": [
+        30561
+      ],
+      "host_operations_during_run": 0
+    },
+    "reject_1_17": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 75640,
+      "first_reply_starts": [
+        30561
+      ],
+      "host_operations_during_run": 0
+    },
+    "reject_1_255": {
+      "requests_replied": 1,
+      "reply_bytes": 8,
+      "rx_peak": 1,
+      "tx_peak": 7,
+      "enqueue_stall_cycles": 0,
+      "cycles": 75640,
+      "first_reply_starts": [
+        30561
+      ],
+      "host_operations_during_run": 0
+    }
+  },
+  "program": {
+    "words": 45,
+    "bytes": 135,
+    "free_words": 19,
+    "image_sha256": "845694e93b707ac355e4e4d2c209e5caa14ffce95f7ba861bd8f97f543fe64f5"
+  },
+  "negative_control": "PASS independent UART oracle rejects wrong delimiter",
+  "configuration_record_hex": "01290800ae0000000000",
+  "capability_bit_proposal": 16,
+  "source_sha256": {
+    "experiments\\autonomous_tx\\crc16_reply.asm": "0d32e65abca13f0e3eaa27388ca0ee0fe7009032bf4d5e3c2cd2c6e25c6863e5",
+    "experiments\\autonomous_tx\\model.py": "6ffb0b30557225a0b63e84da05d4112ec68ada2f91a2aa08542349c99671d5a0",
+    "experiments\\autonomous_tx\\verify.py": "1b593b183cfc6818884fd7bd0c9550c8aa2af9c648489c2cdae7a51eb325d3e1",
+    "experiments\\variable_packet\\byte_isa.py": "10724ec0d7fbac3a665ebf68dbdbc41fade8308e864d5dbc0077193d0539f175",
+    "experiments\\duplex\\study.py": "e54f087edbc314f6adbf75f548591c7cbdf7394b5c315f987962a8fb0b2e2f87",
+    "model\\engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553",
+    "tools\\assembler.py": "64abec760032625091f2e1edfb30efaa3e45d67c085670898bd00d1a8baa0cc4",
+    "verification\\test_autonomous_tx_model.py": "352ce304f38d43be5be34a72d6f3aec086582e3d2d262d3de7d5d11709ff0cde"
+  },
+  "commands": [
+    {
+      "command": "python -B -m experiments.autonomous_tx.verify",
+      "exit": 0,
+      "parsed_result": "39 packet workloads plus independent negative control PASS"
+    },
+    {
+      "command": "python -B -m unittest verification.test_autonomous_tx_model",
+      "exit": 0,
+      "parsed_result": "10 contract test methods PASS"
+    },
+    {
+      "command": "python -B scripts/workflow.py test-model",
+      "exit": 0,
+      "parsed_result": "132 software tests PASS"
+    }
+  ],
+  "artifacts_sha256": {
+    "runs\\autonomous-tx\\results.json": "bdd759bae50fdf8b78d51c558494143ac9b9f80e6fe46c3ed926088b8069c9fc",
+    "runs\\autonomous-tx\\crc16.hex": "3b300c3c25e2cc4da893667ea3b12559f0072d292dc711c6476e66bd89fb08f0",
+    "runs\\autonomous-tx\\crc16.disasm": "e7a281c27e1eb0fdf3b97d65b04fb40f0bd0a138e2b88a5f8abd655dcf815bfa",
+    "runs\\autonomous-tx\\software-tests.log": "f2b52a0a955fe4c7b36835b6e691f482354448d6fc1687156e840872f0772c8c",
+    "runs\\autonomous-tx\\software-tests-initial-failure.log": "772bb78ed781cc8e6a9fc4e2b30b34e1161c94b08fc0fd1d87d1a89f9a74cbd1"
+  },
+  "scope": "Private proposal and cycle model only; production ISA/RTL/host commands unchanged",
+  "trial_note": "An initial host-stream test used default 174-cycle bits with an 81-cycle expectation; fixture corrected to four-cycle bits. Final full suite passes; original failed log retained."
+}
