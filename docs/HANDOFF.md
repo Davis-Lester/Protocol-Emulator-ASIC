@@ -406,7 +406,7 @@ The archive preserves physical step COMMANDS and detailed reports.
 
 The routed netlist, OASIS layout and final metrics are byte-identical to
 the reviewed UART RX slew-repair artifacts. Placed standard-cell area is
-261800 um² and core utilization is 21.6691%. This run exercises the additional
+261800 umÂ² and core utilization is 21.6691%. This run exercises the additional
 SPI programs on that hardware implementation.
 
 Archive hashes, source comparisons, commands and parsed acceptance results
@@ -471,11 +471,11 @@ test_engine_pins passed after 14,564,350 ns, exercising the shared UART RX,
 UART TX and pulse tests. Precheck and gate-level XML have no embedded commit.
 Their association follows the supplied artifact bundle.
 
-Post-global-routing repair ran with the requested 400 µm wire length and
+Post-global-routing repair ran with the requested 400 Âµm wire length and
 20% slew margin. It inserted 175 buffers in 151 long nets. OpenROAD warned
-that the length limit was below its delay-optimal value of 4688 µm.
+that the length limit was below its delay-optimal value of 4688 Âµm.
 The final setup and hold reports above account for the resulting routed design.
-Placed standard-cell area is 261800 µm² and utilization is 21.6691%.
+Placed standard-cell area is 261800 ÂµmÂ² and utilization is 21.6691%.
 All eight protocol-input synchronizer pairs remain intact. The 252 reported
 downstream reset-release paths meet recovery and removal at every corner.
 Worst recovery slack is +45.871578 ns and removal slack is +0.250429 ns.
@@ -488,7 +488,7 @@ The UART RX branch is ready for integration review.
 
 ### Repair diagnosis
 
-The final DEF from RX run 44849276133 shows 685.44 µm of metal between
+The final DEF from RX run 44849276133 shows 685.44 Âµm of metal between
 NOR4 output `_07127_/Y` and its single buffer load `_07128_/A`. The global
 route guide already shows the detour to the left edge. The placement repair
 loaded all three timing corners, but the flow skipped design repair after
@@ -496,7 +496,7 @@ global routing. The slow-corner report shows 3.382752 ns at the buffer
 input against a 2.507400 ns limit.
 
 Local Codex enabled post-global-routing design repair, set its maximum wire
-length to 400 µm and its slew margin to 20%. A wire following the archived
+length to 400 Âµm and its slew margin to 20%. A wire following the archived
 route exceeds that threshold and is eligible for buffering. The margin gives
 detailed routing and extraction headroom. The final slew checker now covers
 all corners. Its previous corner pattern matched none of the reported names.
@@ -1149,7 +1149,7 @@ direct pin regression using functional models generated from the same Liberty.
 | USB, engine and RMII | 19,190 | 421,598.4444 |
 | Increase | 7,470 | 187,737.0642 |
 
-The 20 ns feasibility configuration keeps the 8×4 allocation and times
+The 20 ns feasibility configuration keeps the 8Ã—4 allocation and times
 the combined top. Both PNR and sign-off SDC use the four RX and three TX
 port delays for a common-clock DP83848I-class PHY. Tcl smoke checks
 verified the script and port arguments. The extra 0.5 ns per bound is a
@@ -1259,7 +1259,7 @@ Local Codex owns this model experiment on local/programmable-serial,
 based on 665617f. A single opt-in decoder ran four SPI modes, a 32-bit
 JTAG DR scan, and SWD reads across all ACK encodings and bad parity.
 The measured win is local control: SWD chose the next phase without
-host traffic and produced the first post-ACK clock in 23–25 modeled
+host traffic and produced the first post-ACK clock in 23â€“25 modeled
 cycles. The packed JTAG scan reduced FIFO traffic from 37 to five
 bytes each way. See the [trial results and cycle contract](../experiments/programmable_serial/README.md).
 Verification is limited to the software model.
@@ -1312,7 +1312,7 @@ Local Codex owns `local/serial-rx-integration`, based on the standalone
 study at `f956a2d`. The Tiny Tapeout top enables independent timed RX and
 exposes profile configuration, status and readback through SPI. The
 existing engine can keep sending while the receiver runs. Typical
-CMOS5L mapping adds 7,307.46 µm², or 4.73% of the packed-enabled core.
+CMOS5L mapping adds 7,307.46 ÂµmÂ², or 4.73% of the packed-enabled core.
 The KV260 UART fixture has an internal loopback check for concurrent
 TX/RX, verified locally in simulation. The existing packed serial
 physical run targets its separate checkpoint. See the
@@ -1335,7 +1335,7 @@ Local Codex owns local/autonomous-rx-assessment from becd4f4. The
 [autonomous RX assessment](AUTONOMOUS_RX_ASSESSMENT.md) records branch
 ancestry, a conflict-free trial merge, proposed FIFO ownership and two
 model-only instructions. Conditional fixed reply and dynamic echo both
-fit in 16 words and start replying 5–6 clocks after RX enqueue. The
+fit in 16 words and start replying 5â€“6 clocks after RX enqueue. The
 public RTL, assembler and hardware qualification apply to their existing
 interfaces. Candidate hardware cost and RTL behavior require evaluation.
 
@@ -1343,7 +1343,7 @@ Local Codex owns local/autonomous-rx-rtl from d6b8124. The
 [autonomous RX implementation](AUTONOMOUS_RX_RTL.md) adds GET_TIMED_RX,
 MOV_RX_TX, capability bit one and stopped-only FIFO ownership. The
 83,471-edge model/RTL comparison and 24,419-cycle packed regression
-passed locally. Typical mapped core area increases by 2,474.77 µm².
+passed locally. Typical mapped core area increases by 2,474.77 ÂµmÂ².
 Board and routed ASIC qualification are pending.
 
 Local Codex prepared local/kv260-autonomous-rx from 40c9e3d with an
@@ -1360,7 +1360,7 @@ STOP/CLEAR/reload recoveries without reset. Nominal long streams passed
 10,000 echoes. The unconditional echo loop sustained a tested 2,000-frame
 stream with three-clock gaps, while back-to-back requests eventually
 overflowed. Gapped timing trials passed nine sampled baud offsets from
-−3.867% to +4.192%; faster +6.422% input produced undetected data errors.
+âˆ’3.867% to +4.192%; faster +6.422% input produced undetected data errors.
 This evidence is behavioral RTL simulation. The production sources
 match the GDS candidate and require their own physical review.
 
@@ -1434,7 +1434,7 @@ local synthesis and behavioral execution. The user will push and run the
 official GDS flow. The top enables packet operations; the core default stays
 off. Shared official RTL/GL packet regression passes locally; 111 Python
 tests and structure checks pass. Typical CMOS5L core mapping increases
-area by 2,661.3468 µm² (1.6197%), cells by 163 and register bits by 16.
+area by 2,661.3468 ÂµmÂ² (1.6197%), cells by 163 and register bits by 16.
 Generic logic depth increases 66 to 69; routed timing remains unmeasured.
 See PACKET_PHYSICAL.md for exact library hashes, logs and push command.
 No remote publication, GDS/GL job, FPGA build or KV260 run was performed.
@@ -2172,3 +2172,13 @@ execution occurred. Older physical/board evidence does not qualify this
 new feature. Independent review and measured synthesis cost/timing precede
 any physical execution. Nothing was pushed. AI assistance implemented and
 reviewed RTL/tools/tests and this handoff. Server EDA ownership is unchanged.
+
+## Autonomous TX synthesis comparison ownership
+
+Local Codex owns isolated codex/autonomous-tx-synthesis from verified RTL
+a2c4ee7, under the user's explicit authorization for local synthesis/STA.
+Server ownership of physical EDA and OpenAccess workspaces is unchanged.
+Core and full-chip enabled/disabled comparisons hold every other RTL
+parameter, mapping step, library and timing assumption fixed. No production
+RTL or physical constraints are edited. Results will be recorded after
+inspecting mapping and STA reports. GDS and KV260 remain on hold.
