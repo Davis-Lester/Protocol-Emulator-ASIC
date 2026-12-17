@@ -1942,3 +1942,111 @@ whose GDS, precheck and fanout jobs passed. Qualification applies to that
 production source with the a203360 harness. No merge or hardware run was
 performed. Local Codex reviewed evidence and updated the handoff with AI
 assistance. See GL_SHARDS_CI_RESULTS.json for the artifact record.
+
+
+## Byte/CRC16 KV260 preparation, 2026-12-15
+
+The user authorized KV260 bundle preparation using remaining usage capacity.
+Local Codex owns codex/byte-crc-kv260, isolated from the GDS branch 8f8dbef.
+The fixture and host now exercise the exact 59-word CRC16 image, lengths
+0..16 and malformed/recovery/pressure/baud/reload cases. The same firmware
+accepts command two after SPI reprogramming and restores command one.
+
+Final Verilator/real-host simulation passed 14 scenario executions in
+runs/kv260-packet-p7e6adda, clean mismatches zero, injected mismatches 221/221,
+reply latency 1664 cycles. Reset regression, 116 software tests and
+infrastructure checks passed. Retained clock and MMCM guards passed their
+mocked Tcl tests. Job-2435 clock/reset/MMCM fixes remain in the board build.
+
+The checksum-verified bundle is runs/kv260-byte-crc-src.tar.gz. Transfer,
+fresh-extraction build, headnode submission and collection commands are in
+KV260_BYTE_CRC.md. User owns ECE/Vivado execution and KV260 submission.
+No new FPGA build or physical-board pass is claimed. AI contributions and
+simulation limitations are recorded in KV260_BYTE_CRC_RESULTS.json.
+
+## KV260 job 2436 evidence review, 2026-12-15
+
+Job 2436 on kv260-19 used source c6afc4c094ad54f874197c4fdfca891bc5edd523.
+The collection manifest verifies all 88 archived files. Both actual binary
+hashes match the archived SHA256SUMS and the headnode manifest. The build's
+source-bundle manifest matches the exact locally packaged c6afc4c bundle.
+The executable SHA256 is
+043f9a936a24bd6994431c24c86532578aeda5af96e8a8a1a8aed3441bb9385a.
+Firmware SHA256 is
+8a73fddd3ecb4853d3ab2ec5023da83eda45e2643fcefa502fb6e3fdfc41bb32.
+
+All 14 hardware measurement rows match the Verilator/real-host simulation
+exactly, including elapsed clocks, replies and the 221/221 injected mismatch
+negative control. Clean cases have zero mismatches and fault 00. Measured
+engine clock is 20.022 MHz. Reply latency is 1664 fixture clocks.
+
+Vivado 2025.2.1 reports a fully routed design, build exit zero, WNS +42.106 ns,
+WHS +0.015 ns and pulse slack +2.000 ns. Setup/hold/pulse failing endpoints
+are zero. No unclocked, constant-clock or unconstrained internal endpoints
+are reported. Packet clock period is 49.990 ns with verified clk_pl_0 ancestry.
+Routed DRC and both fresh/routed methodology reports have zero checks.
+LUTAR-1, CLKC-56 and TIMING-2/4 diagnostics are absent. MMCM placement is
+MMCM_X0Y3 with the input driven through BUFG_PS_X0Y85.
+
+Two Designutils 20-1307 critical warnings remain in the implementation log
+for conditional if commands on lines 5 and 9 of packet_physical.xdc. These
+are separate from the cleared reset/MMCM methodology diagnostics. Functional,
+binary identity and routed timing checks pass. Constraint-script warning
+cleanup remains open. Further diagnostics concern board-store inventory,
+IP clock metadata, explicit GPIO wiring, power activity, platform device
+metadata and multiple-clock timing assumptions. No power qualification is
+claimed. The final clock and timing reports were inspected independently of
+those messages. This checkpoint is recorded with the critical warnings visible.
+
+Local Codex owns this evidence review. Full copied evidence is preserved in
+runs/kv260-job-2436-review. Archive/input hashes and parsed acceptance are in
+KV260_JOB_2436_RESULTS.json. ASIC GDS qualification is tracked separately.
+
+## KV260 XDC critical-warning repair prepared, 2026-12-15
+
+Local Codex owns isolated codex/byte-crc-xdc-fix from reviewed 7adeeaf.
+packet_physical.xdc contains only the two declarative physical constraints.
+check_packet_physical.tcl holds object-count and exact-property checks and
+runs before opt_design through an absolute-path Tcl hook, then after routing.
+The existing MMCM_X0Y3 and ANY_CMT_COLUMN constraint values are validated.
+Eight physical guard tests and eight clock/methodology guard tests pass.
+XDC-command and build-hook wiring checks and workflow.py check pass.
+No new Vivado/board result is claimed. The ECE rebuild must clear both
+Designutils 20-1307 critical warnings and preserve timing/DRC/methodology
+acceptance. KV260_XDC_FIX_RESULTS.json records evidence. Updated source
+bundle and commands are in runs/kv260-byte-crc-src.tar.gz and
+KV260_BYTE_CRC.md in this worktree. User executes rebuild and submission.
+
+## KV260 job 2437 verified checkpoint, 2026-12-15
+
+Local Codex reviewed job 2437 on kv260-00, source
+22e98538182abcbe68635a7297f5299d525fcf9f on codex/byte-crc-xdc-fix.
+All 88 archived file hashes verify. Actual executable and firmware hashes
+match both the archived and headnode manifests. The source-bundle manifest
+matches the locally packaged 22e9853 bundle. Both binaries are bit-identical
+to job 2436. Both new physical-constraint hooks printed their PASS markers.
+
+All 14 hardware scenario measurements match simulation exactly, including
+reply counts, latency and elapsed cycles. The negative control detects
+221/221 deliberately corrupted replies. Clean cases have zero mismatches
+and fault 00. Reply latency is 1664 fixture cycles. Engine clock measurement
+is 19.988 MHz.
+
+Vivado 2025.2.1 build 6403652 completes with exit zero and fully routed reports.
+Setup slack is +42.106 ns, hold +0.015 ns and pulse +2.000 ns. All setup,
+hold and pulse failing endpoint counts are zero. No unclocked, constant-clock
+or unconstrained internal endpoints are reported. Packet clock period is
+49.990 ns with verified clk_pl_0 ancestry. Routed DRC plus fresh and routed
+methodology reports have zero checks. LUTAR-1, CLKC-56 and TIMING-2/4 are
+absent from final reports.
+
+Both Designutils 20-1307 critical warnings from job 2436 are gone. A scan
+of all archived .log and .rpt files finds zero critical warnings. The XDC
+conditional-warning issue is closed by this build evidence. Ordinary tool
+and environment messages remain in the full logs, including board metadata
+and power-activity warnings. ASIC GDS qualification is tracked separately.
+
+Full copied evidence is in runs/kv260-job-2437-review. The archive SHA256 is
+667b786df9743a74ae498eb34847c4d3a28f010bc52015ed1b33759e96c6a7c1.
+KV260_JOB_2437_RESULTS.json records input and binary hashes and parsed checks.
+AI assistance performed the evidence review and handoff update.

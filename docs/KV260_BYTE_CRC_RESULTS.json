@@ -1,0 +1,362 @@
+{
+  "source_commit": "8f8dbef08fe0d7bf1cf7ad3cf8b21f5ce0186f04",
+  "input_sha256": {
+    "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "src/protocol_core.v": "c142caa8def27e65dee036e90fc84a2b5df0ca70fb156669333e16df47086a08",
+    "src/protocol_emulator.v": "b993379c545b769b1fb5ea92cc19e27413ea1698ab46bba152f9d6dffda89282",
+    "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "fpga/kv260/kv260_packet.v": "13278ef64cdb2f36430107b126a78c314736ee3c88de31dd1803f32414688ecb",
+    "fpga/kv260/access_probe.cpp": "b117f4fc958aef99325fbb4fdadfdfdc7c1e452c5f99886b149144195d1b2dc4",
+    "fpga/kv260/autonomous_demo.cpp": "5938df055653fb210f5687c2a160555a18b7c0839704df6ec5b551943613e41e",
+    "fpga/kv260/autonomous_images.py": "6582992be83f26d58d96e98c48be2e60c85069a80bfb9c53c2a01e0798190c1c",
+    "fpga/kv260/board.hpp": "ca24d2c58c8d4bf39d811a5c7923f6ee5b5ee32421f238cd7f64c94ac03e684d",
+    "fpga/kv260/build.sh": "7ef146f8ce146552ff59d84653b301b8832b2550e4efe49b3b8e62946d3f6b7e",
+    "fpga/kv260/build.tcl": "6a96520bb127cec1aa7af005e0e33796cb0305cd66c03d2ae5f7080c1ac74e15",
+    "fpga/kv260/build_timed_rx_demo.sh": "355f6999f93f631530b1169010894739fcccf3170f39e057928989ebc4b07f1e",
+    "fpga/kv260/check_packet_clocks.tcl": "b7e60f1c532c0afad3397034846fbc31db59ba9101ff7d852b4e19a60b95f38c",
+    "fpga/kv260/collect.py": "4d34f8d79aa3f9f6e8aaafafbfe0f94aad4f9d7db3ace50c98e9156dd8ab37fe",
+    "fpga/kv260/demo.cpp": "465b96c2d112075c740db2293bc55b663effc7c9f1381cdcd505c33fe10a557b",
+    "fpga/kv260/ece_packet.sh": "c6b515bb3a57bad8d1bc5161fbad33272f53ca84cdb4a4da274ab4b09a3fe7b1",
+    "fpga/kv260/ece_stress.sh": "36a6eb2aa7e45c65c6403cfc0150e5410e4cf1ca4bec60b6288e3f9356f8c840",
+    "fpga/kv260/fifo_echo.asm": "6a22a1cc79a175c74da73d320029b4c2e889ad05581f62ea5fc8cf9aa4296b92",
+    "fpga/kv260/images.py": "b11647f9c822fe9af3a45f958862a362e22def8a943c83c67a6a98ccfb743d45",
+    "fpga/kv260/kv260_autonomous.v": "e8835b0958c00eec96fec968d3a94812772a1e759d9f6e23b365a57662398af2",
+    "fpga/kv260/kv260_packed.v": "bca0f4615fc117018f5a7a9a600a89b7e08c85d6abe1103feda2087989e55b69",
+    "fpga/kv260/kv260_rmii.v": "e602e35da372ff4329d0dad8ac82ec1d52513298451202ed8548a10188ab72b6",
+    "fpga/kv260/kv260_rmii_peer.v": "292c46dd84142c0ff8670cd49fb6b5b831db854a46aa50c2c6b38f74ca44ec32",
+    "fpga/kv260/kv260_stress.v": "6136347d927463309b3f06e60311a95f8072956a7c5f83d86d9bf464366dd8fc",
+    "fpga/kv260/kv260_swd_peer.v": "26c3d0c83784c394d2cf3001618ab7be902dccbf1cdb5abeeda0cd2af53b27cb",
+    "fpga/kv260/kv260_uart.v": "dcdad223ce3b9e65955981c5cc07cde0693d623d9e372fdf7e566df52dc91326",
+    "fpga/kv260/kv260_usb.v": "349bbecb736c62730729ff20b0d7b3a750fbb9e4f158db4480652b363e6e947e",
+    "fpga/kv260/linux_main.cpp": "9295e192ad3ad33141db02e9ae32380ac7c7b2d365b5e0eb0c2a8e35ea6be670",
+    "fpga/kv260/package_packet.py": "51ab3fd99fe50271ec7a35328f2d566a6e6a4383165fb052c71ec96e73c97195",
+    "fpga/kv260/package_stress.py": "8b9831e31ac9278ede0a7c12ddf6b62d7b4bdb1e7753c045ca5d21696b05a201",
+    "fpga/kv260/packed_demo.cpp": "d6a56b0139a6143677f7ef27b97a71ab5b2d5b86d78f21a369e362552f32210e",
+    "fpga/kv260/packed_images.py": "82157ba6da6858ca425cfe2e895769255a6bd2d3aae13eaf15cea3a87897b8d2",
+    "fpga/kv260/packet_demo.cpp": "ec9b89455d63897e17dbc10bcf41225d635f048dc41787882680542231b151e4",
+    "fpga/kv260/packet_physical.xdc": "dc396409f1b55451af42d1d344fca0ffc52e2a05f213e2954764f58b49bb9193",
+    "fpga/kv260/packet_vectors.py": "26394192f1cbd946228648352653b36486b90c5f5fd77a77bb3d9a5a7e7db366",
+    "fpga/kv260/README.md": "27e3d561d55da575cef301b4ef71c83886beb454aa5ae2a2545789a41ee6fe6c",
+    "fpga/kv260/reset_tb.sv": "050a7ee2945e675a90c968128e4910d9b24c1e8834f4051ebdb8573097fd5d8d",
+    "fpga/kv260/rmii_demo.cpp": "7f254e0085648aeed456f1d378f622153194e7281d4577f17c77b5940d45fb44",
+    "fpga/kv260/run_packet.py": "ff2f9638e77d8a6e09593b43b097f04cb29cf0aafc6c0bf807f9f3b15d0d9bab",
+    "fpga/kv260/run_stress.py": "8026a2866f72e8d74d84a6d17581a49b7cd8e8eccc2371d8505f8c3b9a91e540",
+    "fpga/kv260/sim_main.cpp": "6184fa36a7e492af5e7fa6d03863bcfd3ee73e249a038f8b13a07b48a5bbe951",
+    "fpga/kv260/spi.hpp": "ac35cd4f34e5e3a8c9a2e172afb7e1e939434bb6458fdf7b318fdce3321c0bb6",
+    "fpga/kv260/stress_demo.cpp": "c2b094f76f99832e3bda4b741adea4e5ec6766cbcd00a1df08161ebb86457f5b",
+    "fpga/kv260/stress_images.py": "bddc812b738f3a053c4bea7407f95f57b0255567bfd4e7f569c1cad57ef574b5",
+    "fpga/kv260/test_packet_clocks.tcl": "5c5476d3a13fccb9ebffd92f2b0f649db922b9423c3d2dd2c0c552d225726458",
+    "fpga/kv260/test_packet_physical.tcl": "9addb505cbfeac746387f1bc8f6b7bd5efc0a6e33c9fcd95f3e5403176ce81ef",
+    "fpga/kv260/timed_rx_demo.cpp": "43915d81768b876c000225449f279e011622454efaceb2aa3ac94a10fff068bf",
+    "fpga/kv260/usb_demo.cpp": "c47ad6e54ebcdb6b3dca9684ad3e7df867227f2041fbb97f6e3e29c30bd3563c",
+    "fpga/kv260/usb_vectors.py": "ab7ba7d9173514bb124726f94a556b98168a8cfb8180500a5321e1911293455e",
+    "experiments/variable_packet/crc16_reply.asm": "65d73231effa1932fbd88da1aefd608bb4fab7ae85edbb26ce7a533856b6e527",
+    "tools/byte_ops.py": "8f696648497836580db0d537e65514fd4c5ff5d5805d07328c39118208c5b483",
+    "tools/assembler.py": "64abec760032625091f2e1edfb30efaa3e45d67c085670898bd00d1a8baa0cc4",
+    "tools/isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95"
+  },
+  "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+  "pdk": "none; behavioral FPGA fixture",
+  "commands": [
+    {
+      "argv": [
+        "C:\\msys64\\ucrt64\\bin\\python.exe",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_vectors.py",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda"
+      ],
+      "exit_code": 0,
+      "log": "images.log"
+    },
+    {
+      "argv": [
+        "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "verilator.log"
+    },
+    {
+      "argv": [
+        "g++",
+        "--version"
+      ],
+      "exit_code": 0,
+      "log": "compiler.log"
+    },
+    {
+      "argv": [
+        "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+        "--cc",
+        "--top-module",
+        "kv260_packet",
+        "-Wno-fatal",
+        "-I.",
+        "../../src/project.v",
+        "../../src/protocol_core.v",
+        "../../src/protocol_emulator.v",
+        "../../src/protocol_spi.v",
+        "../../src/rmii_mac.v",
+        "../../src/rmii_packet_spi.v",
+        "../../src/timed_rx.v",
+        "../../src/usb_hid_device.v",
+        "../../src/usb_ls_device.v",
+        "../../src/usb_ls_rx.v",
+        "../../src/usb_ls_tx.v",
+        "../../src/usb_report_spi.v",
+        "../../fpga/kv260/kv260_packet.v"
+      ],
+      "exit_code": 0,
+      "log": "elaborate.log"
+    },
+    {
+      "argv": [
+        "g++",
+        "-std=c++17",
+        "-O1",
+        "-Wall",
+        "-Wextra",
+        "-DVL_TIME_CONTEXT",
+        "-DKV260_PACKET",
+        "-I.",
+        "-Iobj_dir",
+        "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+        "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__2.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__3.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__ConstPool_0.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__Syms.cpp",
+        "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+        "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\sim_main.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_demo.cpp",
+        "-lws2_32",
+        "-o",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
+      ],
+      "exit_code": 0,
+      "log": "build.log"
+    },
+    {
+      "argv": [
+        "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+        "--cc",
+        "--main",
+        "--timing",
+        "--top-module",
+        "reset_tb",
+        "--Mdir",
+        "reset_obj",
+        "-Wno-fatal",
+        "../../src/project.v",
+        "../../src/protocol_core.v",
+        "../../src/protocol_emulator.v",
+        "../../src/protocol_spi.v",
+        "../../src/rmii_mac.v",
+        "../../src/rmii_packet_spi.v",
+        "../../src/timed_rx.v",
+        "../../src/usb_hid_device.v",
+        "../../src/usb_ls_device.v",
+        "../../src/usb_ls_rx.v",
+        "../../src/usb_ls_tx.v",
+        "../../src/usb_report_spi.v",
+        "../../fpga/kv260/reset_tb.sv"
+      ],
+      "exit_code": 0,
+      "log": "reset-elaborate.log"
+    },
+    {
+      "argv": [
+        "g++",
+        "-std=c++20",
+        "-O0",
+        "-DVL_TIME_CONTEXT",
+        "-Ireset_obj",
+        "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+        "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__main.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__Syms.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__DepSet_hea120749__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__DepSet_ha8725c9a__0__Slow.cpp",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__Slow.cpp",
+        "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+        "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+        "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+        "-lws2_32",
+        "-o",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
+      ],
+      "exit_code": 0,
+      "log": "reset-build.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
+      ],
+      "exit_code": 0,
+      "log": "reset-simulate.log"
+    },
+    {
+      "argv": [
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
+      ],
+      "exit_code": 0,
+      "log": "simulate.log"
+    }
+  ],
+  "result": "PASS",
+  "cases": 14,
+  "measurements": [
+    {
+      "scenario": 0,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1146107
+    },
+    {
+      "scenario": 0,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1146107
+    },
+    {
+      "scenario": 1,
+      "sent": 32,
+      "replies": 16,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 131162
+    },
+    {
+      "scenario": 2,
+      "sent": 31,
+      "replies": 16,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 185087
+    },
+    {
+      "scenario": 3,
+      "sent": 330,
+      "replies": 120,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1606742
+    },
+    {
+      "scenario": 4,
+      "sent": 567,
+      "replies": 126,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 2077997
+    },
+    {
+      "scenario": 5,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1132907
+    },
+    {
+      "scenario": 6,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1161507
+    },
+    {
+      "scenario": 7,
+      "sent": 153,
+      "replies": 89,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 484812
+    },
+    {
+      "scenario": 8,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 221,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1146107
+    },
+    {
+      "scenario": 10,
+      "sent": 32,
+      "replies": 0,
+      "mismatches": 0,
+      "min_latency": 0,
+      "max_latency": 0,
+      "elapsed_cycles": 0
+    },
+    {
+      "scenario": 9,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1146107
+    },
+    {
+      "scenario": 11,
+      "sent": 32,
+      "replies": 0,
+      "mismatches": 0,
+      "min_latency": 0,
+      "max_latency": 0,
+      "elapsed_cycles": 0
+    },
+    {
+      "scenario": 0,
+      "sent": 221,
+      "replies": 221,
+      "mismatches": 0,
+      "min_latency": 1664,
+      "max_latency": 1664,
+      "elapsed_cycles": 1146107
+    }
+  ],
+  "verification": "Behavioral board fixture and real host executable; no Vivado or physical board run",
+  "raw_run": "runs/kv260-packet-p7e6adda",
+  "note": "Simulation and host/fixture verification only. Later changes to the ECE shell script and documentation do not modify tested RTL or host/vector sources."
+}

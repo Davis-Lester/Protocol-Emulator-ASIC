@@ -109,12 +109,16 @@ proc build {out root profile} {
         set_property PROCESSING_ORDER LATE [get_files $packet_physical]
     }
     set impl [get_runs impl_1]
+    if {$profile eq "packet"} {
+        set_property STEPS.OPT_DESIGN.TCL.PRE [file join $root fpga kv260 check_packet_physical.tcl] $impl
+    }
     set_property STEPS.WRITE_BITSTREAM.ARGS.BIN_FILE true $impl
     launch_runs impl_1 -to_step write_bitstream -jobs 2
     wait_on_run impl_1
     if {[get_property PROGRESS $impl] ne "100%"} {error [get_property STATUS $impl]}
     open_run impl_1
     if {$profile eq "packet"} {
+        source [file join $root fpga kv260 check_packet_physical.tcl]
         source [file join $root fpga kv260 check_packet_clocks.tcl]
         check_packet_clocks $out
     }

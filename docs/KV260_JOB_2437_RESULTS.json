@@ -1,0 +1,40 @@
+{
+  "result": "PASS reviewed job 2437",
+  "job": 2437,
+  "board": "kv260-00",
+  "source_commit": "22e98538182abcbe68635a7297f5299d525fcf9f",
+  "archive_files_verified": 88,
+  "source_bundle_identity": "PASS exact manifest matches locally packaged 22e9853",
+  "binary_sha256": {
+    "protocol_demo": "043f9a936a24bd6994431c24c86532578aeda5af96e8a8a1a8aed3441bb9385a",
+    "protocol_demo.bin": "8a73fddd3ecb4853d3ab2ec5023da83eda45e2643fcefa502fb6e3fdfc41bb32"
+  },
+  "binary_identity": "PASS actual hashes match both manifests and job 2436",
+  "hardware_vs_model": "PASS all 14 measurement rows exactly match simulation",
+  "engine_clock_measured_mhz": 19.988,
+  "reply_latency_cycles": 1664,
+  "build_exit": 0,
+  "vivado": "2025.2.1 build 6403652",
+  "timing": {
+    "setup_slack_ns": 42.106,
+    "hold_slack_ns": 0.015,
+    "pulse_slack_ns": 2.0,
+    "failing_endpoints": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_clock": 0,
+    "constant_clock": 0,
+    "packet_clock_period_ns": 49.99
+  },
+  "routed_drc_checks": 0,
+  "fresh_and_routed_methodology_checks": 0,
+  "physical_guard_pass_markers": 2,
+  "critical_warnings_in_all_archived_logs_reports": 0,
+  "reset_mmcm_clock_diagnostics": "PASS LUTAR-1, CLKC-56, TIMING-2/4 absent from final reports",
+  "designutils_20_1307": "PASS absent; warning cleanup closed",
+  "input_sha256": {
+    "kv260-byte-crc-job-2437-build.tar.gz": "667b786df9743a74ae498eb34847c4d3a28f010bc52015ed1b33759e96c6a7c1",
+    "packet-job.log": "f59f72850a98a2cbab4e5558b41bcd67150deeabbcf942071e929a293d9173f8",
+    "SHA256SUMS": "08106028fdfe7a4e08528c6737fa40efac03abd99afaac00ea00c77bc33e780a"
+  },
+  "raw_evidence": "runs/kv260-job-2437-review"
+}

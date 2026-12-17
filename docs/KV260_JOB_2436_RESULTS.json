@@ -1,0 +1,36 @@
+{
+  "job": 2436,
+  "board": "kv260-19",
+  "source_commit": "c6afc4c094ad54f874197c4fdfca891bc5edd523",
+  "archive_files": 88,
+  "archive_manifest": "PASS all 88 file hashes",
+  "submitted_binary_hashes": "PASS headnode manifest equals archived manifest and actual binaries",
+  "source_bundle_manifest": "PASS matches locally packaged c6afc4c source",
+  "hardware_vs_simulation": "PASS all 14 measurement rows identical",
+  "timing": {
+    "wns_ns": 42.106,
+    "whs_ns": 0.015,
+    "wpws_ns": 2.0,
+    "setup_failing_endpoints": 0,
+    "hold_failing_endpoints": 0,
+    "pulse_failing_endpoints": 0,
+    "unconstrained_internal_endpoints": 0,
+    "packet_period_ns": 49.99
+  },
+  "routed_drc_checks": 0,
+  "routed_methodology_checks": 0,
+  "reset_mmcm_diagnostics": "PASS LUTAR-1, CLKC-56, TIMING-2/4 absent from final reports",
+  "warning_cleanup": "OPEN two Designutils 20-1307 critical warnings for if commands in packet_physical.xdc",
+  "files_sha256": {
+    "kv260-byte-crc-job-2436-build.tar.gz": "cec3a7215445019bd0c28ea7150d598d85ce655852d817ebc830739ebf23a195",
+    "packet-job.log": "4b787ed7ef136203c85bb321b9e399843889f1cf55448554a94755f75a744411",
+    "SHA256SUMS": "08106028fdfe7a4e08528c6737fa40efac03abd99afaac00ea00c77bc33e780a"
+  },
+  "binary_sha256": {
+    "protocol_demo": "043f9a936a24bd6994431c24c86532578aeda5af96e8a8a1a8aed3441bb9385a",
+    "protocol_demo.bin": "8a73fddd3ecb4853d3ab2ec5023da83eda45e2643fcefa502fb6e3fdfc41bb32"
+  },
+  "vivado": "2025.2.1 build 6403652",
+  "build_exit": 0,
+  "raw_evidence": "runs/kv260-job-2436-review"
+}
