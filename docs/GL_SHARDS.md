@@ -113,3 +113,15 @@ that Icarus/cocotb evidence. Local Codex owns this branch, testbench/CI changes
 and local execution. GitHub CI owns the next matrix execution after the user
 pushes. AI assistance performed log analysis, coverage partitioning,
 implementation, verification and this handoff. No KV260 run is needed.
+
+## Completed sharded GL qualification
+
+Run 50156142269 at a203360 passes all 23 Icarus/cocotb GL jobs. Every XML
+result, pass marker, archive digest and identical netlist identity was
+inspected. Totals remain 383 CRC reply bytes and 10,745 USB trace words.
+Longest job: 37 minutes 59 seconds. This resolves the CI runtime blocker.
+The reused physical source is 6800afc from successful GDS run 49908870651,
+whose GDS, precheck and fanout jobs passed. Qualification applies to that
+production source with the a203360 harness. No merge or hardware run was
+performed. Local Codex reviewed evidence and updated the handoff with AI
+assistance. See GL_SHARDS_CI_RESULTS.json for the artifact record.
