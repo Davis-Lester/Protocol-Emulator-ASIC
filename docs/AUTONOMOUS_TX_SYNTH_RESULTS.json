@@ -1,0 +1,482 @@
+{
+  "result": "PASS synthesis and pre-layout timing analysis",
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-V"
+      ],
+      "exit_code": 0,
+      "log": "yosys-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-version"
+      ],
+      "exit_code": 0,
+      "log": "sta-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+        "-c",
+        "version"
+      ],
+      "exit_code": 0,
+      "log": "abc-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "core-disabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "core-disabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "core-disabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "core-disabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "core-enabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "core-enabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "core-enabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "core-enabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "chip-disabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "chip-disabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "chip-disabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "chip-disabled-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "chip-enabled.ys"
+      ],
+      "exit_code": 0,
+      "log": "chip-enabled-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "chip-enabled.tcl"
+      ],
+      "exit_code": 0,
+      "log": "chip-enabled-sta.log"
+    }
+  ],
+  "variants": {
+    "core-disabled": {
+      "area_um2": 184053.8322,
+      "cells": 9337,
+      "register_bits": 2060,
+      "generic_logic_depth": 73,
+      "setup_target_met": false,
+      "worst_slack_ns": -2.5704,
+      "overall_arrival_ns": 22.4407,
+      "reg_to_reg_arrival_ns": 22.4407,
+      "tns_ns": -611.2982,
+      "synthesis_warnings": [
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_2' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_2' - skipping.",
+        "Warning: Replacing memory \\fifo with list of registers. See autonomous_tx.v:43",
+        "Warning: Replacing memory \\tx_fifo with list of registers. See protocol_core.v:458"
+      ],
+      "sta_warnings": [
+        "Warning: There are 20 unconstrained endpoints.",
+        "Warning: There is 1 input port missing set_input_delay."
+      ]
+    },
+    "core-enabled": {
+      "area_um2": 227923.605,
+      "cells": 12004,
+      "register_bits": 2514,
+      "generic_logic_depth": 93,
+      "setup_target_met": false,
+      "worst_slack_ns": -6.9564,
+      "overall_arrival_ns": 26.7807,
+      "reg_to_reg_arrival_ns": 26.7807,
+      "tns_ns": -3237.0332,
+      "synthesis_warnings": [
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_2' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_2' - skipping.",
+        "Warning: Replacing memory \\fifo with list of registers. See autonomous_tx.v:43",
+        "Warning: Replacing memory \\tx_fifo with list of registers. See protocol_core.v:458"
+      ],
+      "sta_warnings": [
+        "Warning: There are 20 unconstrained endpoints.",
+        "Warning: There is 1 input port missing set_input_delay."
+      ]
+    },
+    "chip-disabled": {
+      "area_um2": 457325.2656,
+      "cells": 23285,
+      "register_bits": 4388,
+      "generic_logic_depth": 74,
+      "setup_target_met": false,
+      "worst_slack_ns": -20.0211,
+      "overall_arrival_ns": 39.8218,
+      "reg_to_reg_arrival_ns": 39.8218,
+      "tns_ns": -26471.2227,
+      "synthesis_warnings": [
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_2' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_2' - skipping.",
+        "Warning: Replacing memory \\fifo with list of registers. See autonomous_tx.v:43",
+        "Warning: Replacing memory \\tx_fifo with list of registers. See protocol_core.v:458"
+      ],
+      "sta_warnings": [
+        "Warning: There are 2 unconstrained endpoints.",
+        "Warning: There is 1 input port missing set_input_delay."
+      ]
+    },
+    "chip-enabled": {
+      "area_um2": 500001.201,
+      "cells": 26218,
+      "register_bits": 4842,
+      "generic_logic_depth": 93,
+      "setup_target_met": false,
+      "worst_slack_ns": -28.1605,
+      "overall_arrival_ns": 47.9681,
+      "reg_to_reg_arrival_ns": 47.9681,
+      "tns_ns": -51601.0234,
+      "synthesis_warnings": [
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbp_2' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_1' - skipping.",
+        "Warning: Found unsupported expression 'SCE*SCD+!SCE*D' in pin attribute of cell 'sg13cmos5l_sdfrbpq_2' - skipping.",
+        "Warning: Replacing memory \\fifo with list of registers. See autonomous_tx.v:43",
+        "Warning: Replacing memory \\tx_fifo with list of registers. See protocol_core.v:458"
+      ],
+      "sta_warnings": [
+        "Warning: There are 2 unconstrained endpoints.",
+        "Warning: There is 1 input port missing set_input_delay."
+      ]
+    }
+  },
+  "source_commit": "4b0b83933641b765d16253617cc45fa5f3fc0587",
+  "git_status": "",
+  "assumptions": {
+    "period_ns": 20,
+    "input_delay_ns": 2,
+    "output_delay_ns": 2,
+    "input_slew_ns": 0.1,
+    "output_load_pf": 0.005,
+    "wires": "no parasitics",
+    "clock": "ideal",
+    "reset": "false path from rst_n",
+    "undriven_memory_holes": "zero"
+  },
+  "source_sha256": {
+    "src/autonomous_tx.v": "bc01559765899f629808244e4ea3847d66ede552ca609a74e3bdb2a3d11f80cc",
+    "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "src/protocol_core.v": "930bf1c2eab20ca033fed73d7c03b61c80361296adfc0769b69b9dbb6dd42ebb",
+    "src/protocol_emulator.v": "fbcb99ab5af543da3caedccc50a12fbc5045e5720f16d373dfbc13fd2dd2c14a",
+    "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "experiments/autonomous_tx/run_synth.py": "c42461496a418e9de4d8a7cd52ecb789a93c1f18f6201eabf1e28277d2766992"
+  },
+  "raw_run": "runs/tx-synth-qzrwccwp",
+  "pdk": "CMOS5L typical Liberty; mapping and ideal-clock STA only",
+  "library_provenance": "sg13cmos5l_stdcell_typ_1p20V_25C.lib; IHP source 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008",
+  "compared_parameter": "ENABLE_AUTONOMOUS_TX",
+  "common_parameters": {
+    "ENABLE_PACKED_SERIAL": 1,
+    "ENABLE_TIMED_RX": 1,
+    "ENABLE_AUTONOMOUS_RX": 1,
+    "ENABLE_PACKET_OPS": 1,
+    "ENABLE_BYTE_OPS": 1,
+    "FPGA_SYNC_RESET": 0
+  },
+  "tool_sha256": {
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys": "88c0a12bb814a1a8716b1ae10b482e35d3005ed558e1f5f626b3dc983ea3abd0",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc": "001a99fb8648794076dd238e42f3bd8c5112a4b8bd89660883325a7e0d006043",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta": "9630070fdbcfd2a92a9d0dc6b6e5480f7be8e216b720f1fb32f447fb4cedc2ff"
+  },
+  "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+  "sta": "2.0.17",
+  "abc": "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled Apr  1 2024 04:53:45)",
+  "delta": {
+    "core": {
+      "area_um2": 43869.772800000006,
+      "area_percent": 23.83529442208485,
+      "cells": 2667,
+      "register_bits": 454,
+      "worst_slack_ns": -4.386000000000001,
+      "reg_to_reg_arrival_ns": 4.34
+    },
+    "chip": {
+      "area_um2": 42675.93540000002,
+      "area_percent": 9.331637372802959,
+      "cells": 2933,
+      "register_bits": 454,
+      "worst_slack_ns": -8.139399999999998,
+      "reg_to_reg_arrival_ns": 8.146299999999997
+    }
+  },
+  "review_date": "2026-12-17",
+  "rtl_baseline_commit": "a2c4ee7722dff591bef940e4ce3c54ccec58effc",
+  "reviewed_paths": {
+    "core-disabled": [
+      {
+        "slack_ns": -2.5704,
+        "group": "clk",
+        "arrival_ns": 22.4407,
+        "startpoint": {
+          "instance": "_16350_",
+          "q_net": "pc[0]",
+          "direct_pin_loads": 396
+        },
+        "endpoint": {
+          "instance": "_15555_",
+          "q_net": "\\byte_storage[11] [0]",
+          "direct_pin_loads": 2
+        }
+      }
+    ],
+    "core-enabled": [
+      {
+        "slack_ns": -6.9564,
+        "group": "clk",
+        "arrival_ns": 26.7807,
+        "startpoint": {
+          "instance": "_20816_",
+          "q_net": "pc[0]",
+          "direct_pin_loads": 397
+        },
+        "endpoint": {
+          "instance": "_20580_",
+          "q_net": "\\independent_tx.sender.gap_left [0]",
+          "direct_pin_loads": 5
+        }
+      }
+    ],
+    "chip-disabled": [
+      {
+        "slack_ns": -6.7773,
+        "group": "**async_default**",
+        "arrival_ns": 25.8215,
+        "startpoint": {
+          "instance": "_35995_",
+          "q_net": "reset_pipe[1]",
+          "direct_pin_loads": 472
+        },
+        "endpoint": {
+          "instance": "_40272_",
+          "q_net": "_00074_",
+          "direct_pin_loads": 6
+        }
+      },
+      {
+        "slack_ns": -20.0211,
+        "group": "clk",
+        "arrival_ns": 39.8218,
+        "startpoint": {
+          "instance": "_35995_",
+          "q_net": "reset_pipe[1]",
+          "direct_pin_loads": 472
+        },
+        "endpoint": {
+          "instance": "_39772_",
+          "q_net": "\\usb.idle_ticks [0]",
+          "direct_pin_loads": 4
+        }
+      }
+    ],
+    "chip-enabled": [
+      {
+        "slack_ns": -14.902,
+        "group": "**async_default**",
+        "arrival_ns": 33.9065,
+        "startpoint": {
+          "instance": "_40956_",
+          "q_net": "reset_pipe[1]",
+          "direct_pin_loads": 670
+        },
+        "endpoint": {
+          "instance": "_43535_",
+          "q_net": "_00076_",
+          "direct_pin_loads": 6
+        }
+      },
+      {
+        "slack_ns": -28.1605,
+        "group": "clk",
+        "arrival_ns": 47.9681,
+        "startpoint": {
+          "instance": "_40956_",
+          "q_net": "reset_pipe[1]",
+          "direct_pin_loads": 670
+        },
+        "endpoint": {
+          "instance": "_44290_",
+          "q_net": "\\usb.idle_ticks [0]",
+          "direct_pin_loads": 4
+        }
+      }
+    ]
+  },
+  "reviewed_artifacts_sha256": {
+    "runs/tx-synth-qzrwccwp/abc-version.log": "2d1464749629b8a9f5ffd2a39da2d51ce09ae7ff75dab48089f0f0acfaea45d4",
+    "runs/tx-synth-qzrwccwp/autonomous_tx.v": "bc01559765899f629808244e4ea3847d66ede552ca609a74e3bdb2a3d11f80cc",
+    "runs/tx-synth-qzrwccwp/chip-disabled-generic.json": "19981c5e1b4967fdb1cb6e3ff93b8645b073d4c6791e2b21afea9b362bd8d036",
+    "runs/tx-synth-qzrwccwp/chip-disabled-mapped.json": "b2b60f6dedbaae41feb35760a789dfa514fa8643abfae4bc47770fdf57d0b23e",
+    "runs/tx-synth-qzrwccwp/chip-disabled-sta.log": "4964da066d33f3ca38e361d7218a747a44248baa60b4408db5e44ccccd6204cb",
+    "runs/tx-synth-qzrwccwp/chip-disabled-synth.log": "c9a45c7a586f6a5da315d85de9fdffea33a68e9944a10191c9ada5cfb11c3763",
+    "runs/tx-synth-qzrwccwp/chip-disabled.tcl": "a435e6df4c3c543f4e452f409c0857dcabacba2a2cae6a0f7773fc592909a399",
+    "runs/tx-synth-qzrwccwp/chip-disabled.v": "9aaf997b6c49051517d46399440cfee4597be455631021be45b622a2404fe47e",
+    "runs/tx-synth-qzrwccwp/chip-disabled.ys": "984bbf408e6ea41605dbc19389e595cf8dfb4ef56ed583986227f7e023faa9ee",
+    "runs/tx-synth-qzrwccwp/chip-enabled-generic.json": "62f1b129ec3d6dc9e621c535e1e6f5b0f61a5e769db383ff7de59f8e76475cbb",
+    "runs/tx-synth-qzrwccwp/chip-enabled-mapped.json": "77e371915d8ba8a86c14bf34a5b15889b5f3395dcafbf9ed7c9df925421f670a",
+    "runs/tx-synth-qzrwccwp/chip-enabled-sta.log": "ed0b3c8bd68050436d0c83133f5e610ac7d4500d0418443df53cacd5176e8a95",
+    "runs/tx-synth-qzrwccwp/chip-enabled-synth.log": "4e74c067d727b5022e0f22f459cc396d9f423262e004e5175774b62bb008944e",
+    "runs/tx-synth-qzrwccwp/chip-enabled.tcl": "23defc6998ac2741c889eecf7afbd18dcec8df9c6db464f6e34d39c99398fede",
+    "runs/tx-synth-qzrwccwp/chip-enabled.v": "2b00750eb9ea494bd4999d7aebf073dfcb85d006e98399825206ed9b8250d80e",
+    "runs/tx-synth-qzrwccwp/chip-enabled.ys": "92e33aee2d1a1342641945d3f821b71746d85afa0aecdbf30e7c5d9e17b525e1",
+    "runs/tx-synth-qzrwccwp/core-disabled-generic.json": "22f292d1bf45430463eab119ffe274ee1a31ca9c041d7defea74cbcf32b7cf0c",
+    "runs/tx-synth-qzrwccwp/core-disabled-mapped.json": "e845f19af7059292617a7bdc4894aea5a39e818ecb5a123cdf46b688c7b1b864",
+    "runs/tx-synth-qzrwccwp/core-disabled-sta.log": "fc06573c3497c7fa6af13222625b8869fcb35237da778283ab0b3828d66f33e4",
+    "runs/tx-synth-qzrwccwp/core-disabled-synth.log": "3421671589cbb9fb59db265c63675fc9d6ece8429073d27f14d61a7efb89d81d",
+    "runs/tx-synth-qzrwccwp/core-disabled.tcl": "148a53890a8794c6db7600da28c3ab1c382c0f252832e45931c14050a76519c7",
+    "runs/tx-synth-qzrwccwp/core-disabled.v": "3c25560b8f6ae9fca89a7678092e93205f1bd9471708ffe5b8c286a7ee667af4",
+    "runs/tx-synth-qzrwccwp/core-disabled.ys": "00c05e2aeddffdf7f0c1fa1a4270abc3e2ea6a6b64fc5b7720da463e7e781ecc",
+    "runs/tx-synth-qzrwccwp/core-enabled-generic.json": "0ac4695222b53f271384337dba93820f9744fcaf9e5d5e2e83378ab72f8134b6",
+    "runs/tx-synth-qzrwccwp/core-enabled-mapped.json": "5cd2c876519b10da02e6d716addd96f6bffce2af865aa84f0c282a87e1e675bd",
+    "runs/tx-synth-qzrwccwp/core-enabled-sta.log": "aa60ddb303c174bea5c55ba0bcc822aac66096736bc22f53b9ffeb1b0d94f98b",
+    "runs/tx-synth-qzrwccwp/core-enabled-synth.log": "d87a041aeb4a2fcd8db0d7bd6ff65d31e2f55ee6aceadf87bbe7fea5c3aaa97b",
+    "runs/tx-synth-qzrwccwp/core-enabled.tcl": "90f33788ecd0a00744f45c205f226d2b5038bfff97e97cd66190a2e1df789697",
+    "runs/tx-synth-qzrwccwp/core-enabled.v": "9f404f70181ed467cf96a63cac88e3218c783464cf3cda80eadd672098e3e083",
+    "runs/tx-synth-qzrwccwp/core-enabled.ys": "1a3e3999443e8d56a99d55d92b30db2c3ac817c39d3addbfa8f8cc5657beb82c",
+    "runs/tx-synth-qzrwccwp/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "runs/tx-synth-qzrwccwp/protocol_core.v": "930bf1c2eab20ca033fed73d7c03b61c80361296adfc0769b69b9dbb6dd42ebb",
+    "runs/tx-synth-qzrwccwp/protocol_emulator.v": "fbcb99ab5af543da3caedccc50a12fbc5045e5720f16d373dfbc13fd2dd2c14a",
+    "runs/tx-synth-qzrwccwp/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "runs/tx-synth-qzrwccwp/result.json": "6df0f8ad19fbf8bfcb10f734ee211af047f1a75b95b1fd3a49d13ffedf9f88b1",
+    "runs/tx-synth-qzrwccwp/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "runs/tx-synth-qzrwccwp/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "runs/tx-synth-qzrwccwp/sta-version.log": "8a4d165e93729e579c12f73ceb42127673c62db24e8be7d4c5dcbf6c0f08266e",
+    "runs/tx-synth-qzrwccwp/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "runs/tx-synth-qzrwccwp/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "runs/tx-synth-qzrwccwp/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "runs/tx-synth-qzrwccwp/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "runs/tx-synth-qzrwccwp/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "runs/tx-synth-qzrwccwp/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "runs/tx-synth-qzrwccwp/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "runs/tx-synth-qzrwccwp/yosys-version.log": "14022961a7564dcc908f30f8b52cc1289449e8f25a95ed5c2d2afb88c4bde4fa",
+    "runs/run-synthesis.sh": "7aa5e6d5edc92fc33df0486ddc2d7d459394bb40455f6b9e3bc08fa58ea5947b",
+    "runs/review-synthesis.py": "0ef3d0d41f7ac22f8d9e7ab83566e6b791ec0c02e2720211730544546ceda75e"
+  },
+  "assertion_review": {
+    "core-disabled": {
+      "zero_problem_checks": 3,
+      "fully_library_mapped": true,
+      "scan_cells_selected": false,
+      "unconstrained_endpoints_are_constants": true,
+      "setup_target_met": false
+    },
+    "core-enabled": {
+      "zero_problem_checks": 3,
+      "fully_library_mapped": true,
+      "scan_cells_selected": false,
+      "unconstrained_endpoints_are_constants": true,
+      "setup_target_met": false
+    },
+    "chip-disabled": {
+      "zero_problem_checks": 3,
+      "fully_library_mapped": true,
+      "scan_cells_selected": false,
+      "unconstrained_endpoints_are_constants": true,
+      "setup_target_met": false
+    },
+    "chip-enabled": {
+      "zero_problem_checks": 3,
+      "fully_library_mapped": true,
+      "scan_cells_selected": false,
+      "unconstrained_endpoints_are_constants": true,
+      "setup_target_met": false
+    }
+  },
+  "review_notes": [
+    "All four mappings complete; all 20 ns setup targets fail. PASS describes execution/analysis, not timing closure.",
+    "SRAM is not used: memory_map builds registers. Additional net register count is 454. Both scopes retain the fixed 64-word instruction store.",
+    "ABC combinational-network warning is expected because sequential cells are mapped separately by dfflibmap.",
+    "Unsupported scan-flop Liberty functions are skipped; no scan cells selected. FIFO register conversion is expected.",
+    "rst_n is false-pathed. Twenty constant core STATUS bits, or chip constant output and constant first reset-pipeline D input, explain unconstrained endpoints.",
+    "No placement, fanout/transition repair, CTS, wire parasitics, hold analysis, power, multicorner signoff, GDS or KV260 run. Generic experiment SDC is not production signoff SDC.",
+    "IHP source revision identifies this local typical library; the newer official-flow selected PDK and its corner models remain authoritative.",
+    "No RTL, model, program, FPGA, production configuration or physical constraint edits. All src/*.v and info.yaml match verified a2c4ee7 checkout after CRLF/LF normalization."
+  ],
+  "decision": "Worth a bounded isolated official-flow GDS experiment for the verified concurrent RX/TX benefit at +9.33% full-chip mapped area. Buffering/routing, setup/hold and physical feasibility remain unresolved; no integration or physical closure approval is inferred.",
+  "experiment_command": {
+    "argv": [
+      "wsl",
+      "-d",
+      "Ubuntu-24.04",
+      "--exec",
+      "bash",
+      "/mnt/c/Users/Lester/.codex/worktrees/autonomous-tx-synthesis/protocol-emulator-asic/runs/run-synthesis.sh"
+    ],
+    "exit_status": 0
+  },
+  "infrastructure": {
+    "command": "python -B scripts/workflow.py check",
+    "exit_status": 0,
+    "scope": "Starter structure and template provenance only; not design verification"
+  }
+}
