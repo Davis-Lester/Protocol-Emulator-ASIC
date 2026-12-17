@@ -44,6 +44,8 @@ def prepare(directory):
     packet = assemble((ROOT / "programs/packet_uart_reply.asm").read_text(), isa=2)
     if len(packet) != 35: raise ValueError("packet regression requires 35 words")
     (directory / "packet_reply.hex").write_text(hex_text(packet))
+    crc16 = assemble((ROOT / "experiments/variable_packet/crc16_reply.asm").read_text(), isa=2)
+    (directory / "crc16.hex").write_text(hex_text(crc16))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")
@@ -130,26 +132,31 @@ def check_swd(directory):
             raise AssertionError(f"SWD expected {wanted!r}, received {got!r}")
 
 
-def compare(directory, expected):
-    check_swd(directory)
-    replies = bytes.fromhex((directory / "jtag_replies.hex").read_text())
-    offset = 6  # Five reset clocks and one idle clock.
-    for register, width, value, wanted in JTAG_SCANS:
-        size = len(scan(register, width, value))
-        received = decode_scan(register, width, replies[offset:offset + size])
-        if received != wanted:
-            raise AssertionError(f"JTAG {register} {width} bits: expected {wanted:#x}, got {received:#x}")
-        offset += size
-    if len(replies) != offset:
-        raise AssertionError("JTAG reply count mismatch")
-    check_uart(read_samples(directory / "uart-rtl.csv"))
-    check_fifo_uart(read_samples(directory / "uart-fifo-rtl.csv"))
-    actual = read_samples(directory / "pulse-rtl.csv")
-    if len(actual) != len(expected):
-        raise AssertionError(f"Expected {len(expected)} samples, got {len(actual)}")
-    for observed, wanted in zip(actual, expected):
-        if observed != wanted:
-            raise AssertionError(f"(edge, OUT, OE, RUNNING, FAULT): expected {wanted}, got {observed}")
+def compare(directory, expected, checks=("swd", "jtag", "uart", "fifo", "pulse")):
+    if "swd" in checks:
+        check_swd(directory)
+    if "jtag" in checks:
+        replies = bytes.fromhex((directory / "jtag_replies.hex").read_text())
+        offset = 6  # Five reset clocks and one idle clock.
+        for register, width, value, wanted in JTAG_SCANS:
+            size = len(scan(register, width, value))
+            received = decode_scan(register, width, replies[offset:offset + size])
+            if received != wanted:
+                raise AssertionError(f"JTAG {register} {width} bits: expected {wanted:#x}, got {received:#x}")
+            offset += size
+        if len(replies) != offset:
+            raise AssertionError("JTAG reply count mismatch")
+    if "uart" in checks:
+        check_uart(read_samples(directory / "uart-rtl.csv"))
+    if "fifo" in checks:
+        check_fifo_uart(read_samples(directory / "uart-fifo-rtl.csv"))
+    if "pulse" in checks:
+        actual = read_samples(directory / "pulse-rtl.csv")
+        if len(actual) != len(expected):
+            raise AssertionError(f"Expected {len(expected)} samples, got {len(actual)}")
+        for observed, wanted in zip(actual, expected):
+            if observed != wanted:
+                raise AssertionError(f"(edge, OUT, OE, RUNNING, FAULT): expected {wanted}, got {observed}")
 
 
 def check_uart(samples):

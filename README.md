@@ -5,6 +5,11 @@ and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,
 drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
 
+The byte/count extension supports a 59-word CRC-16 UART packet program with
+payload lengths 0..16, autonomous replies and malformed-packet recovery.
+See [the integration review](docs/BYTE_CRC_INTEGRATION.md) for the ISA/model,
+FPGA job 2437 and qualified ASIC/GL source identities.
+
 ## Run the pin tests
 
 From the repository root on Windows:

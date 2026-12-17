@@ -1591,3 +1591,488 @@ hardware evidence applies to b076d02, not a newly executed integration job.
 PR title/body are prepared in PR_KV260_INTEGRATION.md. No push, remote PR
 creation or merge occurred. User will push; then create a draft against main
 and inspect exact-commit CI, including default ASIC-path RTL/GDS checks.
+
+## Variable-length packet software assessment, 2026-12-15
+
+Local Codex owns local/variable-packet-study, isolated from main 8d90127.
+Scope is a private symbolic instruction-event software model, CRC comparison,
+program-size accounting, buffering/latency/host-overhead analysis and ISA
+recommendations. Production RTL, public ISA/tools and existing models are
+unchanged. No GDS, synthesis, FPGA build, KV260 or publication is authorized
+for this assessment. Results and limitations are in VARIABLE_PACKET_STUDY.md;
+raw model output is ignored under runs/variable-packet-study. Codex authored
+the experiment and documentation; all proposed operations remain hypothetical.
+
+
+The committed e039d7c study passes 357 valid, 125 recovery and 464 single-bit
+rejection/recovery cases, plus 160 traffic sweeps and five capacity checks.
+111 baseline software tests and structure pass. Reviewed summary and limits:
+VARIABLE_PACKET_STUDY.md and VARIABLE_PACKET_RESULTS.json. Shared serializer
+estimates are 50 XOR / 53 assisted CRC8 / 59 assisted CRC16 words; these are
+not encoded or executed shared ISA images. Inline private VM latency is nine
+clocks from final checksum stop center, with no UART benefit from parallel
+CRC. Sixteen payload bytes and explicit count/storage/CRC/code-sharing
+mechanisms are needed for the selected autonomous ECHO contract. Existing
+two-byte timed FIFO loses back-to-back traffic during blocking replies.
+Recommend specifying the bounded byte path and serial CRC candidate before
+RTL; physical cost and actual opcode fit remain unmeasured. No GDS or KV260.
+
+
+## Private byte/CRC ISA encoding, 2026-12-15
+
+Local Codex owns isolated local/variable-packet-isa from 15e9e35. Private
+24-bit E/op/arg/5A words specify bounded storage/counting, CRC16 bit-serial
+updates and single-level CALL/RET. Public ISA/tools, production model and
+RTL remain unchanged; there is no hardware capability for these new words.
+The CRC16 ECHO program assembles and round-trips at exactly 59 words /177
+bytes with five free words, and executes its shared UART routine on the
+cycle model against independent UART pins. Full contract and verification
+limits are in BYTE_PACKET_ISA.md. This remains a software-only proposal;
+no RTL, GDS, synthesis, FPGA/KV260, push or publication occurred.
+AI contributions and ownership are documented in the contract.
+
+
+Verified committed model f299cd2: PASS, 38 independent UART
+pin episodes / 3,046,040 execution edges, every payload length 0..16,
+and a corrupted-image negative control rejected by the UART checker.
+4096 operand encodings, 512 CRC byte/seed cases and 512 extra feed-source
+cases pass, along with bounds, target, lifecycle and compatibility checks.
+All recorded source hashes still match. The 59-word image SHA256 is unchanged.
+111 pre-existing software tests and structure checks pass. First reply start
+is six cycles after final checksum FIFO consumption / seven after enqueue
+for the isolated length sweep (0.30 / 0.35 us at nominal 20 MHz), with FIFO
+high water one. These are cycle-model measurements, not FPGA/RTL results.
+Reviewed summary: BYTE_PACKET_ISA_RESULTS.json; raw logs/image/listing:
+runs/variable-packet-encoded. No physical size or maximum frequency is known.
+
+
+## Byte/CRC16 RTL implementation reviewed, 2026-12-15
+
+The user authorized RTL implementation; local Codex owns isolated
+local/byte-packet-rtl from 149241f, including software and behavioral RTL
+verification. ENABLE_BYTE_OPS defaults off in core and top; enabled builds
+advertise capability bit 3 only with all prerequisite features. Runtime v2
+is required. Public assembler/disassembler support and a 0F-capability loader
+preflight are implemented; the independent private model/encoder is retained.
+
+The unchanged 59-word /177-byte program passes 3,156,610 post-edge model/RTL
+comparisons and a 116,986-edge directed supplement. Final SPI/UART testing
+loads all 59 words and checks 383 reply bytes and recovery. Disabled RTL
+matches pinned 149241f on these bounded traces. Existing packet regressions
+pass 2,321,345 edges and their SPI/UART test. All negative controls reject
+injected disagreements; 116 software tests and structure pass. No synthesis,
+area/timing qualification, GDS, FPGA or KV260 run occurred. See
+BYTE_PACKET_RTL.md and BYTE_PACKET_RTL_RESULTS.json for exact evidence,
+source stages, tool versions and limitations. AI contributions are recorded.
+No default enablement, remote publication, merge or physical run is included.
+
+## Byte/CRC16 synthesis comparison, 2026-12-15
+
+Local Codex owns the user-authorized isolated synthesis/timing task on
+codex/byte-crc-synthesis from c6d0912. RTL sources remain identical.
+Both disabled/enabled variants were synthesized at core and full-chip scope
+with identical CMOS5L typical 1.2 V library and mapping options. Core area
+increases 9.9415%; full-chip area increases 3.6980%. Each adds 175 register
+bits. At 20 ns, unbuffered worst slack changes -2.8628 to -4.5309 ns for
+the core and -17.4036 to -20.5978 ns for the chip. All four setup targets
+fail. High-fanout PC/reset networks dominate this preliminary timing.
+
+An isolated official-flow physical trial is warranted by the area benefit,
+with repaired timing and physical checks as acceptance criteria. The pinned
+library is IHP 89d42ee6, typical corner only. Current official-flow PDK,
+routing and all-corner closure require fresh evidence. BYTE_PACKET_SYNTH.md
+and BYTE_PACKET_SYNTH_RESULTS.json record assumptions, exact commands,
+warnings, source/tool/library hashes and parsed results. Full ignored run
+is runs/byte-synth-dqjfak3w. Infrastructure check passed. GDS and KV260 remain
+on hold. AI contributions are documented.
+
+## Extension-enabled GDS preparation, 2026-12-15
+
+Local Codex prepared codex/byte-crc-gds from e7ae728 under user authorization.
+The top default enables byte/CRC operations and official RTL/GL testing now
+runs the independent 59-word CRC16 SPI/UART checker concurrently with the
+full inherited suite. All 383 reply bytes and inherited protocols passed
+Questa 2023.3, zero compile/simulation errors or warnings, run
+runs/questa-engine-s1y20eim. 116 software tests and infrastructure check pass.
+Official IHP CMOS5L /8x4 /50 MHz flow configuration is retained.
+See BYTE_PACKET_GDS.md. User push triggers physical execution. KV260
+preparation is authorized separately and uses a separate branch/worktree.
+
+## GDS mapping repair after run 49628206727, 2026-12-15
+
+Local Codex inspected the uploaded job log and downloaded its matching
+GDS_logs artifact. Source 8f8dbef failed placement because synthesis selected
+nine CMOS5L I/O pad cells for internal logic. _44756_ is an IOPadOut16mA,
+remaining unplaced when the routability check raises GRT-0010. The isolated
+codex/byte-crc-gds configuration now excludes sg13cmos5l_IO* through the
+supported EXTRA_EXCLUDED_CELLS variable. All nine pad instances match the
+exclusion; standard-cell types remain available. Infrastructure and diff
+checks pass. RTL is unchanged. Fresh synthesis/placement and physical
+qualification await user push. BYTE_PACKET_GDS.md and
+BYTE_PACKET_GDS_FAILURE.json contain evidence and provenance. KV260 job
+2436 functional results were supplied, while build hashes/reports still
+await transfer for physical-build review. This mapping repair affects the
+ASIC flow configuration.
+
+## Routed hold failure in run 49657485304
+
+Source 2eac591 gets through placement and routing. The synthesized netlist
+contains zero I/O pad instances, confirming the previous mapping repair.
+The GDS_logs artifact SHA256 is
+c37eeba603dae8b568df858f740f0ea3da5c2c77763c28eb9c4f4af4e56a9aba,
+matching its upload log. Raw evidence is preserved in runs/gds-49657485304.
+
+Final extracted STA has one hold violation. At nom_slow_1p08V_125C,
+uio_in[4] reaches engine.pin_meta[4] (_56196_/D) at 2.249822 ns, against
+2.324563 ns required, giving -0.074741 ns hold slack. The input has the
+1.5 ns RMII minimum external delay. A delay gate and input buffer already
+exist on the path, but final extracted clock insertion/uncertainty leaves
+this shortfall. Register-to-register hold passes in every corner. Fast,
+typical and slow hold slack are +0.171130, +0.373852 and -0.074741 ns.
+
+Setup passes every corner, with worst slow-corner slack +0.074484 ns at
+the RMII TX output uio_out[2]. Slow register-to-register setup is +2.133030 ns.
+Routed and Magic DRC, antenna and LVS error metrics are zero. The repository
+fanout checker passes all three corners with zero violations. Gate-level
+and precheck jobs depending on successful GDS were not reached.
+
+The log shows post-CTS hold repair inserted 10712 buffers with a 0.2 ns
+margin. After global routing and design repair, ResizerTimingPostGRT was
+skipped because its enabling flag defaults false. The retry enables
+RUN_POST_GRT_RESIZER_TIMING, using the existing 0.15 ns GRT hold margin.
+This runs timing optimization after design/antenna repair and before
+detailed routing. The exact release's Classic flow supports this stage and
+defaults it off. It is documented as experimental with potential extra
+runtime. See [the release flow definition](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/flows/classic.py)
+and [flow configuration documentation](https://librelane.readthedocs.io/en/latest/reference/flows.html).
+
+Configuration parsing, a baseline comparison confirming only the timing-stage
+flag changes, workflow.py check and git diff --check pass. RTL and timing
+budgets are identical to the failed run. Local Codex owns this isolated flow
+repair. Routed closure of the retry remains unverified until a new official
+run. Inspect setup, hold, slew, capacitance, fanout, DRC, LVS and dependent
+precheck/GL jobs for that exact commit. Reviewed metrics are in
+BYTE_PACKET_GDS_HOLD_RESULTS.json.
+
+## Third run 49678759031 and setup-reserve candidate
+
+Source 0c47d10 executed ResizerTimingPostGRT, which reported no estimated
+setup violations with its default 0.025 ns setup margin and inserted two
+hold buffers. Final extracted hold passes in all corners. Worst hold slack
+is +0.170311 ns overall and +0.234271 ns at the slow corner.
+
+The run fails one extracted slow-corner setup check at -0.142727 ns.
+The startpoint is _56240_, whose Q output is usb_mode in the mapped netlist.
+Its path traverses mode-selection logic to output uio_out[2]. This is the
+same launch/endpoint pair that had only +0.074484 ns setup slack in the
+previous run. The final worst setup slack shifted by about 0.217 ns between
+those two routing results. Fast and typical setup slack remain +4.303400 and
++3.698196 ns. Routed/Magic DRC, antenna and LVS error metrics are zero.
+The repository fanout check passes all three corners with zero violations.
+Dependent precheck and gate-level jobs remain pending successful hardening.
+
+The retry sets GRT_RESIZER_SETUP_SLACK_MARGIN to 0.5 ns, keeping the enabled
+post-global-route repair stage and its 0.15 ns hold margin. The 0.5 ns target
+is an engineering reserve to trigger setup optimization and protect setup
+during hold repair before placement/routing changes. Its adequacy requires
+another physical run. The target is supported by the executed LibreLane
+3.1.0rc1 resizer script and applies to both setup and hold repair calls.
+See the [release resizer script](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/scripts/openroad/rsz_timing_postgrt.tcl)
+and [timing-closure guidance](https://librelane.readthedocs.io/en/latest/usage/timing_closure/index.html).
+
+Configuration comparison confirms this is the sole functional config change.
+RTL, the 20 ns clock and I/O timing budgets match the failed-run source.
+workflow.py check and git diff --check pass as infrastructure checks.
+Local Codex owns this isolated flow candidate. Physical closure remains
+unverified. The next run must pass setup and hold together, DRC/LVS,
+antenna, slew/capacitance and fanout, followed by precheck and GL testing.
+
+The detailed artifact matches the uploaded log's SHA256,
+a993bc00f9f424e52b22ad33ae4df64baa0bb2a82f0a8062ccc57d84aaf76759.
+Full logs/reports remain in runs/gds-49678759031. Reviewed metrics are in
+BYTE_PACKET_GDS_SETUP_RESULTS.json. AI assistance inspected the reports,
+identified the mapped launch register and prepared this configuration retry.
+
+## Fourth run 49718167687 and resizer diagnostic, 2026-12-16
+
+Source a94e517 failed with exactly the same final setup slack -0.142727 ns
+and hold slack +0.170311 ns as run 49678759031. There is one slow-corner setup
+violation and zero hold violations. The failing launch/endpoint remain
+usb_mode (_56240_) and uio_out[2]. DRC, LVS and antenna error metrics are zero.
+The artifact SHA256 matches the uploaded log,
+42cad04e7431c72faa472569d4bc3d3a56317c9b78c0f697e32667566e3a8a62.
+
+The post-global-route repair log confirms the requested 0.5 ns margin, then
+reports no setup violations and inserts the same two hold buffers. Comparing
+the emitted repair-stage .nl.v and .def files against the third run shows
+byte-for-byte identical logic and placement. The margin-only candidate did
+not change the implementation. The prior expectation that extra setup reserve
+would trigger optimization was not borne out by this run.
+
+The next isolated candidate sets RSZ_CORNERS to [nom_slow_1p08V_125C]. This
+is a diagnostic forcing resizer steps to load only the failing slow model.
+The executed release's ResizerStep directly uses this override, while final
+STA still iterates all original STA_CORNERS. The previous configuration
+loaded all models for the resizer. The command's failure to optimize the
+slow signoff violation is observed; a corner-selection cause is a hypothesis.
+This configuration must not be described as proven timing closure.
+See the [release ResizerStep implementation](https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/steps/openroad.py)
+and [resizer configuration](https://librelane.readthedocs.io/en/latest/reference/step_config_vars.html).
+
+Only RSZ_CORNERS changes in this candidate. The post-GRT timing stage,
+0.5 ns setup target and 0.15 ns hold target are retained. Infrastructure and
+configuration-diff checks pass. A local replay was investigated, but native
+OpenROAD and Nix are unavailable in the inspected WSL environment. No actual
+optimization of the diagnostic has been run locally. Fresh all-corner signoff
+is required, especially fast-corner hold since resizer optimization is now
+restricted to the slow corner. Capture evidence that the slow library alone
+is loaded during resizer steps and that the implementation changes.
+
+Raw reports remain in runs/gds-49718167687. Parsed comparison and hypothesis
+are recorded in BYTE_PACKET_GDS_CORNER_DIAGNOSTIC.json. Local Codex owns the
+isolated diagnostic. ASIC qualification remains open. AI assistance performed
+the comparison and prepared the explicit corner override.
+
+## Fifth GDS failure and static-mode timing correction, 2026-12-16
+
+Run 49736031021 at e7dfc87 passes setup but fails 4,456 hold checks after the
+slow-only resizer diagnostic. Fast worst hold is -1.277782 ns; typical is
+-0.575370 ns. The diagnostic is superseded. Local Codex restores all-corner
+optimization and bounds reset-latched usb_mode/rmii_mode settling to two
+clock periods, with a hold-only exception through these two static controls
+to the three RMII TX outputs. Active data retains its 20 ns checks and all
+existing RMII I/O budgets. Production RTL is unchanged.
+
+A local OpenROAD replay reproduces the failed run's timing. Paired replay
+of fourth-run routing changes slow setup from -0.142727 to +0.620697 ns;
+all corners pass, with worst hold +0.170311 ns. Mode settling remains
+checked and has +19.857273 ns slack. The full Questa regression passes,
+including 383 CRC reply bytes and new black-box reset/mode tests covering
+three modes, twelve post-reset strap changes and two-clock release.
+Four Tcl scope/guard cases and infrastructure/diff checks pass.
+
+See BYTE_PACKET_STATIC_MODE_TIMING.md and its RESULTS.json for commands,
+hashes, tools, limitations and provenance. Tools and full logs are under
+ignored runs/. The local replay uses portable views because its OpenDB
+schema predates CI; a separate exploratory repair probe crashed and supplies
+no accepted result. No fresh route is claimed. Official all-corner GDS,
+DRC/LVS, antenna, fanout, precheck and GL qualification remain pending user
+push of codex/byte-crc-gds. Local Codex owns the isolated repair and review;
+CI owns the next physical execution. KV260 job 2437 remains qualified
+separately. AI contributions are recorded in the detailed report.
+
+## GDS closure and GL declaration repair, 2026-12-16
+
+Run 49873030226 at 5d99ae9 completes official GDS and fanout successfully.
+The tt_submission archive matches the supplied Actions SHA256, its source
+commit manifest and PDK revision. Reviewed metrics have worst setup
++0.897479 ns and hold +0.186202 ns, with zero setup/hold, DRC, LVS, antenna,
+slew, capacitance and fanout violations at the applicable corners. The
+reset-latched mode timing correction now has freshly routed evidence.
+
+The GL job fails during Icarus 13 elaboration because start_tests is declared
+after its CRC checker port connection. Local Codex reproduced both errors
+with the exact CI simulator, CMOS5L models and routed netlist, then moved
+the sole initialized declaration into tb.v ahead of the checker instance.
+Production RTL and ASIC timing constraints remain unchanged. Both RTL and
+GL configurations compile successfully under Icarus 13 after the fix.
+
+Full routed functional simulation passes in Questa 2023.3 at
+192.484303054 ms, including 383 CRC reply bytes, reset/mode startup checks,
+all inherited protocols and independent pulse/UART/JTAG/SWD scoreboards.
+Reviewed elaboration warnings concern unused clock-load outputs only.
+Local Icarus passes reset/mode checks but its full run was stopped for
+runtime; no complete local Icarus pass is claimed. A bounded verbose run
+confirms slow progress. Official cocotb/Icarus GL completion remains pending
+a new push, and precheck status is recorded in BYTE_PACKET_GL_RESULTS.json.
+See BYTE_PACKET_GL_REVIEW.md for evidence, commands, hashes and limitations.
+Infrastructure/diff checks pass. Local Codex owns this isolated harness
+repair and local verification; official CI owns subsequent qualification.
+AI assistance contributions are documented in the review. No FPGA changes.
+
+## GL timeout diagnosis and isolated matrix, 2026-12-17
+
+Local Codex owns codex/gl-shards, based on 6800afc, under the user's explicit
+request to split GL checks and reuse the successful GDS. Source RTL, physical
+config and info.yaml are unchanged. No new GDS or KV260 run is started.
+Official GDS, precheck and fanout pass in run 49908870651. GL reaches the
+six-hour limit after successful compilation and cocotb startup. Authenticated
+log inspection was authorized for this log only. No assertion failure was
+emitted. Completed waveform blocks reach 153.667825 ms of the known
+192.484303054 ms suite, demonstrating simulation progress rather than a
+startup stall. The unfinalized global FST end time is not used as evidence.
+
+The new reusable workflow partitions all checks into 23 jobs, including five
+USB scenarios and six CRC groups totaling 383 reply bytes. Each shard
+elaborates one DUT, omits full-hierarchy waveform dumping, retains assertion
+checks and independent scoreboards, and uploads separate results/logs and
+netlist identity. The original full regression remains available. See
+GL_SHARDS.md for the complete coverage map and GL_SHARDS_RESULTS.json for
+reviewed verification evidence and limits.
+
+A push to codex/gl-shards reuses tt_submission from run 49908870651 and skips
+fresh GDS. Downloads are isolated from the checkout. The guard rejects
+changed or new physical inputs and wrong PDK identity. The standard GDS
+workflow invokes the same matrix on its own artifact for future builds.
+Official IHP CMOS5L /8x4 physical flow remains authoritative. CI uses the
+same Icarus 13.0, pinned PDK and cocotb version as the official GL action.
+Local Questa checks are serialized because of the one-session license.
+CI matrix completion/runtime remain unverified until the user pushes.
+Local Codex owns testbench/CI changes and local verification; GitHub CI owns
+the next matrix execution. AI assistance contributions are in GL_SHARDS.md.
+
+Final local verification passes all 23 routed functional shards, retaining
+383 CRC reply bytes and 10,745 USB trace words. The default full RTL entry
+point also passes, zero compile/simulation errors or warnings. Icarus 13
+compiles representative engine/USB/CRC GL configurations and completes CRC
+shard 20 RTL simulation with 81 bytes through the external start/done
+interface. All 117 software/model tests, artifact guard positive/negative
+checks, actionlint workflow checks and infrastructure/diff checks pass.
+CI matrix wall time/completion remains pending push. Exact commands, tools,
+input/log hashes and reviewed limitations are in GL_SHARDS_RESULTS.json.
+
+## Completed sharded GL qualification
+
+Run 50156142269 at a203360 passes all 23 Icarus/cocotb GL jobs. Every XML
+result, pass marker, archive digest and identical netlist identity was
+inspected. Totals remain 383 CRC reply bytes and 10,745 USB trace words.
+Longest job: 37 minutes 59 seconds. This resolves the CI runtime blocker.
+The reused physical source is 6800afc from successful GDS run 49908870651,
+whose GDS, precheck and fanout jobs passed. Qualification applies to that
+production source with the a203360 harness. No merge or hardware run was
+performed. Local Codex reviewed evidence and updated the handoff with AI
+assistance. See GL_SHARDS_CI_RESULTS.json for the artifact record.
+
+
+## Byte/CRC16 KV260 preparation, 2026-12-15
+
+The user authorized KV260 bundle preparation using remaining usage capacity.
+Local Codex owns codex/byte-crc-kv260, isolated from the GDS branch 8f8dbef.
+The fixture and host now exercise the exact 59-word CRC16 image, lengths
+0..16 and malformed/recovery/pressure/baud/reload cases. The same firmware
+accepts command two after SPI reprogramming and restores command one.
+
+Final Verilator/real-host simulation passed 14 scenario executions in
+runs/kv260-packet-p7e6adda, clean mismatches zero, injected mismatches 221/221,
+reply latency 1664 cycles. Reset regression, 116 software tests and
+infrastructure checks passed. Retained clock and MMCM guards passed their
+mocked Tcl tests. Job-2435 clock/reset/MMCM fixes remain in the board build.
+
+The checksum-verified bundle is runs/kv260-byte-crc-src.tar.gz. Transfer,
+fresh-extraction build, headnode submission and collection commands are in
+KV260_BYTE_CRC.md. User owns ECE/Vivado execution and KV260 submission.
+No new FPGA build or physical-board pass is claimed. AI contributions and
+simulation limitations are recorded in KV260_BYTE_CRC_RESULTS.json.
+
+## KV260 job 2436 evidence review, 2026-12-15
+
+Job 2436 on kv260-19 used source c6afc4c094ad54f874197c4fdfca891bc5edd523.
+The collection manifest verifies all 88 archived files. Both actual binary
+hashes match the archived SHA256SUMS and the headnode manifest. The build's
+source-bundle manifest matches the exact locally packaged c6afc4c bundle.
+The executable SHA256 is
+043f9a936a24bd6994431c24c86532578aeda5af96e8a8a1a8aed3441bb9385a.
+Firmware SHA256 is
+8a73fddd3ecb4853d3ab2ec5023da83eda45e2643fcefa502fb6e3fdfc41bb32.
+
+All 14 hardware measurement rows match the Verilator/real-host simulation
+exactly, including elapsed clocks, replies and the 221/221 injected mismatch
+negative control. Clean cases have zero mismatches and fault 00. Measured
+engine clock is 20.022 MHz. Reply latency is 1664 fixture clocks.
+
+Vivado 2025.2.1 reports a fully routed design, build exit zero, WNS +42.106 ns,
+WHS +0.015 ns and pulse slack +2.000 ns. Setup/hold/pulse failing endpoints
+are zero. No unclocked, constant-clock or unconstrained internal endpoints
+are reported. Packet clock period is 49.990 ns with verified clk_pl_0 ancestry.
+Routed DRC and both fresh/routed methodology reports have zero checks.
+LUTAR-1, CLKC-56 and TIMING-2/4 diagnostics are absent. MMCM placement is
+MMCM_X0Y3 with the input driven through BUFG_PS_X0Y85.
+
+Two Designutils 20-1307 critical warnings remain in the implementation log
+for conditional if commands on lines 5 and 9 of packet_physical.xdc. These
+are separate from the cleared reset/MMCM methodology diagnostics. Functional,
+binary identity and routed timing checks pass. Constraint-script warning
+cleanup remains open. Further diagnostics concern board-store inventory,
+IP clock metadata, explicit GPIO wiring, power activity, platform device
+metadata and multiple-clock timing assumptions. No power qualification is
+claimed. The final clock and timing reports were inspected independently of
+those messages. This checkpoint is recorded with the critical warnings visible.
+
+Local Codex owns this evidence review. Full copied evidence is preserved in
+runs/kv260-job-2436-review. Archive/input hashes and parsed acceptance are in
+KV260_JOB_2436_RESULTS.json. ASIC GDS qualification is tracked separately.
+
+## KV260 XDC critical-warning repair prepared, 2026-12-15
+
+Local Codex owns isolated codex/byte-crc-xdc-fix from reviewed 7adeeaf.
+packet_physical.xdc contains only the two declarative physical constraints.
+check_packet_physical.tcl holds object-count and exact-property checks and
+runs before opt_design through an absolute-path Tcl hook, then after routing.
+The existing MMCM_X0Y3 and ANY_CMT_COLUMN constraint values are validated.
+Eight physical guard tests and eight clock/methodology guard tests pass.
+XDC-command and build-hook wiring checks and workflow.py check pass.
+No new Vivado/board result is claimed. The ECE rebuild must clear both
+Designutils 20-1307 critical warnings and preserve timing/DRC/methodology
+acceptance. KV260_XDC_FIX_RESULTS.json records evidence. Updated source
+bundle and commands are in runs/kv260-byte-crc-src.tar.gz and
+KV260_BYTE_CRC.md in this worktree. User executes rebuild and submission.
+
+## KV260 job 2437 verified checkpoint, 2026-12-15
+
+Local Codex reviewed job 2437 on kv260-00, source
+22e98538182abcbe68635a7297f5299d525fcf9f on codex/byte-crc-xdc-fix.
+All 88 archived file hashes verify. Actual executable and firmware hashes
+match both the archived and headnode manifests. The source-bundle manifest
+matches the locally packaged 22e9853 bundle. Both binaries are bit-identical
+to job 2436. Both new physical-constraint hooks printed their PASS markers.
+
+All 14 hardware scenario measurements match simulation exactly, including
+reply counts, latency and elapsed cycles. The negative control detects
+221/221 deliberately corrupted replies. Clean cases have zero mismatches
+and fault 00. Reply latency is 1664 fixture cycles. Engine clock measurement
+is 19.988 MHz.
+
+Vivado 2025.2.1 build 6403652 completes with exit zero and fully routed reports.
+Setup slack is +42.106 ns, hold +0.015 ns and pulse +2.000 ns. All setup,
+hold and pulse failing endpoint counts are zero. No unclocked, constant-clock
+or unconstrained internal endpoints are reported. Packet clock period is
+49.990 ns with verified clk_pl_0 ancestry. Routed DRC plus fresh and routed
+methodology reports have zero checks. LUTAR-1, CLKC-56 and TIMING-2/4 are
+absent from final reports.
+
+Both Designutils 20-1307 critical warnings from job 2436 are gone. A scan
+of all archived .log and .rpt files finds zero critical warnings. The XDC
+conditional-warning issue is closed by this build evidence. Ordinary tool
+and environment messages remain in the full logs, including board metadata
+and power-activity warnings. ASIC GDS qualification is tracked separately.
+
+Full copied evidence is in runs/kv260-job-2437-review. The archive SHA256 is
+667b786df9743a74ae498eb34847c4d3a28f010bc52015ed1b33759e96c6a7c1.
+KV260_JOB_2437_RESULTS.json records input and binary hashes and parsed checks.
+AI assistance performed the evidence review and handoff update.
+
+## Main-based byte/CRC16 integration preparation
+
+Local Codex owns codex/byte-crc-integration in its isolated attached worktree.
+Main was reviewed at 8d90127; PR #12 is already merged, and PR #13 supplies
+the earlier FPGA baseline. Branch 1dbe652 fast-forwards from main and merges
+FPGA branch 874e450. The sole conflict was append-only handoff history;
+both histories were retained. Production src/ and info.yaml match qualified
+ASIC source 6800afc exactly. FPGA sources plus shared Verilog match job 2437
+source 22e9853. Shared test/model/tool sources match qualified GL branch
+1dbe652. Physical/board results retain their original source/binary identity.
+
+Integration passes 117 software/model tests, the full Questa pin regression
+with 383 CRC reply bytes and zero compile/simulation errors or warnings,
+14 FPGA fixture/host scenarios and reset-contract simulation, four ASIC and
+eight FPGA Tcl guard cases, workflow lint and infrastructure checks. Guard
+checks and behavioral simulation are not fresh physical qualification.
+No GDS, Vivado implementation or KV260 hardware run was launched. The new
+branch reuses GDS run 49908870651 on push, with physical-identity checks.
+The default official flow remains authoritative for future physical builds.
+
+BYTE_CRC_INTEGRATION.md and its RESULTS.json record evidence and ownership.
+BYTE_CRC_INTEGRATION_PR.md is the prepared draft PR body. A remote draft
+cannot exist until the user publishes the integration branch. No push,
+merge to main or remote PR creation is claimed. AI assistance performed
+integration, conflict review, local verification and documentation.

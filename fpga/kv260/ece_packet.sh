@@ -9,10 +9,11 @@ set -u
 bash fpga/kv260/build.sh packet
 builds=(runs/kv260-build-*)
 [[ ${#builds[@]} == 1 ]] || { echo 'Use a fresh source extraction: expected exactly one build' >&2; exit 1; }
-stage="$HOME/kv260-packet-submit"
+printf '%s\n' "$root/${builds[0]}" > "$HOME/kv260-byte-crc-last-build"
+stage="$HOME/kv260-byte-crc-submit"
 mkdir -p "$stage"
 cp "${builds[0]}"/{protocol_demo,protocol_demo.bin,SHA256SUMS} "$stage/"
 (cd "$stage" && sha256sum -c SHA256SUMS)
 scp -r "$stage" davislester@ece-b312-recon2.ad.ufl.edu:~/
 echo "Build preserved at $root/${builds[0]}"
-echo 'Next: run the headnode commands in docs/KV260_PACKET.md'
+echo 'Next: run the headnode commands in docs/KV260_BYTE_CRC.md'

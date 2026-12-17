@@ -77,7 +77,12 @@ task run_usb_hid;
             word_index = word_index + 1;
             parsed = $fscanf(trace, "%h %h", word, report);
         end
-        if (!$feof(trace) || resets != 5) fail("invalid USB host trace");
+        `ifdef GL_SHARD
+        if (!$feof(trace) || resets != 1)
+`else
+        if (!$feof(trace) || resets != 5)
+`endif
+            fail("invalid USB host trace");
         $fclose(trace);
 
         #3 ena = 0;

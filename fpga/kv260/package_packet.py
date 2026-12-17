@@ -11,7 +11,7 @@ def git(*args):
 if git("status","--porcelain").strip():
     raise SystemExit("Commit source changes before packaging")
 revision = git("rev-parse","HEAD").decode().strip()
-prefix = "kv260-packet-src"
+prefix = "kv260-byte-crc-src"
 payload = {name: (root / name).read_bytes() for name in git("ls-files","-z").decode().split("\0") if name}
 # Transport shell scripts as LF text even when Windows checkout conversion is enabled.
 for name in payload:

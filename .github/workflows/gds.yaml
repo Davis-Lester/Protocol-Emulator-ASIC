@@ -2,6 +2,7 @@ name: gds
 
 on:
   push:
+    branches-ignore: [codex/gl-shards, codex/byte-crc-integration]
   workflow_dispatch:
 
 jobs:
@@ -39,15 +40,12 @@ jobs:
 
   gl_test:
     needs: gds
-    runs-on: ubuntu-24.04
-    steps:
-      - name: checkout repo
-        uses: actions/checkout@v6
-        with:
-          submodules: recursive
-
-      - name: GL test
-        uses: TinyTapeout/tt-gds-action/gl_test@ttihp27a
+    uses: ./.github/workflows/gl-shards.yaml
+    with:
+      source_run_id: ${{ format('{0}', github.run_id) }}
+    permissions:
+      contents: read
+      actions: read
 
   viewer:
     needs: gds

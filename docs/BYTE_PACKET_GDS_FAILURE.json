@@ -1,0 +1,50 @@
+{
+  "run": 49628206727,
+  "source_commit": "8f8dbef08fe0d7bf1cf7ad3cf8b21f5ce0186f04",
+  "failed_step": "OpenROAD.GlobalPlacement",
+  "error": "GRT-0010: Instance _44756_ is not placed",
+  "artifact_sha256": "19d8a3abe3ebad400178e497af0b7c44a13137523792c79079f6dedc1d737bce",
+  "io_pad_instances": [
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_33859_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_33880_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_33887_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut4mA",
+      "_35712_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_44756_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_52247_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_52482_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_52526_"
+    ],
+    [
+      "sg13cmos5l_IOPadOut16mA",
+      "_52590_"
+    ]
+  ],
+  "extra_excluded_cells": [
+    "sg13cmos5l_IO*"
+  ],
+  "checks": "PASS config parsing, all nine pads excluded, standard-cell types retained; workflow structure passes",
+  "physical_retry": "pending user push"
+}

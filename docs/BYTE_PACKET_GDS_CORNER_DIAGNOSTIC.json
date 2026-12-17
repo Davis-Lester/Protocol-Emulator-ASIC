@@ -1,0 +1,33 @@
+{
+  "run": 49718167687,
+  "source_commit": "a94e517",
+  "result": "FAIL setup; margin-only retry ineffective",
+  "artifact_sha256": "42cad04e7431c72faa472569d4bc3d3a56317c9b78c0f697e32667566e3a8a62",
+  "post_grt_outputs_identical_to_run_49678759031": {
+    ".def": true,
+    ".nl.v": true
+  },
+  "setup_slack_ns": -0.14272672336871872,
+  "hold_slack_ns": 0.1703112143963956,
+  "setup_violations": 1,
+  "hold_violations": 0,
+  "setup_start": "usb_mode (_56240_)",
+  "setup_end": "uio_out[2]",
+  "diagnosis": "0.5ns margin was consumed by command but did not cause setup optimization; corner-selection issue remains a hypothesis",
+  "diagnostic_candidate": {
+    "RSZ_CORNERS": [
+      "nom_slow_1p08V_125C"
+    ],
+    "setup_margin_ns": 0.5,
+    "hold_margin_ns": 0.15,
+    "signoff_corners": "All three original STA_CORNERS retained",
+    "status": "configuration verified; routed performance unverified"
+  },
+  "other_checks": {
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0
+  }
+}

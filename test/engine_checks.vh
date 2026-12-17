@@ -1,6 +1,5 @@
 // Shared pin-level driver for the official RTL/GL jobs and Questa.
 // The reference traces use 1 MHz SPI. The asynchronous test uses 503 ns halves.
-reg start_tests = 0;
 reg tests_done = 0;
 reg capture = 0;
 reg async_host = 0;
@@ -184,25 +183,43 @@ endtask
 `include "usb_hid_checks.vh"
 `include "rmii_checks.vh"
 
+// Black-box check for the reset-only mode contract used by the RMII SDC.
+task run_mode_latching;
+    integer selected, straps;
+    reg [1:0] expected_mode;
+    begin
+        for (selected=0; selected<3; selected=selected+1) begin
+            @(negedge clk);
+            rst_n=0; ena=1;
+            ui_in=selected==1 ? 8'h0c : selected==2 ? 8'h14 : 8'h04;
+            #1;
+            if (uio_oe!==0) fail("Mode reset did not release output pins");
+            repeat (6) @(negedge clk);
+            expected_mode=selected==1 ? 2'b01 : selected==2 ? 2'b10 : 2'b00;
+            rst_n=1;
+            @(negedge clk);
+            if (uio_oe!==0) fail("Mode outputs enabled before reset pipeline released");
+            @(negedge clk);
+            if (uo_out[6:5]!==expected_mode) fail("Mode not selected at reset release");
+            repeat (4) @(negedge clk);
+            for (straps=0; straps<4; straps=straps+1) begin
+                ui_in[4:3]=straps[1:0];
+                repeat (6) @(negedge clk);
+                if (uo_out[6:5]!==expected_mode)
+                    fail("Mode changed after reset release");
+            end
+        end
+        rst_n=0; ena=0; ui_in=4; uio_in=0;
+        repeat (4) @(negedge clk);
+        $display("STATIC MODE LATCH CHECKS PASSED: three modes, twelve live strap changes");
+    end
+endtask
+
 integer i;
 reg discard_bit;
-initial begin
-    clk = 0;
-    rst_n = 0;
-    ena = 0;
-    ui_in = 4;
-    uio_in = 0;
-`ifndef QUESTA_STANDALONE
-    wait (start_tests);
-`endif
-`ifdef PACKED_PIN_ONLY
-    run_packed_serial;
-`elsif PACKET_PIN_ONLY
-    run_packet_reply;
-`elsif TIMED_RX_PIN_ONLY
-    run_timed_rx;
-    run_autonomous_rx;
-`else
+task run_engine_baseline;
+    begin
+    run_mode_latching;
     // Release selected reset on either side of a rising edge. The independent
     // 1006 ns SCK period walks the sampling phase through each STATUS frame.
     async_host = 1;
@@ -399,6 +416,48 @@ initial begin
     release_host;
     command(8'h0b,1,1,6);
     $display("FIFO BURST PIN CHECKS PASSED");
+    end
+endtask
+
+initial begin
+    clk = 0;
+    rst_n = 0;
+    ena = 0;
+    ui_in = 4;
+    uio_in = 0;
+`ifndef QUESTA_STANDALONE
+    wait (start_tests);
+`endif
+`ifdef GL_SHARD
+    if (`GL_SHARD < 20) reset_chip;
+    case (`GL_SHARD)
+        0: run_engine_baseline;
+        1: run_spi_controller;
+        2: run_i2c_controller;
+        3: run_jtag_controller;
+        4: run_ps2_keyboard;
+        5: run_ps2_echo;
+        6: run_swd_dpidr;
+        7: run_packed_serial;
+        8: run_timed_rx;
+        9: run_autonomous_rx;
+        10: run_packet_reply;
+        11: run_rmii;
+        12,13,14,15,16: run_usb_hid;
+        20,21,22,23,24,25: begin end
+        default: $fatal(1,"Invalid GL shard");
+    endcase
+    wait(byte_packet_done);
+    $display("GL SHARD %0d PASSED at %0t", `GL_SHARD, $time);
+`elsif PACKED_PIN_ONLY
+    run_packed_serial;
+`elsif PACKET_PIN_ONLY
+    run_packet_reply;
+`elsif TIMED_RX_PIN_ONLY
+    run_timed_rx;
+    run_autonomous_rx;
+`else
+    run_engine_baseline;
     run_spi_controller;
     run_i2c_controller;
     run_jtag_controller;
@@ -413,6 +472,7 @@ initial begin
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
 `endif
+    wait(byte_packet_done);
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

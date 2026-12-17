@@ -1,0 +1,464 @@
+{
+  "date": "2026-12-17",
+  "branch": "codex/gl-shards",
+  "baseline": "6800afc333e3424c80d0d605959d00e01c55f9e8",
+  "source_run": 49908870651,
+  "source_job": 153908242670,
+  "artifact_identity": {
+    "source": {
+      "app": "Tiny Tapeout main a329b99e",
+      "repo": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC",
+      "commit": "6800afc333e3424c80d0d605959d00e01c55f9e8",
+      "workflow_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/49908870651"
+    },
+    "pdk": {
+      "FLOW_NAME": "LibreLane",
+      "FLOW_VERSION": "3.1.0rc1",
+      "PDK": "ihp-sg13cmos5l",
+      "PDK_SOURCE": "IHP-Open-PDK",
+      "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+    },
+    "netlist_sha256": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5"
+  },
+  "tool": "Questa Intel Starter 2023.3",
+  "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+  "mode": "Functional routed simulation, no SDF",
+  "commands_template": [
+    {
+      "argv": [
+        "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+        "work"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+        "-sv",
+        "+define+GL_TEST",
+        "+define+FUNCTIONAL",
+        "+define+SIM",
+        "+define+QUESTA_STANDALONE",
+        "+define+GL_SHARD=0",
+        "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+        "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-shards\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v",
+        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+      ],
+      "exit": 0
+    },
+    {
+      "argv": [
+        "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+        "-c",
+        "-onfinish",
+        "stop",
+        "work.tb",
+        "-do",
+        "onerror {quit -code 1}; run 220 ms; quit -code 0"
+      ],
+      "exit": 0
+    }
+  ],
+  "commands_template_note": "For each shard replace +define+GL_SHARD=0 with its ID; run in runs/gl-shards/ID. All command exits inspected as zero.",
+  "rows": [
+    {
+      "shard": 0,
+      "result": "PASS",
+      "time_ps": 15886700000,
+      "log": "runs/gl-shards/0/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 1,
+      "result": "PASS",
+      "time_ps": 8223000000,
+      "log": "runs/gl-shards/1/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 2,
+      "result": "PASS",
+      "time_ps": 24321650000,
+      "log": "runs/gl-shards/2/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 3,
+      "result": "PASS",
+      "time_ps": 8423000000,
+      "log": "runs/gl-shards/3/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 4,
+      "result": "PASS",
+      "time_ps": 8247550000,
+      "log": "runs/gl-shards/4/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 5,
+      "result": "PASS",
+      "time_ps": 64095200000,
+      "log": "runs/gl-shards/5/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 6,
+      "result": "PASS",
+      "time_ps": 29958000000,
+      "log": "runs/gl-shards/6/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 7,
+      "result": "PASS",
+      "time_ps": 3964000000,
+      "log": "runs/gl-shards/7/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 8,
+      "result": "PASS",
+      "time_ps": 3238500000,
+      "log": "runs/gl-shards/8/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 9,
+      "result": "PASS",
+      "time_ps": 2019950000,
+      "log": "runs/gl-shards/9/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 10,
+      "result": "PASS",
+      "time_ps": 6249950000,
+      "log": "runs/gl-shards/10/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 11,
+      "result": "PASS",
+      "time_ps": 2747253000,
+      "log": "runs/gl-shards/11/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 12,
+      "result": "PASS",
+      "time_ps": 1101274000,
+      "usb_words": 1049,
+      "log": "runs/gl-shards/12/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 13,
+      "result": "PASS",
+      "time_ps": 2058800000,
+      "usb_words": 1835,
+      "log": "runs/gl-shards/13/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 14,
+      "result": "PASS",
+      "time_ps": 4297140000,
+      "usb_words": 4010,
+      "log": "runs/gl-shards/14/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 15,
+      "result": "PASS",
+      "time_ps": 5805615000,
+      "usb_words": 1780,
+      "log": "runs/gl-shards/15/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 16,
+      "result": "PASS",
+      "time_ps": 2386045000,
+      "usb_words": 2071,
+      "log": "runs/gl-shards/16/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 20,
+      "result": "PASS",
+      "time_ps": 31077750000,
+      "crc_bytes": 81,
+      "log": "runs/gl-shards/20/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 21,
+      "result": "PASS",
+      "time_ps": 33960750000,
+      "crc_bytes": 140,
+      "log": "runs/gl-shards/21/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 22,
+      "result": "PASS",
+      "time_ps": 15210750000,
+      "crc_bytes": 21,
+      "log": "runs/gl-shards/22/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 23,
+      "result": "PASS",
+      "time_ps": 36116750000,
+      "crc_bytes": 64,
+      "log": "runs/gl-shards/23/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 24,
+      "result": "PASS",
+      "time_ps": 29638750000,
+      "crc_bytes": 56,
+      "log": "runs/gl-shards/24/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    },
+    {
+      "shard": 25,
+      "result": "PASS",
+      "time_ps": 10006800000,
+      "crc_bytes": 21,
+      "log": "runs/gl-shards/25/simulate.log",
+      "warnings": "Unused clock-load outputs only"
+    }
+  ],
+  "sha256": {
+    "runs/gl-shards/0/result.json": "ebf086b9fa4464054a3868355e7d6a6142e8ff383bc4928a96ddb97bec77fef9",
+    "runs/gl-shards/0/compile.log": "3b31ed8883ac9c6c943fa4ea692be685ebd46393636fa668627380716e3198df",
+    "runs/gl-shards/0/simulate.log": "92837193b5b4918187acc0f81975c45d215d85579c56b3d51bc6beb99e103ad9",
+    "runs/gl-shards/1/result.json": "dfb76d1db00c3a166c78cec07b57c7a9cf1d5195939424e5627ffff21669ee05",
+    "runs/gl-shards/1/compile.log": "c825262687b8d3ba881f2b256fc35ff9c67fa74d79572cd8280e402b681a3f2b",
+    "runs/gl-shards/1/simulate.log": "7c4a291d22d62b5394814a645c3493d9857ae5ddda4cfb3f456305b4de03c7f2",
+    "runs/gl-shards/2/result.json": "95adc97d7085b050b54bcf2eab8edb8ed96b12bba6ecf461b3c792ac82fdd200",
+    "runs/gl-shards/2/compile.log": "553837f7e034a1f75b953ef9b255c3996adb3bb6fe380aeba0746457ad3ef999",
+    "runs/gl-shards/2/simulate.log": "c61b0eec690d0cb3e41dc3b67f3e400adffd5d2f7020ba34aeb2229bf7e87bc7",
+    "runs/gl-shards/3/result.json": "65210f77ffb8b933a04d1534364294141df70b02c1113be1d7812c19da621102",
+    "runs/gl-shards/3/compile.log": "3ff7b9771a202bafca5cea0e29e0aa5fb01e0092ac7a1e6ed1fa4a3a83111760",
+    "runs/gl-shards/3/simulate.log": "78f487448a7305c617d326037d6ec264c3fd6d34a6c78f9c799502871850e78c",
+    "runs/gl-shards/4/result.json": "54a39a90f5348feedab718d950ce8603e3f8aca2185a069238fba89cca477074",
+    "runs/gl-shards/4/compile.log": "b1c76fdd3aecaad0568c25d976607af6561415689f2250a13830a2e410f9cbd7",
+    "runs/gl-shards/4/simulate.log": "58e872ac45c902959e733a16302de348c55f2852c61115c49dec5714752d9fd7",
+    "runs/gl-shards/5/result.json": "fbc284161e1e922131528f3efa7c997361e2cbe3f37346c39be8e5fd051a1b34",
+    "runs/gl-shards/5/compile.log": "125988c3649eeabfa47b044995ef801627277f18c58c8f9c490d63c4d0d80fa6",
+    "runs/gl-shards/5/simulate.log": "c13609050bcad2c885e31118f2b872e6b25b8dad8a80b3b84146a5b3ec5be9e2",
+    "runs/gl-shards/6/result.json": "2dba3e65006d82f894b2b8e5d364c4576f18e487e81577706d9ea5f1ed80f3c3",
+    "runs/gl-shards/6/compile.log": "af242c7244a4f8b4a570356531cebfcf59a010ac9b60a11441c522832f7004d6",
+    "runs/gl-shards/6/simulate.log": "c09a39199bdcaa6c9b0f4d8874893e7e1d13feb234292296206227ab449e54a2",
+    "runs/gl-shards/7/result.json": "a5f24257f71a1ad4f1d35215e2ee913a1cec06ba5372a36af59e05fcb421b553",
+    "runs/gl-shards/7/compile.log": "611febc4ab8ecbd8d9ab15f339468467b73d3b1a1e0a2dc8c4c1a03830e05d2a",
+    "runs/gl-shards/7/simulate.log": "d451e0d0b4e91c4605017506df4929c4b7c972e2bf166c995dee831b73ff1a21",
+    "runs/gl-shards/8/result.json": "7367b827555ed9cbb3ac77b5ebbdb23b69ec7792c2f8c33128c5e53707e6e6f7",
+    "runs/gl-shards/8/compile.log": "edd670072a472a586bb5af58754d32bdb6dea08e53d39650b9323a5a62e82355",
+    "runs/gl-shards/8/simulate.log": "4a162057bf82244d6db5331d6276fdc3b6577b84b4972b02c5559309697fc9ac",
+    "runs/gl-shards/9/result.json": "1860fc0bbc63cb6ef4443853b1af4b7d41f79dc8277f5f3689a9f4924caa753e",
+    "runs/gl-shards/9/compile.log": "202f0faf501b133c0a90aa19655ff01a237e9f35013509a8b8e3a781c227a70f",
+    "runs/gl-shards/9/simulate.log": "2f1081104d11956c7addd791712a5cada2bc704a822eebe9ec139e1ad7412d06",
+    "runs/gl-shards/10/result.json": "4e2ea2d5ac646d2cb0697041681cb4ae266d1c0b47363c0d33f9f215a202e826",
+    "runs/gl-shards/10/compile.log": "50640809af49cacafd9a20670782d731dd59ed87967b00c72f5ced47edebb121",
+    "runs/gl-shards/10/simulate.log": "b73e8799f2fc332d59b6de56bfc5eb50e34aa67316cea5e7e27475b858be89b1",
+    "runs/gl-shards/11/result.json": "b6182f6d25750ad4de312c2a1cb636ff05c497fb1bfa288d233069ff8dc96c23",
+    "runs/gl-shards/11/compile.log": "9ac0a2e3f7a6d19dd56e6c49711b4c6c0dc0be5d0910daa1e22b52cfcc762446",
+    "runs/gl-shards/11/simulate.log": "b6e571a75786cf7f0e2811d86a03a461b40c7477d9661f32dc47995a48278954",
+    "runs/gl-shards/12/result.json": "322489e6009a2b24d8316414a3c0da95c1a0404cb6eac1e1241b50c27efcb7ff",
+    "runs/gl-shards/12/compile.log": "d35c367f496cb221a401bd25cb1504961cc89316f43ffea57663c39b8abf2125",
+    "runs/gl-shards/12/simulate.log": "ab3fae8ebbd32f59302bf9719299f6305b91d1a3dba647f65cfe0b0f42abc963",
+    "runs/gl-shards/13/result.json": "1c9e6bc1ae1acdf52d463ca3ae359c7f1ede0b71263301c96e3f93d66c25dccb",
+    "runs/gl-shards/13/compile.log": "78c045687350b68d91019b9e9928242365589e06a9168168fcbcbc331b610101",
+    "runs/gl-shards/13/simulate.log": "99e5c2cf291079543fc5c6c4e708583ca1aa53a2997b5b3feb47a710b4212b61",
+    "runs/gl-shards/14/result.json": "2eeaac321ee46f646bf8e161070e16f51cbc7f6a66fe61ae1867b699265f04a5",
+    "runs/gl-shards/14/compile.log": "6dea33900511e054293eef61659f54e385ae79bb37ee03f4eedadd62883fb6ea",
+    "runs/gl-shards/14/simulate.log": "9d57a85a41c7986b6ecf9ab5e4a11366c991224ba514d23a2767c8ebcaa2d75a",
+    "runs/gl-shards/15/result.json": "2ca1c6ed175c03678fd12525b5f5dc92ebc34341f5420593ebdfc0b6bc5ac346",
+    "runs/gl-shards/15/compile.log": "31674a0c25faf1108ffc10368f6efeba4981c2832c4d8743778d71f24b46248b",
+    "runs/gl-shards/15/simulate.log": "66d2927faa8260864c03fa15d0d771f68389252e7e85d26f9f41bc8da220c1ed",
+    "runs/gl-shards/16/result.json": "7791591d257d5a69e59f1630b5afe9d94e748d9c657bbb5e2789f5c4edd9a847",
+    "runs/gl-shards/16/compile.log": "aef31e6bb674fd5f0030d1d093bc963f14d997a2899dec678de33b31b91958de",
+    "runs/gl-shards/16/simulate.log": "b77d0581d875214bc7ae71e7174d51ee615974eab7b794eabe9da495442c09f9",
+    "runs/gl-shards/20/result.json": "4c87ccd6078657be5ff6938666760d7deaa7a982e70a438c780cb0e2d801ab9f",
+    "runs/gl-shards/20/compile.log": "8e9bd8e5b50abac640f9debbcf35309b87c35ded3c5ba602abc1ab90d52985b8",
+    "runs/gl-shards/20/simulate.log": "8a83bad49836643b06975df46ca73417ae5278eda9720c1c7e6dc77a9a1b2777",
+    "runs/gl-shards/21/result.json": "811c7d4e4ab07acc4b701253d0762e631c7f15216babc072dd7d740bb57f6ba8",
+    "runs/gl-shards/21/compile.log": "2601e155c491bc1c05c0f22f74fb0254ee170c6869d1078d6ac36dda5c3509d0",
+    "runs/gl-shards/21/simulate.log": "5f9969cdbd8ed2b0266c6dcc96c38c280953a92ab43c3f8f77fe994d0e57ec55",
+    "runs/gl-shards/22/result.json": "7ee3d4a1bea237e9e9b7145b5e8db051ff184ca5c86cca297be4d7d3ad2f1502",
+    "runs/gl-shards/22/compile.log": "d56ee3b28f0237a1903dec3c07f8df3340d06a5954a37d4a58216fff9697ab01",
+    "runs/gl-shards/22/simulate.log": "2d884e420016e70e1c31cc859b85f02446e2fcd9c457bea418d320cddd30d8b1",
+    "runs/gl-shards/23/result.json": "058c59ea0a32054fa718eb93d194beed14bb7bb06e01ec3901498eba72c1cbff",
+    "runs/gl-shards/23/compile.log": "787fd8f1d566df4b1f91cb5b76363e53183bbf8c7c790f53eb8966bbf698a1ef",
+    "runs/gl-shards/23/simulate.log": "b1c7c25e30c39bb76952d6ca9bbb421524293aedbb41ac347f52ee472e97084e",
+    "runs/gl-shards/24/result.json": "f5fe7b8c7f9e0cb51e86a977ac41cc6735cdf27bc016805481c82154d197b167",
+    "runs/gl-shards/24/compile.log": "d5c6057632d31582c3fc10c632cb27e44de5e933241bad17765682682a119f39",
+    "runs/gl-shards/24/simulate.log": "9b0b8dbdf16f967e45e7fda33be4a7b2575dbe171727504b8304c84e936ed884",
+    "runs/gl-shards/25/result.json": "6e1ef72770393fa6371b9e7dd236bdbf26833aabad59c194a16367426b345e33",
+    "runs/gl-shards/25/compile.log": "32abc24edb203c6006269a496322d676b30076213bd405f0348c54ba61f9a2b1",
+    "runs/gl-shards/25/simulate.log": "03f2e75f1a302e6a0184c30a9a772a2c830a99bcdbba566a7837bc1aa5a0dbd6",
+    "runs/gl-shards/ci-gl.log": "1dbf309947f7ef54659c1909ebf573b9dd662bca3fc0a06c9494c4c70b298218",
+    "runs/gl-shards/tt_submission.zip": "cd588859e256c353689d25ca148492a0d08c950ef140107bd8115a835642847b",
+    "runs/gl-shards/timed-out-results.zip": "74068771b2b1eb5e92fd058f7d772606c8927edb0f9aaa602ff0b4fb4914dcf4",
+    "runs/gl-shards/fst-blocks.json": "f15aae950d16a0884b0f52f475c05e3a30749c92166f8c3e62a4ee8ccd1b1d82",
+    "runs/gl-shards/fstapi.c": "ce21185b8016b962f851e0019d1152643121163ca045753da032ce18122a6fc1",
+    "runs/gl-shards/fstapi.h": "521f6e00a4c0f138ba13fa592acb59ee45d649bfef1e52fcd62d3226b0b8a59a",
+    "runs/gl-shards/verify.py": "ee5693b574e9ce7f50b7102cd98849da757cd784131a8e1433dde85a7f6683b4",
+    "runs/gl-shards/icarus-compile.log": "f0df4fdedc591c79270712c211bffefc1aa28f05f131ca44ca97e621abefbbd0",
+    "runs/gl-shards/compile-icarus.sh": "703203a4c155c7c69dd45c083a5f7219a7396690b93b95982349d13ff44a337b",
+    "runs/gl-shards/icarus-rtl.sh": "9487f660efb55a357bae2d5647be0b76b7bf3df70042088e8082285c58f821fa",
+    "runs/gl-shards/icarus-rtl.log": "5ed77af21d46be0538e1dc3b28127ee6fb0c60067603081d106e21a6c94885d1",
+    "runs/gl-shards/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/gl-shards/software-tests.log": "f3df66bc0b08981fb5f13202890623e527d5716b81b00b1b863109bcc6fe4be6",
+    ".github/workflows/gl-shards.yaml": "f2031451a6ddced7e70f1407d51f97bf7284662bea8ec3c4d2c99387bffaa08f",
+    ".github/workflows/gds.yaml": "154790bcfeaded332c0026452436254144aadec92ff2398087b1822f3c8913d8",
+    "scripts/check_gl_artifact.py": "5392a0fa78ff4dfbc9448753c97d935c32fa1b1ac2ec5f44eb05b3c661dd73cf",
+    "verification/test_gl_artifact.py": "a88cc06f8926183ce4a8eca60a2f3998deba10a8ffe31bec6103d3cced61d68f",
+    "experiments/variable_packet/byte_spi_tb.sv": "ff8eb0b9f2f4f3a450cacd53853325a3c7e4fbed6ebbb89c70a5f7cce06df398",
+    "test/tb.v": "d78c5523863c5e744c89653b4bd10976f8f4e6e772cd775bd450bf71d56b7eb1",
+    "test/engine_checks.vh": "d47f30596eb6b3b6c4ea0cf8b58527be7a0122e34f37a1604916c1ad7c98221f",
+    "test/usb_hid_checks.vh": "263c1a9dd9a39feebe65adf2080975e05854ef1fd673c12a381cc261a5c9c0ae",
+    "test/Makefile": "3ab3b4ecb99a1eb60fb278c623c8f6d3b912d65629b9e1f13813825cb424e78e",
+    "test/test.py": "def239aa1a3745aec5055345eb8c8fb12d8ec2425732cfc27ada74dfb007f849",
+    "test/pulse_reference.py": "98bb82b9ea4a2a1b2ff42d2b6f615db2e5cb568a00f8e0d31272f0f7469f445f",
+    "runs/gl-49873030226/models/sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+    "runs/gl-49873030226/models/sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+    "runs/gl-49873030226/models/sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+    "runs/questa-engine-t2a7_1lb/result.json": "fa33da01cb3f6d085770ad982e2c23c028928a910ad53f35a1c99a3b16e04a80",
+    "runs/questa-engine-t2a7_1lb/compile.log": "02279126b9eda7747ea44d606c331ae5b285a67311b54b843d6d735a3a7fa7b8",
+    "runs/questa-engine-t2a7_1lb/simulate.log": "20e7518a13a7c9530caa5c47d0ef932fa47ccd28ecee450fb18f3bb62ae9385b"
+  },
+  "coverage": {
+    "crc_reply_bytes": 383,
+    "usb_trace_words": 10745,
+    "baseline_and_default_task_sequence": "Exact body/sequence comparison against 6800afc passed"
+  },
+  "timeout": {
+    "raw_log": "runs/gl-shards/ci-gl.log",
+    "outcome": "6h limit after successful compilation/cocotb startup; no assertion-failure message emitted",
+    "last_complete_fst_time_ms": 153.667825,
+    "fst_timescale_exponent": -12,
+    "global_end_field": "Unfinalized; not used"
+  },
+  "checks": {
+    "icarus_gl_compilation": {
+      "shards": [
+        0,
+        12,
+        20
+      ],
+      "tool": "Icarus 13.0 official package",
+      "command": "wsl -d Ubuntu-24.04 --exec bash <repo-Windows-WSL-path>/runs/gl-shards/compile-icarus.sh",
+      "exit": 0
+    },
+    "icarus_rtl_start_done": {
+      "shard": 20,
+      "reply_bytes": 81,
+      "command": "wsl -d Ubuntu-24.04 --exec bash <repo-Windows-WSL-path>/runs/gl-shards/icarus-rtl.sh",
+      "exit": 0
+    },
+    "software": {
+      "command": "python -B scripts/workflow.py test-model",
+      "tests": 117,
+      "exit": 0
+    },
+    "infrastructure": {
+      "command": "python -B scripts/workflow.py check",
+      "exit": 0
+    },
+    "workflow_lint": {
+      "tool": "actionlint 1.7.7",
+      "command": "actionlint -shellcheck= .github/workflows/gl-shards.yaml .github/workflows/gds.yaml",
+      "exit": 0,
+      "scope": "Workflow structure/expressions; shellcheck disabled"
+    },
+    "diff": {
+      "command": "git diff --check",
+      "exit": 0
+    },
+    "default_full_rtl": {
+      "command": "python -B scripts/questa_engine.py --bin C:/intelFPGA/23.1std/questa_fse/win64",
+      "exit": 0,
+      "run": "runs\\questa-engine-t2a7_1lb",
+      "result": "PASS full suite and independent scoreboards, 383 CRC replies, zero errors/warnings",
+      "commands": [
+        {
+          "argv": [
+            "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+            "-version"
+          ],
+          "log": "vlog-version.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+            "-version"
+          ],
+          "log": "vsim-version.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+            "work"
+          ],
+          "log": "vlib.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+            "-sv",
+            "+define+QUESTA_STANDALONE",
+            "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+            "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_core.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\timed_rx.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+            "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+          ],
+          "log": "compile.log",
+          "exit_code": 0
+        },
+        {
+          "argv": [
+            "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+            "-c",
+            "-onfinish",
+            "stop",
+            "work.tb",
+            "-do",
+            "onerror {quit -code 1}; run 220 ms; quit -code 0"
+          ],
+          "log": "simulate.log",
+          "exit_code": 0
+        }
+      ]
+    }
+  },
+  "limits": [
+    "CI Icarus/cocotb matrix completion and wall time remain pending push",
+    "Initial parallel Questa trials hit the single-session license limit; final runs serialized",
+    "Standalone CRC startup/control error was corrected; final accepted logs contain no control errors"
+  ]
+}

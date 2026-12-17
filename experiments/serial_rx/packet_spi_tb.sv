@@ -4,7 +4,7 @@ module packet_spi_tb;
     reg [7:0] ui_in=8'h04,uio_in=8'h04;
     wire [7:0] uo_out,uio_out,uio_oe;
     always #1 clk=~clk;
-    tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKET_OPS(1)) board(.*);
+    tt_um_davis_lester_protocol_emulator #(.ENABLE_PACKET_OPS(1),.ENABLE_BYTE_OPS(0)) board(.*);
     task automatic clocks(input integer n);
         repeat(n) @(negedge clk);
     endtask

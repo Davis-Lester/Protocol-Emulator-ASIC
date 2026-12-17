@@ -1,0 +1,345 @@
+{
+  "result": "PASS",
+  "model_only": true,
+  "source_commit": "e039d7c0d8ccd68dca8f7004e136c61829f89b38",
+  "input_sha256": "bf9dc11af2e6db0bc89895718859f6e2c6c5435f4e2d68c595f8a35a7ad8a5fa",
+  "source_sha256": {
+    "model/engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553",
+    "tools/assembler.py": "bf56c3eab15b5550f7d0b9ac624a9533854abb472a5abe73c86f9c17e834a6bc",
+    "tools/isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95"
+  },
+  "uart_macro_calibration": {
+    "public_model_words": 9,
+    "cycles": 1740,
+    "start_offset": 2
+  },
+  "lowering": {
+    "xor_alu": {
+      "inline_words": 76,
+      "shared_uart_words": 50,
+      "shared_uart_bytes": 150,
+      "fits_64": true,
+      "initial_program_load_spi_bytes": 359,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc8_alu": {
+      "inline_words": 91,
+      "shared_uart_words": 65,
+      "shared_uart_bytes": 195,
+      "fits_64": false,
+      "initial_program_load_spi_bytes": 464,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc8_serial": {
+      "inline_words": 79,
+      "shared_uart_words": 53,
+      "shared_uart_bytes": 159,
+      "fits_64": true,
+      "initial_program_load_spi_bytes": 380,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc8_parallel": {
+      "inline_words": 79,
+      "shared_uart_words": 53,
+      "shared_uart_bytes": 159,
+      "fits_64": true,
+      "initial_program_load_spi_bytes": 380,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc16_alu": {
+      "inline_words": 104,
+      "shared_uart_words": 71,
+      "shared_uart_bytes": 213,
+      "fits_64": false,
+      "initial_program_load_spi_bytes": 506,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc16_serial": {
+      "inline_words": 92,
+      "shared_uart_words": 59,
+      "shared_uart_bytes": 177,
+      "fits_64": true,
+      "initial_program_load_spi_bytes": 422,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    },
+    "crc16_parallel": {
+      "inline_words": 92,
+      "shared_uart_words": 59,
+      "shared_uart_bytes": 177,
+      "fits_64": true,
+      "initial_program_load_spi_bytes": 422,
+      "additional_mechanism": "single-level CALL/RET and 6-bit return register; 2 words per TX site, 9-word shared serializer"
+    }
+  },
+  "compute": {
+    "xor_alu": {
+      "update_cycles_min": 1,
+      "update_cycles_max": 1,
+      "compute_only_max_bytes_per_second": 20000000.0,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc8_alu": {
+      "update_cycles_min": 26,
+      "update_cycles_max": 34,
+      "compute_only_max_bytes_per_second": 588235.2941176471,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc8_serial": {
+      "update_cycles_min": 9,
+      "update_cycles_max": 9,
+      "compute_only_max_bytes_per_second": 2222222.222222222,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc8_parallel": {
+      "update_cycles_min": 2,
+      "update_cycles_max": 2,
+      "compute_only_max_bytes_per_second": 10000000.0,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc16_alu": {
+      "update_cycles_min": 26,
+      "update_cycles_max": 34,
+      "compute_only_max_bytes_per_second": 588235.2941176471,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc16_serial": {
+      "update_cycles_min": 9,
+      "update_cycles_max": 9,
+      "compute_only_max_bytes_per_second": 2222222.222222222,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    },
+    "crc16_parallel": {
+      "update_cycles_min": 2,
+      "update_cycles_max": 2,
+      "compute_only_max_bytes_per_second": 10000000.0,
+      "caveat": "Hypothetical instruction timings; excludes transport/control and physical critical path"
+    }
+  },
+  "corruption": {
+    "xor": {
+      "vm_rejection_and_recovery_cases": 152,
+      "single_bit_errors_tested": 152,
+      "single_bit_errors_missed": 0,
+      "paired_example_undetected": true
+    },
+    "crc8": {
+      "vm_rejection_and_recovery_cases": 152,
+      "single_bit_errors_tested": 152,
+      "single_bit_errors_missed": 0,
+      "paired_example_undetected": false
+    },
+    "crc16": {
+      "vm_rejection_and_recovery_cases": 160,
+      "single_bit_errors_tested": 160,
+      "single_bit_errors_missed": 0,
+      "paired_example_undetected": false
+    }
+  },
+  "pressure": [
+    {
+      "depth": 1,
+      "reply_frames": 1,
+      "overruns": 20,
+      "peak": 1
+    },
+    {
+      "depth": 2,
+      "reply_frames": 1,
+      "overruns": 19,
+      "peak": 2
+    },
+    {
+      "depth": 4,
+      "reply_frames": 1,
+      "overruns": 17,
+      "peak": 4
+    },
+    {
+      "depth": 8,
+      "reply_frames": 1,
+      "overruns": 13,
+      "peak": 8
+    },
+    {
+      "depth": 16,
+      "reply_frames": 1,
+      "overruns": 5,
+      "peak": 16
+    },
+    {
+      "depth": 32,
+      "reply_frames": 2,
+      "overruns": 0,
+      "peak": 21
+    }
+  ],
+  "payload_capacity": [
+    {
+      "capacity": 0,
+      "replies": 0
+    },
+    {
+      "capacity": 1,
+      "replies": 0
+    },
+    {
+      "capacity": 8,
+      "replies": 0
+    },
+    {
+      "capacity": 15,
+      "replies": 0
+    },
+    {
+      "capacity": 16,
+      "replies": 1
+    }
+  ],
+  "host_baseline": [
+    {
+      "profile": "xor",
+      "length": 0,
+      "per_packet_spi_transactions": 5,
+      "spi_wire_bytes": 28,
+      "spi_active_us_at_1mhz": 224,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "xor",
+      "length": 1,
+      "per_packet_spi_transactions": 7,
+      "spi_wire_bytes": 38,
+      "spi_active_us_at_1mhz": 304,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "xor",
+      "length": 8,
+      "per_packet_spi_transactions": 15,
+      "spi_wire_bytes": 84,
+      "spi_active_us_at_1mhz": 672,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "xor",
+      "length": 16,
+      "per_packet_spi_transactions": 25,
+      "spi_wire_bytes": 140,
+      "spi_active_us_at_1mhz": 1120,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc8",
+      "length": 0,
+      "per_packet_spi_transactions": 5,
+      "spi_wire_bytes": 28,
+      "spi_active_us_at_1mhz": 224,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc8",
+      "length": 1,
+      "per_packet_spi_transactions": 7,
+      "spi_wire_bytes": 38,
+      "spi_active_us_at_1mhz": 304,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc8",
+      "length": 8,
+      "per_packet_spi_transactions": 15,
+      "spi_wire_bytes": 84,
+      "spi_active_us_at_1mhz": 672,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc8",
+      "length": 16,
+      "per_packet_spi_transactions": 25,
+      "spi_wire_bytes": 140,
+      "spi_active_us_at_1mhz": 1120,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc16",
+      "length": 0,
+      "per_packet_spi_transactions": 7,
+      "spi_wire_bytes": 38,
+      "spi_active_us_at_1mhz": 304,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc16",
+      "length": 1,
+      "per_packet_spi_transactions": 8,
+      "spi_wire_bytes": 44,
+      "spi_active_us_at_1mhz": 352,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc16",
+      "length": 8,
+      "per_packet_spi_transactions": 17,
+      "spi_wire_bytes": 94,
+      "spi_active_us_at_1mhz": 752,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    },
+    {
+      "profile": "crc16",
+      "length": 16,
+      "per_packet_spi_transactions": 27,
+      "spi_wire_bytes": 150,
+      "spi_active_us_at_1mhz": 1200,
+      "earliest_reply_service_us": 104,
+      "exclusions": "status polls, CPU CRC time, OS scheduling, FIFO retries; analytical lower bound"
+    }
+  ],
+  "validation": {
+    "valid_cases": 357,
+    "malformed_recovery_cases": 125,
+    "single_bit_rejection_recovery_cases": 464,
+    "traffic_sweep_cases": 64,
+    "baseline_software_tests": 111
+  },
+  "latency": {
+    "xor_alu": [
+      9,
+      9
+    ],
+    "crc8_alu": [
+      9,
+      9
+    ],
+    "crc8_serial": [
+      9,
+      9
+    ],
+    "crc8_parallel": [
+      9,
+      9
+    ],
+    "crc16_alu": [
+      9,
+      9
+    ],
+    "crc16_serial": [
+      9,
+      9
+    ],
+    "crc16_parallel": [
+      9,
+      9
+    ]
+  }
+}

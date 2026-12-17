@@ -15,6 +15,9 @@
   "//": "Users have reported that values up to 80 worked well for them.",
   "PL_TARGET_DENSITY_PCT": 60,
 
+  "//": "Keep chip I/O pad cells out of internal synthesis and repair mapping.",
+  "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IO*"],
+
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
   "//": "RMII feasibility run with a 50 MHz reference clock and all three modes timed.",
   "CLOCK_PERIOD": 20,
@@ -35,6 +38,8 @@
   "//": "The RX layout has a 685 um one-sink route with a slow-corner slew violation.",
   "//": "Repair long wires with global-route parasitics before detailed routing.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
+  "//": "Repair routed-estimate timing after design repair and before detailed routing.",
+  "RUN_POST_GRT_RESIZER_TIMING": true,
   "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],
@@ -43,6 +48,8 @@
   "//": "Reserve 200 ps after CTS for routed USB transmit feedback paths.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15,
+  "//": "Reserve setup slack before detailed-route parasitic and placement changes.",
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.5,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "RUN_LINTER": 1,

@@ -55,7 +55,7 @@ module kv260_packet(input wire clk, resetn, input wire [19:0] control,
                 if (!tx_line) begin
                     slot <= 1; rx_delay <= 86;
                     // Clean cases: checksum byte start -> first reply start.
-                    if (!completed[0]) begin
+                    if (reply_first(reply_start(scenario)+completed)) begin
                         if (latency < {12'd0,min_latency}) min_latency <= latency[19:0];
                         if (latency > {12'd0,max_latency}) max_latency <= latency[19:0];
                     end
@@ -77,7 +77,7 @@ module kv260_packet(input wire clk, resetn, input wire [19:0] control,
             end
         end
     end
-    tt_um_davis_lester_protocol_emulator #(.FPGA_SYNC_RESET(1)) engine(
+    tt_um_davis_lester_protocol_emulator #(.FPGA_SYNC_RESET(1),.ENABLE_BYTE_OPS(1)) engine(
         .clk(clk),.ena(1'b1),.rst_n(rst_n),.ui_in({5'd0,control[2:0]}),
         .uo_out(status),.uio_in({5'd0,peer_line,2'd0}),.uio_out(pins),.uio_oe(oe));
     wire [31:0] elapsed = completed==0 ? 32'd0 : last_reply-first_launch;

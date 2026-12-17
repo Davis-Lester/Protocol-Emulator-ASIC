@@ -1,0 +1,51 @@
+{
+  "run": 49657485304,
+  "source_commit": "2eac591",
+  "result": "FAIL one routed hold violation",
+  "artifact_sha256": "c37eeba603dae8b568df858f740f0ea3da5c2c77763c28eb9c4f4af4e56a9aba",
+  "io_pad_instances": 0,
+  "worst_path": {
+    "start": "uio_in[4]",
+    "endpoint": "_56196_/D = engine.pin_meta[4]",
+    "corner": "nom_slow_1p08V_125C",
+    "arrival_ns": 2.249822,
+    "required_ns": 2.324563,
+    "slack_ns": -0.07474088226539682
+  },
+  "corner_timing": {
+    "nom_fast_1p32V_m40C": {
+      "timing__hold__ws": 0.1711302259448248,
+      "timing__setup__ws": 4.570921548419214,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0
+    },
+    "nom_typ_1p20V_25C": {
+      "timing__hold__ws": 0.37385207099343537,
+      "timing__setup__ws": 4.082439390980482,
+      "timing__hold_vio__count": 0,
+      "timing__setup_vio__count": 0
+    },
+    "nom_slow_1p08V_125C": {
+      "timing__hold__ws": -0.07474088226539682,
+      "timing__setup__ws": 0.07448442073945519,
+      "timing__hold_vio__count": 1,
+      "timing__setup_vio__count": 0
+    }
+  },
+  "other_checks": {
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0
+  },
+  "fanout": "PASS zero violations all three corners",
+  "repair": {
+    "flag": "RUN_POST_GRT_RESIZER_TIMING",
+    "value": true,
+    "hold_margin_ns": 0.15,
+    "previously": "skipped by default",
+    "confirmation": "pending fresh official run"
+  },
+  "raw": "runs/gds-49657485304/GDS_logs.zip"
+}

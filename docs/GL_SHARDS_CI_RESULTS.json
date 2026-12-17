@@ -1,0 +1,151 @@
+{
+  "run": 50156142269,
+  "test_commit": "a203360",
+  "gds_run": 49908870651,
+  "gds_source": "6800afc",
+  "netlist_sha256": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5",
+  "crc_reply_bytes": 383,
+  "usb_trace_words": 10745,
+  "longest_job_seconds": 2279,
+  "review": "Every XML, pass marker, archive digest and netlist identity inspected",
+  "shards": [
+    {
+      "shard": 23,
+      "artifact_id": 17169241531,
+      "digest": "sha256:076d2871b1bc755e053eccef339577a3e63f2960ab1455cf42f747f1a0152b73",
+      "result": "PASS"
+    },
+    {
+      "shard": 24,
+      "artifact_id": 17169042500,
+      "digest": "sha256:7e724d7287e13d9f7d2d3a127cfe6938b54b3cfbf29de4016fbdece3d9b8c836",
+      "result": "PASS"
+    },
+    {
+      "shard": 25,
+      "artifact_id": 17168233614,
+      "digest": "sha256:f4ad4e842ff428d1d284db8a524f28146195f9b60b36231132d1db04e9d72ae0",
+      "result": "PASS"
+    },
+    {
+      "shard": 5,
+      "artifact_id": 17167840706,
+      "digest": "sha256:6800261f750dbf6fd0d868790d6e4e9cd407862c7be8783f81a7d8962fca83f4",
+      "result": "PASS"
+    },
+    {
+      "shard": 21,
+      "artifact_id": 17167783079,
+      "digest": "sha256:e221532febc2b15e759455ee259943e3c32161e945d7c9decd6033b27015d0c8",
+      "result": "PASS"
+    },
+    {
+      "shard": 20,
+      "artifact_id": 17166772097,
+      "digest": "sha256:5285d67fb01e40b7dddce5c6e49fe603a435acd5ead5acd9c2ebfd07d5c22a43",
+      "result": "PASS"
+    },
+    {
+      "shard": 16,
+      "artifact_id": 17166540123,
+      "digest": "sha256:7babca261d0fd6db2a34323a435d460f6cc9bf06b3e3616af8aef8dc714b4d6b",
+      "result": "PASS"
+    },
+    {
+      "shard": 12,
+      "artifact_id": 17166325789,
+      "digest": "sha256:bffac159a89140ece419b8c15bbed3503ee25eee10be9e1d7067e8e44d7da2c8",
+      "result": "PASS"
+    },
+    {
+      "shard": 13,
+      "artifact_id": 17166290988,
+      "digest": "sha256:cc5c6fa5465348d95c366bf7acbddb2a42c8ebb043ad33614a32a69136fcf68f",
+      "result": "PASS"
+    },
+    {
+      "shard": 6,
+      "artifact_id": 17166131856,
+      "digest": "sha256:e118c0f7752f3b630c6a96aca454ee28920de76af4e90b6bdc91c06d5bcc34c5",
+      "result": "PASS"
+    },
+    {
+      "shard": 10,
+      "artifact_id": 17165885713,
+      "digest": "sha256:a83c603dc3cf2200a71622dffa00735dbd41abd4d89ed01e150b190c139b87cc",
+      "result": "PASS"
+    },
+    {
+      "shard": 8,
+      "artifact_id": 17165620159,
+      "digest": "sha256:3a5587e7e598c79fa6178a0c2f156550454e6bdf3a812ef83d277c837ef138a7",
+      "result": "PASS"
+    },
+    {
+      "shard": 22,
+      "artifact_id": 17165493608,
+      "digest": "sha256:7b9a2d78c7e844ea91259175c757d3035ae2ff4c922facb24f4ac9539b992a4d",
+      "result": "PASS"
+    },
+    {
+      "shard": 15,
+      "artifact_id": 17165367468,
+      "digest": "sha256:616ea31e05337781842292f902eefa87ec52286e3cf1e5588beb7b213d394f02",
+      "result": "PASS"
+    },
+    {
+      "shard": 0,
+      "artifact_id": 17165075422,
+      "digest": "sha256:4c74daccafdba7f227e1fad972652a6cd46cf40d6304c0f9619fbd6d676e8214",
+      "result": "PASS"
+    },
+    {
+      "shard": 11,
+      "artifact_id": 17165066571,
+      "digest": "sha256:971fb012139075dabf023ce9820c7b6aee006c9cc4140c7f802be31b83f2740e",
+      "result": "PASS"
+    },
+    {
+      "shard": 14,
+      "artifact_id": 17165003506,
+      "digest": "sha256:152cd3057636daaa1e22d26e9a1fbcad73925a1f408972860bb07bc132b44013",
+      "result": "PASS"
+    },
+    {
+      "shard": 7,
+      "artifact_id": 17164474095,
+      "digest": "sha256:6af521fbf9ee7ad05408dc959dbec2e894013ccdcdee03105cf0b2716a4c83b0",
+      "result": "PASS"
+    },
+    {
+      "shard": 9,
+      "artifact_id": 17164319963,
+      "digest": "sha256:1c330f384e6e9c4ac4ac9a2d2104c29be8322c55fea6638dbeac1b9b9511e71d",
+      "result": "PASS"
+    },
+    {
+      "shard": 2,
+      "artifact_id": 17163881940,
+      "digest": "sha256:13f40e164ec826910b47d09e056db383bd89bf0b0913b9e3631ca259cbfcc1c7",
+      "result": "PASS"
+    },
+    {
+      "shard": 4,
+      "artifact_id": 17163846905,
+      "digest": "sha256:0ac5bd091cf5b53ccd4f288fae936772f9526289060d7e4e82138b03e57d5ccb",
+      "result": "PASS"
+    },
+    {
+      "shard": 3,
+      "artifact_id": 17163821354,
+      "digest": "sha256:46eeff1933843d89572d9429830874e180aa192d6b46853c6f7ce74c834e529a",
+      "result": "PASS"
+    },
+    {
+      "shard": 1,
+      "artifact_id": 17163658696,
+      "digest": "sha256:4de8cf17e14717bf75483a2b1d1e01d83c43dc4e62ab415e97c977ad3791a957",
+      "result": "PASS"
+    }
+  ]
+}

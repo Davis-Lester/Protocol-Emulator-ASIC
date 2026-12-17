@@ -1,0 +1,78 @@
+name: Sharded gate-level regression
+on:
+  push:
+    branches: [codex/gl-shards, codex/byte-crc-integration]
+  workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: Successful GDS run containing tt_submission
+        default: '49908870651'
+        type: string
+  workflow_call:
+    inputs:
+      source_run_id:
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+jobs:
+  gl:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21, 22, 23, 24, 25]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v8
+        with:
+          name: tt_submission
+          path: gds-artifact
+          run-id: ${{ inputs.source_run_id || '49908870651' }}
+          github-token: ${{ github.token }}
+      - name: Verify physical input identity
+        run: python3 scripts/check_gl_artifact.py gds-artifact
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.11'
+      - name: Read PDK identity
+        run: |
+          echo "PDK=$(jq -r .PDK gds-artifact/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          echo "PDK_VERSION=$(jq -r .PDK_VERSION gds-artifact/tt_submission/pdk.json)" >> "$GITHUB_ENV"
+          echo "PDK_ROOT=/home/runner/pdk" >> "$GITHUB_ENV"
+      - uses: TinyTapeout/ciel-action@v1
+        with:
+          pdk_name: ${{ env.PDK }}
+          pdk_version: ${{ env.PDK_VERSION }}
+          pdk_root: ${{ env.PDK_ROOT }}
+      - name: Install official GL simulator and Python dependencies
+        run: |
+          wget -q https://github.com/TinyTapeout/iverilog/releases/download/v13.0/iverilog_13.0-1_amd64.deb
+          echo '888bca6b06289ea8b55368d43db38dc88932938319ab40d45a763ce5114e8505  iverilog_13.0-1_amd64.deb' | sha256sum -c -
+          sudo apt-get update -y
+          sudo apt-get install -y ./iverilog_13.0-1_amd64.deb
+          pip install -r test/requirements.txt
+      - name: Run GL shard
+        shell: bash
+        run: |
+          set -o pipefail
+          cp gds-artifact/tt_submission/*.v test/gate_level_netlist.v
+          cd test
+          GATES=yes make SHARD=${{ matrix.shard }} 2>&1 | tee gl.log
+          python -m cocotb_tools.check_results results.xml
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gl-shard-${{ matrix.shard }}
+          path: |
+            gl-artifact-identity.json
+            test/gl.log
+            test/results.xml
+            test/sim_build/*.csv
+            test/sim_build/*replies.hex
+            test/sim_build/swd_samples.hex

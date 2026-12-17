@@ -8,11 +8,14 @@ module tb ();
 
   // Dump the signals to a FST file. You can view it with gtkwave or surfer.
 `ifndef QUESTA_STANDALONE
+`ifndef GL_SHARD
   initial begin
     $dumpfile("tb.fst");
     $dumpvars(0, tb);
     #1;
   end
+`endif
+
 `endif
 
   // Wire up the inputs and outputs:
@@ -55,6 +58,29 @@ module tb ();
                            : swd_checking ? {uio_in[7:4], swd_clock, swd_line, uio_in[1:0]}
                            : {uio_in[7:3], serial_input, uio_in[1:0]};
 
+  // Declare the cocotb start signal before checker port connections (Icarus).
+  reg start_tests = 0;
+  wire byte_packet_done;
+`ifdef GL_SHARD
+  generate if (`GL_SHARD >= 20) begin : crc_shard
+`ifdef QUESTA_STANDALONE
+    byte_spi_tb crc_packet_check(.start(1'b1),.done(byte_packet_done));
+`else
+    byte_spi_tb crc_packet_check(.start(start_tests),.done(byte_packet_done));
+`endif
+  end else begin : no_crc
+    assign byte_packet_done=1'b1;
+  end endgenerate
+`else
+`ifdef QUESTA_STANDALONE
+  byte_spi_tb crc_packet_check(.start(1'b1),.done(byte_packet_done));
+`else
+  byte_spi_tb crc_packet_check(.start(start_tests),.done(byte_packet_done));
+`endif
+`endif
+`ifdef GL_SHARD
+  generate if (`GL_SHARD < 20) begin : engine_shard
+`endif
   tt_um_davis_lester_protocol_emulator user_project (
       .ui_in  (ui_in),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
@@ -66,5 +92,17 @@ module tb ();
       .rst_n  (rst_n)     // not reset
   );
 
+`ifdef GL_SHARD
+  end else begin : no_engine
+    assign uo_out=0;
+    assign uio_out=0;
+    assign uio_oe=0;
+  end endgenerate
+`endif
+
   `include "engine_checks.vh"
 endmodule
+
+`define BYTE_SPI_EMBEDDED
+`include "byte_spi_tb.sv"
+`undef BYTE_SPI_EMBEDDED

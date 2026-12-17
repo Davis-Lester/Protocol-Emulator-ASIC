@@ -1,0 +1,34 @@
+{
+  "base_commit": "7adeeaf",
+  "result": "PASS Tcl and configuration checks; Vivado rebuild pending",
+  "source_sha256": {
+    "fpga/kv260/packet_physical.xdc": "cc0fcd2aee39bdba964a9a3383a05640014e63ebbc24d1fb885b36b65f055bdf",
+    "fpga/kv260/check_packet_physical.tcl": "9ba5c8a7d2a515f3212404d501a4dbc1ed6c197f06bdde75dbcf00646fe3b254",
+    "fpga/kv260/test_packet_physical.tcl": "0d4e05af8455d2f4b1e077ca40d12c5a1ddc2c99d8199225f093f371e7bf2a40",
+    "fpga/kv260/build.tcl": "c5457dfe45bcb0e02280b347757d47b3cf540f18acd307ca382867c770c03b13"
+  },
+  "physical_guard_cases": 8,
+  "clock_guard_cases": 8,
+  "xdc_top_level_commands": [
+    "set_property",
+    "set_property"
+  ],
+  "hook": "STEPS.OPT_DESIGN.TCL.PRE plus post-route validation",
+  "commands": [
+    {
+      "command": "tclsh fpga/kv260/test_packet_physical.tcl",
+      "exit_status": 0,
+      "log": "runs/xdc-verify/physical-tests.log"
+    },
+    {
+      "command": "tclsh fpga/kv260/test_packet_clocks.tcl runs/xdc-verify",
+      "exit_status": 0,
+      "log": "runs/xdc-verify/clock-tests.log"
+    },
+    {
+      "command": "python -B scripts/workflow.py check",
+      "exit_status": 0
+    }
+  ],
+  "physical_verification": "pending ECE Vivado run"
+}
