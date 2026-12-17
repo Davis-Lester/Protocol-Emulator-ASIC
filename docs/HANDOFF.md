@@ -2050,3 +2050,29 @@ Full copied evidence is in runs/kv260-job-2437-review. The archive SHA256 is
 667b786df9743a74ae498eb34847c4d3a28f010bc52015ed1b33759e96c6a7c1.
 KV260_JOB_2437_RESULTS.json records input and binary hashes and parsed checks.
 AI assistance performed the evidence review and handoff update.
+
+## Main-based byte/CRC16 integration preparation
+
+Local Codex owns codex/byte-crc-integration in its isolated attached worktree.
+Main was reviewed at 8d90127; PR #12 is already merged, and PR #13 supplies
+the earlier FPGA baseline. Branch 1dbe652 fast-forwards from main and merges
+FPGA branch 874e450. The sole conflict was append-only handoff history;
+both histories were retained. Production src/ and info.yaml match qualified
+ASIC source 6800afc exactly. FPGA sources plus shared Verilog match job 2437
+source 22e9853. Shared test/model/tool sources match qualified GL branch
+1dbe652. Physical/board results retain their original source/binary identity.
+
+Integration passes 117 software/model tests, the full Questa pin regression
+with 383 CRC reply bytes and zero compile/simulation errors or warnings,
+14 FPGA fixture/host scenarios and reset-contract simulation, four ASIC and
+eight FPGA Tcl guard cases, workflow lint and infrastructure checks. Guard
+checks and behavioral simulation are not fresh physical qualification.
+No GDS, Vivado implementation or KV260 hardware run was launched. The new
+branch reuses GDS run 49908870651 on push, with physical-identity checks.
+The default official flow remains authoritative for future physical builds.
+
+BYTE_CRC_INTEGRATION.md and its RESULTS.json record evidence and ownership.
+BYTE_CRC_INTEGRATION_PR.md is the prepared draft PR body. A remote draft
+cannot exist until the user publishes the integration branch. No push,
+merge to main or remote PR creation is claimed. AI assistance performed
+integration, conflict review, local verification and documentation.

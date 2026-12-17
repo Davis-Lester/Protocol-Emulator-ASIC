@@ -1,7 +1,7 @@
 name: Sharded gate-level regression
 on:
   push:
-    branches: [codex/gl-shards]
+    branches: [codex/gl-shards, codex/byte-crc-integration]
   workflow_dispatch:
     inputs:
       source_run_id:
