@@ -2076,3 +2076,37 @@ BYTE_CRC_INTEGRATION_PR.md is the prepared draft PR body. A remote draft
 cannot exist until the user publishes the integration branch. No push,
 merge to main or remote PR creation is claimed. AI assistance performed
 integration, conflict review, local verification and documentation.
+
+## Simultaneous RX/TX software-model study
+
+Local Codex owns codex/duplex-model in a separate attached worktree based on
+merged main 6f9e9bb. Production RTL, assembler, constraints and FPGA sources
+are unchanged. No RTL, synthesis, GDS or KV260 run is part of this task.
+
+The actual 59-word cycle program with the current two-byte RX FIFO returns
+3/8 back-to-back maximum-length packet replies. RX depth 24 absorbs eight
+but returns only 30/32 for a longer burst. Its measured service demand is
+36,890 cycles/packet versus 36,540 wire cycles, so finite buffering cannot
+sustain full nominal line rate indefinitely. A private model-only queued
+TX path with RX depth 2 and TX depth 32 returns all 32; depth 18 is the
+smallest tested passing TX queue in the eight-packet maximum-length burst.
+The independent UART/CRC oracle checks output integrity/order. A one-word
+enqueue would permit removing the shared serializer, estimating 50 program
+words versus 59 today; no new binary encoding or hardware is implemented.
+
+All 122 software/model tests pass. Receiver sampling/overrun behavior is
+calibrated against the unchanged cycle model, with five new queue/decoder
+boundary tests. The study also measures payload mixes, baud/phase variation,
+pacing and inter-byte-gap sensitivity. Host SPI service is zero during all
+runs; host CPU/OS time and scheduling proposals are unmeasured. Queued TX
+is RUN-only, without a verified reset/STOP/pin ownership lifecycle, so this
+is architecture evidence rather than implementation qualification.
+
+DUPLEX_MODEL_STUDY.md and DUPLEX_MODEL_RESULTS.json contain source hashes,
+commands, measurements, capacity/state estimates and limits. The recommended
+next step is a software specification/encoding experiment for configurable
+autonomous TX plus core enqueue, including ownership/backpressure and
+STOP/reset/abort contracts before RTL. A second context and cooperative
+scheduler remain alternatives requiring separate proofs. AI assistance
+implemented the private models/tests, analyzed results and wrote the review.
+Server execution ownership is unchanged. Nothing was pushed remotely.
