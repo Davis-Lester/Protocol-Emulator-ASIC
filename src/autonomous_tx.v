@@ -43,21 +43,37 @@ module autonomous_tx (
      if (enable && !abort && {1'b0,offset}<{3'd0,push_count})
        fifo[i]<=push_bytes[31-(offset*8) -: 8];
  end endgenerate
+ // Abort invalidates the queue/frame immediately. Timing/data registers are
+ // dead while busy is clear; scrub them one edge later through a registered
+ // cancel, keeping instruction decode/fault logic off their wide D muxes.
+ reg cancelled;
  always @(posedge clk or negedge rst_n) begin
-   if(!rst_n) begin head<=0;tail<=0;count<=0;busy<=0;data<=0;slot<=0;left<=0;gap_left<=0;end
-   else if(!enable || abort) begin head<=0;tail<=0;count<=0;busy<=0;slot<=0;left<=0;gap_left<=0;end
+   if(!rst_n) cancelled<=1;
+   else cancelled<=!enable || abort;
+ end
+ always @(posedge clk or negedge rst_n) begin
+   if(!rst_n) begin head<=0;tail<=0;count<=0;busy<=0;end
+   else if(!enable || abort) begin head<=0;tail<=0;count<=0;busy<=0;end
    else begin
      count<=count+{3'd0,push_count}-{5'd0,pop};
      if(push_count!=0) tail<=tail+{2'd0,push_count};
+     if(finish) busy<=0;
+     if(pop) begin head<=head+1'b1;busy<=1;end
+   end
+ end
+ always @(posedge clk or negedge rst_n) begin
+   if(!rst_n) begin data<=0;slot<=0;left<=0;gap_left<=0;end
+   else if(!enable || cancelled) begin slot<=0;left<=0;gap_left<=0;end
+   else begin
      if(busy) begin
        if(left==1) begin
-         if(finish) begin busy<=0;gap_left<=gap;end
+         if(finish) gap_left<=gap;
          else begin slot<=slot+1'b1;left<=bit_ticks;end
        end else left<=left-1'b1;
      end else if(gap_left!=0) gap_left<=gap_left-1'b1;
-     if(pop) begin
-       head<=head+1'b1;data<=fifo[head];slot<=0;left<=bit_ticks;busy<=1;gap_left<=0;
-     end
+     // Read ahead even on abort. busy/count are invalidated on that edge,
+     // so this dead snapshot can never become externally visible.
+     if(advance_pop) begin data<=fifo[head];slot<=0;left<=bit_ticks;gap_left<=0;end
    end
  end
 endmodule

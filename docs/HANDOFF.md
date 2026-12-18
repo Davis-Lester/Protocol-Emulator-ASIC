@@ -2248,3 +2248,26 @@ records sources, tools, commands, inspected results and evidence hashes.
 Local owns preparation/review, the user will push/run, and server physical
 EDA ownership remains unchanged. No remote push/merge, GDS, Vivado or KV260
 execution occurred. KV260 remains on hold. AI contributions are documented.
+
+## Autonomous TX routed timing repair
+
+Local Codex owns isolated codex/autonomous-tx-timing from 3abbeca. Uploaded
+GDS evidence matches that source and shows slow setup -0.603064 ns on
+pc[5] to sender.left[4]; fast/typical setup and all hold corners pass.
+The repair retains immediate busy/count/pointer cancellation, but scrubs
+invalid timing/data state through a registered cancellation bit. It removes
+instruction abort from wide timer updates without changing public cycles.
+
+Verification passes 4,113,965 model/RTL cycles, the full pin regression
+(383 legacy plus 1055 autonomous CRC16 bytes), and 200,000 primitive cycles
+against frozen pre-repair RTL, including all serializer outputs and the
+cancelled-validity invariant. Latch/multiple-driver lint checks pass with
+two inherited reset notices. Infrastructure/diff checks pass. Tests and
+source/evidence hashes are in AUTONOMOUS_TX_TIMING_RESULTS.json; commands,
+reasoning and the push instruction are in AUTONOMOUS_TX_TIMING.md.
+
+The top stays enabled, with unchanged 8x4/20 ns/CMOS5L setup, all physical
+constraints and all 31 fresh-netlist GL shards. Actual routed improvement
+and physical qualification require the next official run; none was started.
+The user owns push/run, server EDA ownership is unchanged, and KV260 stays
+on hold. No remote push or merge occurred. AI contributions are documented.
