@@ -77,7 +77,7 @@ def main():
                     raise RuntimeError('Incomplete mapping')
                 depth = re.search(r'Longest topological path .*?length=(\d+)', log)
                 stats = dict(area_um2=mapped['area'], cells=mapped['num_cells'],
-                             register_bits=sum(n for c,n in generic['num_cells_by_type'].items() if c.startswith('$_DFF')),
+                             register_bits=sum(n for c,n in generic['num_cells_by_type'].items() if c.startswith(('$_DFF', '$_SDFF'))),
                              generic_logic_depth=int(depth[1]))
                 timing = f'''read_liberty target.lib
 read_verilog {name}.v

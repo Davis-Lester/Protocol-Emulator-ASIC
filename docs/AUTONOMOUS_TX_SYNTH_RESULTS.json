@@ -157,7 +157,7 @@
     "chip-disabled": {
       "area_um2": 457325.2656,
       "cells": 23285,
-      "register_bits": 4388,
+      "register_bits": 5315,
       "generic_logic_depth": 74,
       "setup_target_met": false,
       "worst_slack_ns": -20.0211,
@@ -175,12 +175,14 @@
       "sta_warnings": [
         "Warning: There are 2 unconstrained endpoints.",
         "Warning: There is 1 input port missing set_input_delay."
-      ]
+      ],
+      "async_plain_register_bits": 4388,
+      "synchronous_reset_register_bits": 927
     },
     "chip-enabled": {
       "area_um2": 500001.201,
       "cells": 26218,
-      "register_bits": 4842,
+      "register_bits": 5769,
       "generic_logic_depth": 93,
       "setup_target_met": false,
       "worst_slack_ns": -28.1605,
@@ -198,7 +200,9 @@
       "sta_warnings": [
         "Warning: There are 2 unconstrained endpoints.",
         "Warning: There is 1 input port missing set_input_delay."
-      ]
+      ],
+      "async_plain_register_bits": 4842,
+      "synchronous_reset_register_bits": 927
     }
   },
   "source_commit": "4b0b83933641b765d16253617cc45fa5f3fc0587",
@@ -478,5 +482,6 @@
     "command": "python -B scripts/workflow.py check",
     "exit_status": 0,
     "scope": "Starter structure and template provenance only; not design verification"
-  }
+  },
+  "register_count_correction": "Reviewed during isolated GDS preparation: the original generic counter omitted $_SDFF* cells. Both full-chip variants contain 927 such bits. Correct totals 5315/5769 agree with mapped single-bit flop counts. Net +454 bits, area, timing and original source/artifact hashes are unchanged."
 }

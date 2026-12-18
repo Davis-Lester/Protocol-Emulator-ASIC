@@ -16,12 +16,14 @@ retains USB and Ethernet; its ASIC reset path is selected.
 | --- | --- | ---: | ---: | ---: | ---: |
 | Core | Disabled | 184053.8322 | 9337 | 2060 | -2.5704 |
 | Core | Enabled | 227923.6050 | 12004 | 2514 | -6.9564 |
-| Full chip | Disabled | 457325.2656 | 23285 | 4388 | -20.0211 |
-| Full chip | Enabled | 500001.2010 | 26218 | 4842 | -28.1605 |
+| Full chip | Disabled | 457325.2656 | 23285 | 5315 | -20.0211 |
+| Full chip | Enabled | 500001.2010 | 26218 | 5769 | -28.1605 |
 
 Core area increases 43869.7728 um2 (23.8353%), with 2667 extra mapped cells.
 Full-chip area increases 42675.9354 um2 (9.3316%), with 2933 extra mapped
-cells. Both add 454 register bits net. Independent flattening/optimization
+cells. Both add 454 register bits net. The full-chip totals were corrected during
+GDS preparation to include 927 synchronous-reset bits present in each variant;
+the feature delta, area and timing values are unchanged. Independent flattening/optimization
 accounts for the different mapped deltas. The enabled core contains 256
 FIFO storage flops and 61 serializer/control flops, plus configuration,
 staging and core control. Storage maps to registers, without an SRAM macro.
