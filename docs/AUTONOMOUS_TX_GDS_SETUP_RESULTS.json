@@ -1,0 +1,518 @@
+{
+  "result": "PASS local GDS preparation; physical/GDS/GL/KV260 execution pending",
+  "branch": "codex/autonomous-tx-gds",
+  "implementation_commit": "3eb7c04dba35f389abf30b7c72b52aa66218c4ad",
+  "preparation_source_commit": "296edd8ec041eb06f217434676a500f17ed0a69d",
+  "parent_review_commit": "b69d6b1af5a2c3a72a71f2c68f4bd4b780fda284",
+  "source_identity_note": "Earlier simulations recorded b69d6b1 plus dirty tracked inputs. Captured design/test hashes all match this candidate. Only the non-design synthesis statistics parser was corrected after the differential run.",
+  "physical_setup": {
+    "result": "PASS",
+    "source_commit": "3eb7c04dba35f389abf30b7c72b52aa66218c4ad",
+    "sources": [
+      "protocol_emulator.v",
+      "protocol_spi.v",
+      "protocol_core.v",
+      "autonomous_tx.v",
+      "timed_rx.v",
+      "usb_hid_device.v",
+      "usb_ls_device.v",
+      "usb_ls_rx.v",
+      "usb_ls_tx.v",
+      "usb_report_spi.v",
+      "rmii_mac.v",
+      "rmii_packet_spi.v"
+    ],
+    "clock_period_ns": 20,
+    "tiles": "8x4",
+    "pdk": "ihp-sg13cmos5l",
+    "shards": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37
+    ],
+    "program_words": 45,
+    "program_sha256": "845694e93b707ac355e4e4d2c209e5caa14ffce95f7ba861bd8f97f543fe64f5"
+  },
+  "model_comparison": {
+    "result": "PASS",
+    "run": "runs/autonomous-tx-rtl-gs2n6v3m",
+    "cycles": 3767611,
+    "host_burst_cycles": 346354,
+    "total_cycles": 4113965,
+    "negative_control": "PASS: deliberate expected-output mutation rejected",
+    "commands": [
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "verilator-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "compiler-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "tx_rtl_tb",
+          "--Mdir",
+          "obj_tx_rtl_tb",
+          "-Wno-fatal",
+          "baseline_core.v",
+          "../../src/protocol_core.v",
+          "../../src/timed_rx.v",
+          "../../src/autonomous_tx.v",
+          "../../experiments/autonomous_tx/tx_rtl_tb.sv"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-elaborate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Iobj_tx_rtl_tb",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__1.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__ConstPool_0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-build.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "model-simulate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
+          "+VECTORS=negative.txt"
+        ],
+        "exit_code": 3221226505,
+        "log": "negative-control.log",
+        "expected_failure": true
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
+          "+VECTORS=C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\tx-rtl\\burst-vectors.txt"
+        ],
+        "exit_code": 0,
+        "log": "burst-model-simulate.log",
+        "expected_failure": false
+      }
+    ]
+  },
+  "full_rtl": {
+    "result": "PASS",
+    "run": "runs/questa-engine-xsqqqwt3",
+    "legacy_crc59_reply_bytes": 383,
+    "autonomous_crc45_reply_bytes": 1055,
+    "stream_packets": 32,
+    "stream_reply_bytes": 672,
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "log": "vlog-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "log": "vsim-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "log": "vlib.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+QUESTA_STANDALONE",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\autonomous_tx",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_core.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\autonomous_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\timed_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "log": "compile.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 240 ms; quit -code 0"
+        ],
+        "log": "simulate.log",
+        "exit_code": 0
+      }
+    ]
+  },
+  "new_gate_interface_shards": {
+    "30": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-r19mpkym",
+      "reply_bytes": 81
+    },
+    "31": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-qbxf4hfx",
+      "reply_bytes": 140
+    },
+    "32": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-ke_afv4i",
+      "reply_bytes": 21
+    },
+    "33": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-3igbx0et",
+      "reply_bytes": 64
+    },
+    "34": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-asb5lzki",
+      "reply_bytes": 56
+    },
+    "35": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-lgdvc_to",
+      "reply_bytes": 21
+    },
+    "36": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-o70kurjy",
+      "reply_bytes": 168
+    },
+    "37": {
+      "result": "PASS behavioral RTL gate-interface only",
+      "run": "runs/questa-engine-c5r_zvpb",
+      "reply_bytes": 0
+    }
+  },
+  "software_tests": {
+    "command": "python -B scripts/workflow.py test-model",
+    "tests": 135,
+    "exit_status": 0
+  },
+  "generic_synthesis": {
+    "command": "wsl -d Ubuntu-24.04 --exec bash <checkout>/runs/default-enabled.sh",
+    "source_commit": "3eb7c04dba35f389abf30b7c72b52aa66218c4ad",
+    "tool": "Yosys 0.33 (git sha1 2584903a060)",
+    "exit_status": 0,
+    "register_bits": 5769,
+    "overrides": "None; ASIC top defaults used",
+    "scope": "Generic synthesis/check only, no Liberty mapping or timing"
+  },
+  "lint": {
+    "command": [
+      "C:/msys64/ucrt64/share/verilator/bin/verilator_bin.exe",
+      "--lint-only",
+      "--Wall",
+      "--top-module",
+      "tt_um_davis_lester_protocol_emulator",
+      "--Wno-fatal",
+      "--Werror-LATCH",
+      "--Werror-MULTIDRIVEN",
+      "--Wno-DECLFILENAME",
+      "src\\autonomous_tx.v",
+      "src\\protocol_core.v",
+      "src\\protocol_emulator.v",
+      "src\\protocol_spi.v",
+      "src\\rmii_mac.v",
+      "src\\rmii_packet_spi.v",
+      "src\\timed_rx.v",
+      "src\\usb_hid_device.v",
+      "src\\usb_ls_device.v",
+      "src\\usb_ls_rx.v",
+      "src\\usb_ls_tx.v",
+      "src\\usb_report_spi.v"
+    ],
+    "exit_status": 0,
+    "warnings": "Two inherited SYNCASYNCNET diagnostics on active/rmii_active, confirmed in frozen b69d6b1. Module filename notice disabled as in official flow. No unused-index, latch or multiple-driver diagnostic."
+  },
+  "workflow_lint": {
+    "command": [
+      "C:/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-shards/actionlint/actionlint.exe",
+      "-color",
+      ".github\\workflows\\docs.yaml",
+      ".github\\workflows\\fpga.yaml",
+      ".github\\workflows\\gds.yaml",
+      ".github\\workflows\\gl-shards.yaml",
+      ".github\\workflows\\starter-checks.yml",
+      ".github\\workflows\\test.yaml"
+    ],
+    "exit_status": 0
+  },
+  "constraint_scope": {
+    "command": [
+      "C:/msys64/ucrt64/bin/tclsh.exe",
+      "verification/test_static_mode_constraints.tcl"
+    ],
+    "exit_status": 0,
+    "version": "8.6.13",
+    "cases": 4
+  },
+  "artifact_guard": {
+    "scope": "Synthetic artifact identity guard tests, not gate-level simulation",
+    "commands": [
+      {
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_gl_artifact.py",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\current"
+        ],
+        "exit_status": 0,
+        "expected_success": true,
+        "source_commit": "3eb7c04dba35f389abf30b7c72b52aa66218c4ad",
+        "log": "runs\\artifact-guard-fixtures\\current.log"
+      },
+      {
+        "argv": [
+          "python",
+          "-B",
+          "scripts/check_gl_artifact.py",
+          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\older-disabled"
+        ],
+        "exit_status": 1,
+        "expected_success": false,
+        "source_commit": "b69d6b1af5a2c3a72a71f2c68f4bd4b780fda284",
+        "log": "runs\\artifact-guard-fixtures\\older-disabled.log"
+      }
+    ],
+    "result": "PASS"
+  },
+  "icarus": {
+    "version": "13.0",
+    "command_script": "runs/setup-checks.sh",
+    "exit_status": 0,
+    "scope": "Compile unparameterized gate-interface shard 37 against RTL; compile/run standalone legacy FIFO edges. Not mapped gate-level simulation."
+  },
+  "official_flow_observation": {
+    "date": "2026-12-17",
+    "action_reference": "e87a6d088821a7e236b3ad3a3fe5100451c816ae\trefs/tags/ttihp27a\n715292c32fb10dbb8efe8e4378e66828e6977c05\trefs/tags/ttihp27a^{}",
+    "support_tools_main_observed": "a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd",
+    "action_default_librelane": "3.1.0rc1",
+    "expected_pdk": "ihp-sg13cmos5l",
+    "expected_pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "sources": [
+      "https://github.com/TinyTapeout/tt-gds-action/blob/ttihp27a/action.yml",
+      "https://github.com/librelane/librelane/blob/3.1.0rc1/librelane/pdk_hashes.yaml"
+    ],
+    "note": "Official mutable references retained. Actual tool/PDK identities must be inspected in the new run."
+  },
+  "tool_versions": {
+    "verilator": "Verilator 5.026 2024-06-15 rev UNKNOWN.REV",
+    "compiler": "g++ (Rev2, Built by MSYS2 project) 14.2.0",
+    "questa_vlog": "Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023",
+    "questa_vsim": "Questa Intel Starter FPGA Edition-64 vsim 2023.3 Simulator 2023.07 Jul 17 2023"
+  },
+  "infrastructure": {
+    "command": "python -B scripts/workflow.py check",
+    "exit_status": 0,
+    "scope": "Infrastructure only"
+  },
+  "register_count_correction": "Full-chip synthesis totals corrected to include 927 synchronous-reset bits in each variant: 5315 disabled, 5769 enabled. Delta +454, area/timing unchanged.",
+  "limits": [
+    "No GDS, P&R, routed timing, DRC/LVS, new mapped GL simulation, Vivado or KV260 run launched",
+    "Existing synthesis timing estimates miss 20ns; this is preparation, not physical closure",
+    "Eight new GL-interface shards checked on behavioral RTL; 23 existing shards retained, fresh netlist execution of all 31 is pending",
+    "No remote push or merge"
+  ],
+  "final_inputs_sha256": {
+    "src/autonomous_tx.v": "79e82e7a69f519e787b2d8c6c94631a82288f3857b295955ff8f73dc7271007b",
+    "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "src/protocol_core.v": "930bf1c2eab20ca033fed73d7c03b61c80361296adfc0769b69b9dbb6dd42ebb",
+    "src/protocol_emulator.v": "1d68c3a656b3c3af8ccb7afe81e8054f0c2d26969ceb596ec9d871e197d00ce3",
+    "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "src/pnr.sdc": "185c8d95ed9ca2c8b13c180f253f7a1b16fb08de479bf92243a0d226789eb70d",
+    "src/rmii_io.sdc": "9093d741bf1164b412c1a6b972a4b7598c2ebbeb6a9814c089e6561babea4aae",
+    "src/signoff.sdc": "57a777a30e970198bbe7e82fc3c7125ab0bf12795d2dc623d7f96ade61c9e909",
+    "src/config.json": "be9b38de707720df5e63f18c04cc380e0fe516eab1a8ea25dbf3732515cfb18e",
+    "info.yaml": "21aae7b15594fc8ad0d34d9b64cead3a42ff6af05a25b1a289253cbf43e3d9fb",
+    ".github/workflows/docs.yaml": "9a61ef97f6dabf654792ea040f2c0afb8f763d17483d0fba52ce9ae72893dbb0",
+    ".github/workflows/fpga.yaml": "1b957918724b3454442d307c0a22b6dfc35cecec6c54bb1fb4b625c134a2c657",
+    ".github/workflows/gds.yaml": "bcd50322d084e0c593c1f88ac0ed825eaa732a76491625db72b2e8897feac206",
+    ".github/workflows/gl-shards.yaml": "2bc9c0af905c478b3736ba09825acb38cc42e8580b59148290f432e14f843852",
+    ".github/workflows/starter-checks.yml": "4f4eeb2ba7ac7b894493e8279f8ca67b1ccb316a8cfd3681a528f5ba42b1e7d5",
+    ".github/workflows/test.yaml": "a5e8ac1819dbcb761ffe6405194eaf7a3cbed25ed370705b7d5b6a530d76b3d9",
+    "test/Makefile": "fa5c979ce3c6284954ce81dc67514106412e3f1769d952351360c81cd2b5bfb5",
+    "test/tb.v": "16c6f9f55f45d860c20272bcbc1fc1da8668aa36afa18a964075db115177ab57",
+    "test/engine_checks.vh": "4c153d2c73fda5d4064fff56b4be9a2bb493af0211a3cc1eb73124892f833a0c",
+    "test/packed_serial_checks.vh": "4852513297fee29e1e98de96c2079063f9dd8441b10620f773c44ec3abbc8a51",
+    "test/pulse_reference.py": "73aa60dd98fc2a2efe96adfdf77e349908cdc388f65c31175a60e25a51af89cb",
+    "test/test.py": "2522ddbcbc79d14f61734fa24d3f00a36904d5dfa08233b2092f4195ed9e35d2",
+    "scripts/questa_engine.py": "6473412a88ec4e332ce27e2d04488c08b51e526d691c438fb0038a483010e3f6",
+    "scripts/check_gl_artifact.py": "3469fc27934eac706f75c4d118780cd6f9a448948e03517c95c724f88301680c",
+    "scripts/check_fanout.py": "7bba5e878e63d649d4fd5b015ed482783c169d2a71a764186616c5221ecf81b4",
+    "experiments/autonomous_tx/tx_spi_tb.sv": "f6900f6c81d35809d953813f87c4f1a346db4fe7c2216c8004080940e04340eb",
+    "experiments/autonomous_tx/run_spi.py": "f78c31a22e0857f2fc477ce35df375a4eb10676d09cde72f950f7ca745b67cb0",
+    "experiments/autonomous_tx/run_synth.py": "7b154e3f253c3b67a4ad4d865c278c9bd6e5067ec8ff7bc03c08048b16aa0739",
+    "experiments/autonomous_tx/model.py": "fd4790a1515ed5bffa8529b0af5904afed96934b6c536a7a18b761a624995658",
+    "experiments/autonomous_tx/crc16_reply.asm": "0d32e65abca13f0e3eaa27388ca0ee0fe7009032bf4d5e3c2cd2c6e25c6863e5"
+  },
+  "reviewed_artifacts_sha256": {
+    "runs/autonomous-tx-rtl-gs2n6v3m/burst-model-simulate.log": "b4318ddbc3ef95311c6cef04b4eaaaf9f8745bb4a953ebb84cad0b97abcfc1c7",
+    "runs/autonomous-tx-rtl-gs2n6v3m/compiler-version.log": "96deb7334a3612a4c1eec951340282f08354fa2ef889c0a6e57682bdb64f462a",
+    "runs/autonomous-tx-rtl-gs2n6v3m/model-simulate.log": "0a67cb15207db8a25f863fad3fe8f0e4f9cb4498f19c6f7ae33cbe16eb181e6c",
+    "runs/autonomous-tx-rtl-gs2n6v3m/negative-control.log": "37b3c9e9a4aa9a20340403f2bef37d06891cb04c6dda323b01fb65581c253c34",
+    "runs/autonomous-tx-rtl-gs2n6v3m/tx_rtl_tb-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/autonomous-tx-rtl-gs2n6v3m/tx_rtl_tb-elaborate.log": "7a9b15c6b320e929d9723e832c8c6fe29976ef0a917f76f609feb7bb55bf005c",
+    "runs/autonomous-tx-rtl-gs2n6v3m/verilator-version.log": "cb327269b14b4f246dd9b68552922de07452f50e9e8acbf69c2414f23bdf4d25",
+    "runs/autonomous-tx-rtl-gs2n6v3m/result.json": "f3a3c3adb04173e10fe7adf916e605146f2c64cc8f401b07b18787cb1179df8f",
+    "runs/questa-engine-xsqqqwt3/compile.log": "9c1536d3172f8fd6685e2ac153366131a2f4cee34a53276a195baf18839a9b13",
+    "runs/questa-engine-xsqqqwt3/simulate.log": "5cee16c64ef8b0dc480501116bba44197ffa47025901729503519d241c44128b",
+    "runs/questa-engine-xsqqqwt3/vlib.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/questa-engine-xsqqqwt3/vlog-version.log": "8868c07cc949702f376d243197dfa04b862698b088b0338ece941d297f79ef07",
+    "runs/questa-engine-xsqqqwt3/vsim-version.log": "fefc962a72e3bba40c55047fbcac476e02fa075ee031f8a3f9dc0d603c8adcf2",
+    "runs/questa-engine-xsqqqwt3/result.json": "7fb0b4801825caf11d74eb4104dca2df08d42132a5683ffae501170cfd3eada1",
+    "runs/shards-result.json": "08ad704fcd927bd2406f83a043205f81dd51149bf96c6a12f42a64b41a5257be",
+    "runs/questa-engine-r19mpkym/result.json": "7e6c26cd3b7b5039d8c40c62baa63a378872e56fdaef229edeb886318f7eb2e3",
+    "runs/questa-engine-r19mpkym/compile.log": "4fd0e87da18de21fe5cda4dc9a322446090fcd879709d63d57414a193babb785",
+    "runs/questa-engine-r19mpkym/simulate.log": "42b57aad261e46f117887c93bdd7128df99df808187d6626c4d38c9c5dddf555",
+    "runs/questa-engine-qbxf4hfx/result.json": "c58fb52b98e6e6d49dc78a0509d5b2491a1059b3a18670d277233a35d5db3090",
+    "runs/questa-engine-qbxf4hfx/compile.log": "88887499095e7d31c8a63f96c3caaead7d52510f27ff78bf030e04e9d81e40a8",
+    "runs/questa-engine-qbxf4hfx/simulate.log": "67ecdf26a6f13567b4be1e64944f1cec62943c5b125b8724948831ec041beb42",
+    "runs/questa-engine-ke_afv4i/result.json": "8ca0d81a128131929885d8f63f7d94894337fea68214530f54054bcaf7252c61",
+    "runs/questa-engine-ke_afv4i/compile.log": "fbfa32a0cdaac97e3dec2f9a31d57dd387a8d11e14280f9af9dd6b765f4c6a3e",
+    "runs/questa-engine-ke_afv4i/simulate.log": "e3e0f291b162cdcbd72dfc9e2338c9447b31531368f6caaf79afda920de8a8e5",
+    "runs/questa-engine-3igbx0et/result.json": "469c56a59bbf3990fb7069893c6493f8f2b7d8feb714e7c64759f8183fa4e40c",
+    "runs/questa-engine-3igbx0et/compile.log": "1825d253932bc865c8df06801d5445bdb422210010aff96d1e3ff4bcaf15426c",
+    "runs/questa-engine-3igbx0et/simulate.log": "512d785b09f51a539178dca6330cd191de079dd9faceeb2a32a4e4ca2ba6da86",
+    "runs/questa-engine-asb5lzki/result.json": "31b5ef0c0705f5028e4fcdae50f5caa1c66ba1627baf367f00e3a45625db1862",
+    "runs/questa-engine-asb5lzki/compile.log": "4ff9960638db3939cae73f79679d3b6d9dc35b738ac17e42155bb63f8ee84ac7",
+    "runs/questa-engine-asb5lzki/simulate.log": "a2994707a49125f0ff634eb4d3e6a1194bb021ef65a1ed861bd0c7ec9e4261a7",
+    "runs/questa-engine-lgdvc_to/result.json": "e93fd3de35694c7c99c979134a754294a97f9b6bb42f3f490c4944afa5bc4c6c",
+    "runs/questa-engine-lgdvc_to/compile.log": "3ef361b23ea9250c6777279e022c440da000e3abddc2e2329c0f280d39e9ffab",
+    "runs/questa-engine-lgdvc_to/simulate.log": "9e26f5c91c751cd6c871d0fed555e96ee2306f4569ff70b60c3503d4979e41c9",
+    "runs/questa-engine-o70kurjy/result.json": "03883f9ae4dbb3693e79688744afb6e1bdd3384f0f1b952337169a716b7d4e5f",
+    "runs/questa-engine-o70kurjy/compile.log": "978b1d5052119c64d4da6cca04b356f7aff69ac3cb3dfe62fb06337fd64557ca",
+    "runs/questa-engine-o70kurjy/simulate.log": "3a0b07b6da6502930f11074df6c099a381c6c307a2a0cc6c7e9cca10a5d4a493",
+    "runs/questa-engine-c5r_zvpb/result.json": "92798da7b35a83ff1c197f28e6b081018f4f97285a0d0f6618d155582270face",
+    "runs/questa-engine-c5r_zvpb/compile.log": "9083b2c3d79ade2a0b6eba242a541be2970523e0237255d591fb1a206d87bd2c",
+    "runs/questa-engine-c5r_zvpb/simulate.log": "6261a437c581640abbe444a4a879d24923b3a07d360302d47e4ef2da3aa660a5",
+    "runs/software-tests.log": "7560b431ce8b9d6daa2040f96cabb0dccac9304bb2e820603a71a11be9cf5ae0",
+    "runs/default-enabled-generic.json": "ac447d6b9cbf23796b478ebdb99b63630f14f280054972c5f2961b5ca0d780dd",
+    "runs/default-enabled-generic.log": "e66c47c73d9e740cd402814c10687ab4f8dbbe5ec6d75b53bb17c84b619bd783",
+    "runs/default-enabled.ys": "79dbf2d21e1315f84a271366376fe921613c2418854a9696cb102ee571361dd6",
+    "runs/default-enabled.sh": "1f44bb65625d1085e3b64553786f11bf54ccd19b2fd033a1c08816d02a7539e6",
+    "runs/lint-final.log": "d3818fcd24243d51fd6897db8638b3487f0019f4dbfed42d9085c34d870df7d1",
+    "runs/lint-final.json": "a411f2a888bba0d9b795915029ae79eb16a3bd5e2f9a1ffd94ecf8a6a2ec4e0d",
+    "runs/lint-baseline.log": "eccdd2b5ccd5b685cc58482852a19eb365f16a4ff46b0a54b6a3243bc74d469e",
+    "runs/static-mode-guards-final.log": "1ead585dc5e5f52435a110f0fed22d509b8d3cf3a49acaae7bba66bcf441d06f",
+    "runs/tcl-version.log": "b8c545ca3f7b9469eabb0ddc7b325580a9c642cf4e88005b342517c5306f4263",
+    "runs/icarus-version.log": "3adef901b030d47bf8160ed2b8fbb00f1b47ec8998dc35c1ddedc6debd4865d1",
+    "runs/icarus-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/fifo-edges.log": "5ffc2aec36b5fd9d08c7378034bbde19f24c46fdc7aa3f8645eaed0f1708dde1",
+    "runs/fifo-edges-compile.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/setup-checks.sh": "c93c925381ee110e317a07bf54d0a96c93ebbb8741e15edc1db47ae08e7e5767",
+    "runs/setup-preflight.json": "4ba31c239f6f7ff7f3d18e6e76afbd62e1ac83a1ed2eb144b16d218d4766228a",
+    "runs/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/actionlint-result.json": "94979e568e3ade8905a11eb5606906cdca931358284ae1895c7242d2f52665ed",
+    "runs/official-action-reference.log": "079ab885fb85f736a349ca4b7ad72c0338db4318cf35d0b29047c61048f895e6",
+    "runs/official-gds-action.yaml": "489e4a28683df581261114dfbeb1d235514b1f0c4c7accdede63d18505787c28",
+    "runs/official-pdk-hashes.yaml": "897995744131af94120aa1cd2d47f833372ca2d9c76fea0d883e691cb50605a9",
+    "runs/artifact-guard-fixtures/result.json": "b8a37f3200542fc118897162211c209b02bef0555c6c73e51aeb8db6571201c8",
+    "runs/artifact-guard-fixtures/current.log": "a392c249b4b2286090bba39a7c2652378f939650fef0c0c9de69ca776fa69fc9",
+    "runs/artifact-guard-fixtures/older-disabled.log": "3acac96f9907afe579ddff3d037d5e98508c227ed95170f28aa4c98e732bcf23"
+  }
+}

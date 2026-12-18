@@ -2217,3 +2217,34 @@ are unchanged. Local owns setup, RTL regression and review; the user will
 push and start the official GDS flow. Server EDA ownership is unchanged.
 New GL shards exercise the enabled feature using a fresh same-source GDS
 artifact, retaining all existing protocol shards. KV260 remains on hold.
+
+## Autonomous TX GDS candidate ready for user push
+
+The isolated codex/autonomous-tx-gds candidate enables TX at the ASIC top,
+with the core default still off. Implementation commit 3eb7c04 includes a
+lint-driven modulo-eight index cleanup and fresh-artifact GL integration.
+The 45-word program/model and physical constraints are unchanged. Full
+local regression checks 383 legacy and 1055 autonomous CRC16 reply bytes,
+including 32 consecutive maximum-length packets. Fresh model comparison
+passes 4,113,965 edges plus the negative control and disabled-core baseline.
+All eight new gate-interface shards pass on behavioral RTL; all 23 existing
+shards remain, with 31 fresh-netlist GL jobs pending after GDS.
+
+All 135 software tests, Icarus compilation/FIFO edges, four constraint guards,
+actionlint and infrastructure checks pass. Yosys generic synthesis without
+parameter overrides retains 5769 register bits and zero check problems.
+Two inherited full-top SYNCASYNCNET diagnostics remain; no new unused-index,
+latch or multiple-driver warning remains. This is not new physical/GL
+qualification. The earlier report omitted 927 synchronous-reset bits from
+both full-chip totals, corrected at 296edd8; area/timing and net +454 bits
+are unchanged.
+
+Official action/PDK metadata was inspected; the current action's LibreLane
+3.1.0rc1 PDK revision matches the existing strict artifact guard. Actual run
+identities must still be inspected. GDS uses a fresh run ID; old netlist
+fallbacks were removed. AUTONOMOUS_TX_GDS.md gives the explicit push command,
+acceptance criteria and artifact checklist. AUTONOMOUS_TX_GDS_SETUP_RESULTS.json
+records sources, tools, commands, inspected results and evidence hashes.
+Local owns preparation/review, the user will push/run, and server physical
+EDA ownership remains unchanged. No remote push/merge, GDS, Vivado or KV260
+execution occurred. KV260 remains on hold. AI contributions are documented.
