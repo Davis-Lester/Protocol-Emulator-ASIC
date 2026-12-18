@@ -444,10 +444,10 @@ initial begin
         10: run_packet_reply;
         11: run_rmii;
         12,13,14,15,16: run_usb_hid;
-        20,21,22,23,24,25: begin end
+        20,21,22,23,24,25,30,31,32,33,34,35,36,37: begin end
         default: $fatal(1,"Invalid GL shard");
     endcase
-    wait(byte_packet_done);
+    wait(byte_packet_done && autonomous_tx_done);
     $display("GL SHARD %0d PASSED at %0t", `GL_SHARD, $time);
 `elsif PACKED_PIN_ONLY
     run_packed_serial;
@@ -472,7 +472,7 @@ initial begin
     run_rmii;
     $display("ENGINE PIN CHECKS PASSED");
 `endif
-    wait(byte_packet_done);
+    wait(byte_packet_done && autonomous_tx_done);
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

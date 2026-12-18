@@ -120,7 +120,7 @@ module tx_spi_tb;
     initial begin
         `ifdef BYTE_SPI_EMBEDDED
         wait(start);
-        $readmemh("sim_build/crc16.hex",image);
+        $readmemh("sim_build/autonomous_crc16.hex",image);
 `else
         $readmemh("crc16.hex",image);
 `endif
@@ -153,32 +153,62 @@ module tx_spi_tb;
 `ifndef GL_SHARD
         for(i=0;i<=16;i++)begin offer(i);drained();end
 `else
-        if (`GL_SHARD==20) for(i=0;i<=8;i++)begin offer(i);drained();end
-        if (`GL_SHARD==21) for(i=9;i<=16;i++)begin offer(i);drained();end
+        if (`GL_SHARD==30) for(i=0;i<=8;i++)begin offer(i);drained();end
+        if (`GL_SHARD==31) for(i=9;i<=16;i++)begin offer(i);drained();end
 `endif
 `ifdef GL_SHARD
-        if (`GL_SHARD==22) begin
+        if (`GL_SHARD==32) begin
 `endif
         offer(3,1);clocks(8000);offer(3);drained();
         offer(3,2);clocks(8000);offer(3);drained();
 `ifdef GL_SHARD
         end
-        if (`GL_SHARD==23) begin
+        if (`GL_SHARD==33) begin
 `endif
         for(i=0;i<8;i++)begin offer(3,0,i);clocks(8000);offer(3);drained();end
 `ifdef GL_SHARD
         end
-        if (`GL_SHARD==24) begin
+        if (`GL_SHARD==34) begin
 `endif
         for(i=1;i<8;i++)begin offer(3,0,-1,i);clocks(8000);offer(3);drained();end
 `ifdef GL_SHARD
         end
-        if (`GL_SHARD==22) begin
+        if (`GL_SHARD==32) begin
 `endif
         uart_byte(8'ha5);uart_byte(1);uart_byte(255);clocks(8000);offer(0);drained();
 `ifdef GL_SHARD
         end
-        if (`GL_SHARD==25) begin
+        if (`GL_SHARD==36) begin
+            for(i=0;i<8;i++)offer(16);
+            drained();
+        end
+        if (`GL_SHARD==37) begin
+`else
+        // Continuous receive while earlier packets are being transmitted.
+        for(i=0;i<32;i++)offer(16);
+        drained();
+`endif
+        // Host-owned full FIFO, atomic rejection, STOP release and rearming.
+        monitor=0;host(1,0,0,2,0);
+        host(8'h13,4,32'h01210800,2,0);host(8'h14,4,32'hffff0000,2,0);
+        host(8'h15,2,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);
+        host(6,0,0,2,0);
+        for(i=0;i<8;i++)host(8'h0a,4,32'h12345678,2,0);
+        host(8'h0a,4,32'habcd1234,2,64'h0500); // only one queue slot free
+        host(7,1,32'h96,2,0); // 32 queued plus the active frame
+        host(8'h17,0,0,6,64'h00040d202001);
+        host(7,1,32'h53,2,64'h0500);
+        host(8'h17,0,0,6,64'h00040d202001);
+        host(1,0,0,2,0);
+        if(uio_oe!=0)$fatal(1,"host FIFO STOP pin release");
+        host(8'h17,0,0,6,64'h000401002001);
+        host(7,1,32'h53,2,64'h0300);
+        host(8'h13,4,32'h01290800,2,0);host(8'h14,4,32'hae000000,2,0);
+        host(8'h15,2,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);
+        host(6,0,0,2,0);monitor=1;
+`ifdef GL_SHARD
+        end
+        if (`GL_SHARD==35) begin
 `endif
         host(1,0,0,2,0);host(15,0,0,3,64'h000100);
         if(uio_oe!=0)$fatal(1,"STOP pin release");
@@ -194,12 +224,15 @@ module tx_spi_tb;
 `endif
 `ifdef GL_SHARD
         case (`GL_SHARD)
-          20: if(received!=81) $fatal(1,"CRC length-low count");
-          21: if(received!=140) $fatal(1,"CRC length-high count");
-          22: if(received!=21) $fatal(1,"CRC integrity count");
-          23: if(received!=64) $fatal(1,"CRC stop count");
-          24: if(received!=56) $fatal(1,"CRC truncation count");
-          25: if(received!=21) $fatal(1,"CRC abort count");
+          30: if(received!=81) $fatal(1,"CRC length-low count");
+          31: if(received!=140) $fatal(1,"CRC length-high count");
+          32: if(received!=21) $fatal(1,"CRC integrity count");
+          33: if(received!=64) $fatal(1,"CRC stop count");
+          34: if(received!=56) $fatal(1,"CRC truncation count");
+          35: if(received!=21) $fatal(1,"CRC abort count");
+          36: if(received!=168) $fatal(1,"CRC stream count");
+          37: if(received!=0) $fatal(1,"CRC host pressure count");
+          default: $fatal(1,"Invalid autonomous TX shard");
         endcase
 `endif
         $display("PASS byte SPI 45-word loading, lengths 0..16, %0d checked reply bytes, CRC/framing/truncation recovery, STOP/reset/deselection",received);
@@ -210,7 +243,7 @@ module tx_spi_tb;
 `endif
     end
 `ifdef BYTE_SPI_EMBEDDED
-    initial begin wait(start); #200000000; if(!done)$fatal(1,"byte SPI deadline");end
+    initial begin wait(start); #220000000; if(!done)$fatal(1,"byte SPI deadline");end
 `else
     initial begin #10000000;$fatal(1,"byte SPI deadline");end
 `endif

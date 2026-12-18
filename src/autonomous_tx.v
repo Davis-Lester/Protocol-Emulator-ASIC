@@ -22,14 +22,15 @@ module autonomous_tx (
  wire pop=advance_pop && !abort;
  assign free_after_advance=6'd32-count+{5'd0,advance_pop};
  assign drain_ready=count==0 && (!busy || finish);
- wire [3:0] selected_bit=msb ? width-slot : slot-4'd1;
+ // Bit indices are modulo eight, including width=8's wrapped zero.
+ wire [2:0] selected_bit=msb ? width[2:0]-slot[2:0] : slot[2:0]-3'd1;
  reg logical_level;
  reg [7:0] data_mask;
  always @* begin
    data_mask=8'hff >> (4'd8-width);
    if (!busy) logical_level=1;
    else if (slot==0) logical_level=0;
-   else if (slot<=width) logical_level=data[selected_bit[2:0]];
+   else if (slot<=width) logical_level=data[selected_bit];
    else if (parity!=0 && slot==width+1) logical_level=(^(data & data_mask)) ^ (parity==2);
    else logical_level=1;
  end

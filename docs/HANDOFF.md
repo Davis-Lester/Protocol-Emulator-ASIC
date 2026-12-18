@@ -2206,3 +2206,14 @@ CRC16 program and sustained packet-stream benefit. Physical qualification
 and integration remain unresolved. No GDS, Vivado or KV260 execution occurred.
 Nothing was pushed. Infrastructure and diff checks pass separately from
 EDA results. AI assistance prepared/executed/reviewed this local experiment.
+
+## Autonomous TX isolated GDS preparation ownership
+
+Local Codex owns codex/autonomous-tx-gds from synthesis review b69d6b1.
+This candidate enables autonomous TX at the ASIC top, retaining default-off
+core instantiations. A modulo-eight serializer index makes its already
+consumed low three bits explicit for full-top lint. The model and program
+are unchanged. Local owns setup, RTL regression and review; the user will
+push and start the official GDS flow. Server EDA ownership is unchanged.
+New GL shards exercise the enabled feature using a fresh same-source GDS
+artifact, retaining all existing protocol shards. KV260 remains on hold.

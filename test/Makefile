@@ -43,7 +43,7 @@ VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 endif
 
 # Allow sharing configuration between design and testbench via `include`:
-COMPILE_ARGS 		+= -I$(SRC_DIR) -I$(PWD) -I$(PWD)/../experiments/variable_packet
+COMPILE_ARGS 		+= -I$(SRC_DIR) -I$(PWD) -I$(PWD)/../experiments/variable_packet -I$(PWD)/../experiments/autonomous_tx
 
 # Include the testbench sources:
 VERILOG_SOURCES += $(PWD)/tb.v

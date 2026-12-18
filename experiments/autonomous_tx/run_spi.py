@@ -21,8 +21,8 @@ def main():
   for tool in ['vlog','vsim']:call(tool,['-version'],tool+'-version.log')
   call('vlib',['work'],'vlib.log');call('vlog',['-sv',*sources],'compile.log')
   text=call('vsim',['-c','-onfinish','stop','work.tx_spi_tb','-do','onerror {quit -code 1}; run 12 ms; quit -code 0'],'simulate.log')
-  assert 'PASS byte SPI 45-word loading, lengths 0..16, 383 checked reply bytes' in text and '** Fatal' not in text and '** Error' not in text
-  record['result']='PASS';record['reply_bytes']=383
+  assert 'PASS byte SPI 45-word loading, lengths 0..16, 1055 checked reply bytes' in text and '** Fatal' not in text and '** Error' not in text
+  record['result']='PASS';record['reply_bytes']=1055
  finally:(out/'result.json').write_text(json.dumps(record,indent=2)+'\n')
  print(record['result'])
 if __name__=='__main__':main()

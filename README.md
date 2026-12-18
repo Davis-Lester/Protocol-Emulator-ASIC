@@ -12,7 +12,9 @@ FPGA job 2437 and qualified ASIC/GL source identities.
 
 The opt-in autonomous transmitter (`ENABLE_AUTONOMOUS_TX=1`) supports owned
 byte queues and a 45-word CRC16 program. See [the RTL verification record](docs/AUTONOMOUS_TX_RTL.md).
-It is disabled by default and has no new physical/board qualification.
+This isolated GDS candidate enables it in the top-level default; the core default
+remains disabled. Physical/board qualification is pending. See
+[the GDS preparation](docs/AUTONOMOUS_TX_GDS.md).
 
 ## Run the pin tests
 
