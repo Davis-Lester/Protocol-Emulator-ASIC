@@ -35,13 +35,16 @@ module autonomous_tx (
    else logical_level=1;
  end
  assign level=(busy ? logical_level : 1'b1) ^ !idle_level;
+ // Aborted writes may update dead RAM, but count/head/tail are invalidated
+ // on that same edge. A slot is always overwritten before it becomes valid.
+ // Qualifying offsets are 0..3; use just two selector bits for the byte mux.
  genvar i;
  generate for(i=0;i<32;i=i+1) begin : write_slot
    localparam [4:0] INDEX=i;
    wire [4:0] offset=INDEX-tail;
    always @(posedge clk)
-     if (enable && !abort && {1'b0,offset}<{3'd0,push_count})
-       fifo[i]<=push_bytes[31-(offset*8) -: 8];
+     if (enable && {1'b0,offset}<{3'd0,push_count})
+       fifo[i]<=push_bytes[{~offset[1:0],3'b000} +: 8];
  end endgenerate
  // Abort invalidates the queue/frame immediately. Timing/data registers are
  // dead while busy is clear; scrub them one edge later through a registered

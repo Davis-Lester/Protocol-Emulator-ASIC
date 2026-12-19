@@ -27,7 +27,7 @@ module tx_cancel_equivalence;
  for(i=0;i<200000;i=i+1)begin
  step_random();rst_n=(rng[7:0]!=0);enable=(rng[5:0]!=0);abort=(rng[4:0]==0);
  if(!busy)begin width=5+{2'd0,rng[1:0]};parity=rng[3:2]==3?0:rng[3:2];two_stop=rng[4];msb=rng[5];idle_level=rng[6];bit_ticks=4+{12'd0,rng[11:8]};gap={12'd0,rng[15:12]};end
- #1;check();step_random();push_count={1'b0,rng[1:0]};if({3'd0,push_count}>free_after_advance)push_count=0;push_bytes=rng;
+ #1;check();step_random();push_count=3'(rng%5);if({3'd0,push_count}>free_after_advance)push_count=0;push_bytes=rng;
  #1;clk=1;#1;check();clk=0;
  end
  $display("PASS 200000 primitive cycles, all external outputs and cancelled validity invariant");$finish;

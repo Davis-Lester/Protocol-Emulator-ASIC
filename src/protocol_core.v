@@ -484,7 +484,10 @@ module protocol_core #(
     end
     wire atx_abort=stopping || (running && (exec_fault!=0 || opcode==0)) ||
         (accept && (command==START || command==CLEAR || command==TX_CONFIG_COMMIT || command==TX_DISABLE));
-    wire atx_enqueue=execute && atx_escape && atx_kind!=3 && atx_instruction_ready;
+    // Valid enqueue encodings exclude unrelated priority-decoder faults.
+    wire atx_enqueue=running && !stopping && pc<word_count &&
+        atx_escape && atx_kind<3 && !atx_bad_word &&
+        atx_configured && atx_owner && atx_free!=0;
     wire [7:0] atx_byte=atx_kind==2 ? word[15:8] : atx_kind==1 ? rx_shift : tx_shift;
     wire [2:0] atx_push_count=atx_configured && host_tx_push ? write_count : atx_enqueue ? 3'd1 : 3'd0;
     generate if(ENABLE_AUTONOMOUS_TX!=0 && ENABLE_PACKED_SERIAL!=0) begin : independent_tx

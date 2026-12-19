@@ -2300,3 +2300,13 @@ All 31 fresh-netlist GL shards remain. The user owns push/run and server
 physical EDA ownership remains unchanged. KV260 is on hold; no GDS, Vivado,
 remote push or merge was performed. AI assistance analyzed the archive,
 implemented/proved/verified the repair and documented the handoff.
+
+## TX FIFO timing/antenna and protocol-area review ownership
+
+Local Codex owns isolated codex/tx-fifo-timing from 668ad6f. The user has
+authorized the cycle-preserving TX FIFO repair, antenna repair preparation,
+local model/logic verification and assessment of USB/RMII usefulness/cost.
+Production USB/RMII remain present for this controlled GDS candidate.
+Experimental synthesis wrappers tie reset mode straps to measure removal
+alternatives, without changing production top RTL. The user owns push/run;
+server physical EDA ownership remains unchanged. KV260 stays on hold.

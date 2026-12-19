@@ -52,6 +52,11 @@
   "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.5,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
+  "//": "Detail routing exhausted three antenna repair passes with one M2 violation.",
+  "DRT_ANTENNA_REPAIR_ITERS": 8,
+  "DRT_ANTENNA_REPAIR_MARGIN": 25,
+  "GRT_ANTENNA_REPAIR_MARGIN": 20,
+
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 
