@@ -15,7 +15,7 @@ byte queues and a 45-word CRC16 program. See [the RTL verification record](docs/
 This isolated GDS candidate enables it in the top-level default; the core default
 remains disabled. Physical/board qualification is pending. See
 [the GDS preparation](docs/AUTONOMOUS_TX_GDS.md).
-The isolated [timing repair candidate](docs/AUTONOMOUS_TX_TIMING.md) preserves
+The latest isolated [storage-write and slew repair](docs/STORAGE_WRITE_TIMING.md) preserves
 public cycle behavior and requires a fresh routed run.
 
 ## Run the pin tests
