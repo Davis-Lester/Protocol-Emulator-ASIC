@@ -2310,3 +2310,35 @@ Production USB/RMII remain present for this controlled GDS candidate.
 Experimental synthesis wrappers tie reset mode straps to measure removal
 alternatives, without changing production top RTL. The user owns push/run;
 server physical EDA ownership remains unchanged. KV260 stays on hold.
+
+## TX FIFO candidate verified; USB/RMII cost review complete
+
+The codex/tx-fifo-timing implementation at aede6bb replaces enqueue's general
+fault-decoder dependence with a proved equivalent local admission predicate,
+removes abort from invalidated RAM writes, and narrows byte mux selection.
+Model comparison passes 4,113,965 edges, the full pin suite passes 383 legacy
+and 1055 autonomous CRC16 bytes, and 200,000 primitive cycles pass with
+burst lengths through four. Enqueue SAT proof, 137 software tests, latch/
+multiple-driver lint, actionlint and infrastructure checks pass. One inherited
+RMII reset lint notice remains. TX_FIFO_TIMING_RESULTS.json records evidence.
+
+Detail-route antenna repair now requests 8 passes/25 percent ratio margin,
+global repair 20 percent. A final antenna-metric guard runs inside the GDS
+job before GL/precheck dependencies; all three counts must exist and be zero.
+The exact failed-route CSV is rejected. No signoff limit or clock was relaxed.
+Actual routed timing and antenna closure still require the new official run.
+All 31 GL shards and production USB/RMII remain. TX_FIFO_TIMING.md has the
+push command. No GDS, Vivado, KV260, remote push or merge occurred.
+
+Matched mode-cost probes map full/USB-only/RMII-only/engine-only at
+499052.9502 /315285.7176 /419354.5230 /235830.6468 um2. Removing both saves
+52.74%; Ethernet removal with USB retained saves 36.82%; USB removal with
+RMII retained saves 15.97%. All unbuffered 20 ns targets fail; alternate
+wrappers are cost evidence, not implemented silicon profiles. The failed
+full route has 74.44 percent utilization, with 31.84 percent of standard-cell
+area in timing-repair buffers. Recommend an engine-first silicon baseline
+and preserve dedicated modes as reference/optional variants, with a separate
+mode/SDC/verification implementation before physical evaluation. USB_RMII_COST_REVIEW.md
+and USB_RMII_COST_RESULTS.json contain methodology, benefits, costs and limits. Local Codex
+owns this repair/review; user owns push/run, server physical EDA ownership
+is unchanged, and KV260 remains on hold. AI contributions are documented.

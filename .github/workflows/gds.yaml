@@ -19,6 +19,9 @@ jobs:
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
 
+      - name: Require zero final routed antenna violations
+        run: python3 scripts/check_antenna.py runs/wokwi/final/metrics.csv
+
   fanout:
     needs: gds
     runs-on: ubuntu-24.04
@@ -30,8 +33,6 @@ jobs:
           path: artifacts
       - name: Check routed UART fanout at all three corners
         run: python3 scripts/check_fanout.py artifacts/tt_submission/stats/metrics.csv
-      - name: Require zero final routed antenna violations
-        run: python3 scripts/check_antenna.py artifacts/tt_submission/stats/metrics.csv
 
   precheck:
     needs: gds

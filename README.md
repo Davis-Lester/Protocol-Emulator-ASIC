@@ -15,8 +15,10 @@ byte queues and a 45-word CRC16 program. See [the RTL verification record](docs/
 This isolated GDS candidate enables it in the top-level default; the core default
 remains disabled. Physical/board qualification is pending. See
 [the GDS preparation](docs/AUTONOMOUS_TX_GDS.md).
-The latest isolated [storage-write and slew repair](docs/STORAGE_WRITE_TIMING.md) preserves
+The latest isolated [TX FIFO and antenna repair](docs/TX_FIFO_TIMING.md) preserves
 public cycle behavior and requires a fresh routed run.
+See the [USB/RMII cost review](docs/USB_RMII_COST_REVIEW.md) for measured
+architecture tradeoffs.
 
 ## Run the pin tests
 

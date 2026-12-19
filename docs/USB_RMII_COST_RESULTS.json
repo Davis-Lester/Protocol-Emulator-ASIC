@@ -1,0 +1,234 @@
+{
+  "result": "PASS mapping/STA analysis; timing criteria recorded separately",
+  "source_commit": "668ad6f50415155a7ddd614cad98d0cf6afb438a",
+  "source_sha256": {
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/autonomous_tx.v": "f1066a56a0448f1584cfa4aaac00ffd02c929ee6aed77a6925ee5f4a2548c8b5",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_core.v": "489ec938eab388843a56212c8dd72cd35033705ebe4f618dbc43f76fe679a47e",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_emulator.v": "a0740ae6d5ab3e4f216f56d90b29592cdf590af66381971b45b1233d5a620389",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/experiments/autonomous_tx/run_mode_cost.py": "67e90b97aa57fbe2eff62849d739a8618859680e8479842ddebf443c5a9fe30b"
+  },
+  "commands": [
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-V"
+      ],
+      "exit_status": 0,
+      "log": "yosys-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+        "-c",
+        "version"
+      ],
+      "exit_status": 0,
+      "log": "abc-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-version"
+      ],
+      "exit_status": 0,
+      "log": "sta-version.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "full.ys"
+      ],
+      "exit_status": 0,
+      "log": "full-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "full.tcl"
+      ],
+      "exit_status": 0,
+      "log": "full-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "engine-usb.ys"
+      ],
+      "exit_status": 0,
+      "log": "engine-usb-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "engine-usb.tcl"
+      ],
+      "exit_status": 0,
+      "log": "engine-usb-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "engine-rmii.ys"
+      ],
+      "exit_status": 0,
+      "log": "engine-rmii-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "engine-rmii.tcl"
+      ],
+      "exit_status": 0,
+      "log": "engine-rmii-sta.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "-Q",
+        "-T",
+        "-s",
+        "engine-only.ys"
+      ],
+      "exit_status": 0,
+      "log": "engine-only-synth.log"
+    },
+    {
+      "argv": [
+        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "-exit",
+        "engine-only.tcl"
+      ],
+      "exit_status": 0,
+      "log": "engine-only-sta.log"
+    }
+  ],
+  "variants": {
+    "full": {
+      "area_um2": 499052.9502,
+      "mapped_cells": 26022,
+      "register_bits": 5770,
+      "worst_slack_ns": -28.1591,
+      "setup_20ns_met": false
+    },
+    "engine-usb": {
+      "area_um2": 315285.7176,
+      "mapped_cells": 17384,
+      "register_bits": 3530,
+      "worst_slack_ns": -28.9448,
+      "setup_20ns_met": false
+    },
+    "engine-rmii": {
+      "area_um2": 419354.523,
+      "mapped_cells": 21061,
+      "register_bits": 4892,
+      "worst_slack_ns": -16.2747,
+      "setup_20ns_met": false
+    },
+    "engine-only": {
+      "area_um2": 235830.6468,
+      "mapped_cells": 12468,
+      "register_bits": 2652,
+      "worst_slack_ns": -4.769,
+      "setup_20ns_met": false
+    }
+  },
+  "assumptions": "CMOS5L typical local library, ideal 20ns clock, I/O delay 2ns, input slew 0.1ns, output load 0.005pF; no wires, CTS or repair; RMII address holes resolved zero equally in all variants",
+  "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+  "abc": "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled Apr  1 2024 04:53:45)",
+  "sta": "2.0.17",
+  "savings_percent_vs_full": {
+    "full": 0.0,
+    "engine-usb": 36.82319331573005,
+    "engine-rmii": 15.969934085763882,
+    "engine-only": 52.744363758296856
+  },
+  "library": "sg13cmos5l_stdcell_typ_1p20V_25C.lib; local pinned IHP source 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008; comparison only, current official signoff PDK differs",
+  "library_sha256": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+  "review_notes": [
+    "All four 20ns ideal-clock setup targets fail. This is a controlled area comparison, not routed closure or Fmax.",
+    "Constant reset straps are experimental wrappers only. No production modes removed.",
+    "No generic cells remain after Liberty mapping; unsupported scan-flop functions skipped by mapper.",
+    "No placement, CTS, parasitics, physical repair or hold analysis in comparison.",
+    "Comparison includes all existing programmable ISA features and autonomous TX.",
+    "Removing both modes saves 52.7444 percent mapped area in this comparison, but engine-only unbuffered timing still fails."
+  ],
+  "raw_run": "runs/mode-cost-s87f6j_9",
+  "artifacts_sha256": {
+    "runs/mode-cost-s87f6j_9/abc-version.log": "2d1464749629b8a9f5ffd2a39da2d51ce09ae7ff75dab48089f0f0acfaea45d4",
+    "runs/mode-cost-s87f6j_9/area_probe.v": "52a6cca3e8e824c1afb9541faaedd14b92f38c36c4b5ae61cb7421920cd9df74",
+    "runs/mode-cost-s87f6j_9/autonomous_tx.v": "f1066a56a0448f1584cfa4aaac00ffd02c929ee6aed77a6925ee5f4a2548c8b5",
+    "runs/mode-cost-s87f6j_9/engine-only-generic.json": "68902ab1d893d998ae29b8d845eff9e00ee28f80728829e3578d5a4ad6dc87c8",
+    "runs/mode-cost-s87f6j_9/engine-only-mapped.json": "c70ed14cd2afed2d7c31ee9e761e0df13bac8487d449dfab98e1f065ff217cbf",
+    "runs/mode-cost-s87f6j_9/engine-only-sta.log": "bbd360a87751d92b659929413c0960cf7b1881af3871fc855ca599ed82a8d774",
+    "runs/mode-cost-s87f6j_9/engine-only-synth.log": "a8a231181664fdb349d65a76f062ec0fa44860b5db7a5a2da6725e43488e47f0",
+    "runs/mode-cost-s87f6j_9/engine-only-wrapper.v": "52a6cca3e8e824c1afb9541faaedd14b92f38c36c4b5ae61cb7421920cd9df74",
+    "runs/mode-cost-s87f6j_9/engine-only.tcl": "43730db19001f60275e90e2da0769e48a6cb05955d421f025a94d7de578e5366",
+    "runs/mode-cost-s87f6j_9/engine-only.v": "a854ba714cb2892cb84f848d82a7761812abb2db55e24511d58925dfe7237273",
+    "runs/mode-cost-s87f6j_9/engine-only.ys": "af540ef6d15e5457ce64638d2be10c752023510df5420116e4c7e5d158b83556",
+    "runs/mode-cost-s87f6j_9/engine-rmii-generic.json": "23a6d2bf7b2393a9054a52ae69f3a52152a259f8b6283a06556fbc3f7ff59669",
+    "runs/mode-cost-s87f6j_9/engine-rmii-mapped.json": "10a530937f4a7994ab13bb98b80c37e2f1c7651bf4da4628e0734c08c13005d8",
+    "runs/mode-cost-s87f6j_9/engine-rmii-sta.log": "45c06e225fa9e0545d47808eeaf7a66b98a4e360740e8ab6ea626f16c07d58d8",
+    "runs/mode-cost-s87f6j_9/engine-rmii-synth.log": "673537f99bf6a11792cd79ad8e03583befc3489abf26cbc46df8935697c8302d",
+    "runs/mode-cost-s87f6j_9/engine-rmii-wrapper.v": "cd3a6a6b5b6395284584d6cc02683702cb93fc9bbb56621c21441708073052ab",
+    "runs/mode-cost-s87f6j_9/engine-rmii.tcl": "cf89527ac419029d4406301728522d692dbf0c7c507bb30156b8a42c56bf06f3",
+    "runs/mode-cost-s87f6j_9/engine-rmii.v": "e0ea7f96c520e7e7cccf3d93304a6e634c4d1529232d0400d7dc1224c35384d9",
+    "runs/mode-cost-s87f6j_9/engine-rmii.ys": "5a45a8182cb2381b10f9abdbbd33471c409d8628f1cec6af9e004e459947a71d",
+    "runs/mode-cost-s87f6j_9/engine-usb-generic.json": "3bff9da1bafe2b3184416091570a28751616a22247610e27dbc17baf28133bd9",
+    "runs/mode-cost-s87f6j_9/engine-usb-mapped.json": "adf9b5fadf83b5e2258f523271824e67c4f3331ddb1d33dfba8fa82b1422d218",
+    "runs/mode-cost-s87f6j_9/engine-usb-sta.log": "6a0a969d117ea2ddfb9d58014f59015e49a1ed6c7a8b3d9db2d3c4b7bd13c901",
+    "runs/mode-cost-s87f6j_9/engine-usb-synth.log": "064b7e3764ed257d511112e14340271843b66b20353ac187be185f83f38b1445",
+    "runs/mode-cost-s87f6j_9/engine-usb-wrapper.v": "8adbef1bd3c13fc24ed9fa43513d390546533a64a6aed84bfbb4fb54cedff5bf",
+    "runs/mode-cost-s87f6j_9/engine-usb.tcl": "aa7dcdf34a0a8f4bf973f280a82e4f512591ab5ea7f93bd5830c6cb3a87abadd",
+    "runs/mode-cost-s87f6j_9/engine-usb.v": "1cb047524759f45d59c3111d642741658fecdee4be2fce0a75a7c71232b652e2",
+    "runs/mode-cost-s87f6j_9/engine-usb.ys": "d1fd4ce5fd3d9496cc7210b91f91e03bff761f9d263fbe8cc82bdeb2efcfa534",
+    "runs/mode-cost-s87f6j_9/full-generic.json": "0dbecfcfaac0af6c0ccd61aff4a9e366605546c688e7a7fa9d0d7af83d47f488",
+    "runs/mode-cost-s87f6j_9/full-mapped.json": "ec549ea0fd2e3927c18d2b8a9c2fb58e1c26a51d17c23d3558f6afe9114fd2ff",
+    "runs/mode-cost-s87f6j_9/full-sta.log": "9e274cc81b86c22981db7ade70882b796f681bfef7b45188e8578341e0971a66",
+    "runs/mode-cost-s87f6j_9/full-synth.log": "4ab1302c3a7e501da6ed8b332b66927a5acdc11ace8effd0fdd2eb534b4a2f7c",
+    "runs/mode-cost-s87f6j_9/full-wrapper.v": "aac50a1f372c3cacda6acaa0411723b3815d84cc900701323b388adc2b9e3f14",
+    "runs/mode-cost-s87f6j_9/full.tcl": "473391932137e2bd779260f31b1ea48794d42330c982732482ee5059d85e1b56",
+    "runs/mode-cost-s87f6j_9/full.v": "b6fa9e7f838e4f3dd601c7da9c474bd5d5e5a2274cdc90bc4c68eefa36bfeb2e",
+    "runs/mode-cost-s87f6j_9/full.ys": "55f093abaf18338ac1b992392014e7287cf8e5c1f521adacfaa4f6727b293bda",
+    "runs/mode-cost-s87f6j_9/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "runs/mode-cost-s87f6j_9/protocol_core.v": "489ec938eab388843a56212c8dd72cd35033705ebe4f618dbc43f76fe679a47e",
+    "runs/mode-cost-s87f6j_9/protocol_emulator.v": "a0740ae6d5ab3e4f216f56d90b29592cdf590af66381971b45b1233d5a620389",
+    "runs/mode-cost-s87f6j_9/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "runs/mode-cost-s87f6j_9/result.json": "8cc85abdbb3bbacd7cb566d5ee717c1970c405d8194e5552ad7cf1989dba9ce9",
+    "runs/mode-cost-s87f6j_9/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "runs/mode-cost-s87f6j_9/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "runs/mode-cost-s87f6j_9/sta-version.log": "8a4d165e93729e579c12f73ceb42127673c62db24e8be7d4c5dcbf6c0f08266e",
+    "runs/mode-cost-s87f6j_9/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "runs/mode-cost-s87f6j_9/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "runs/mode-cost-s87f6j_9/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "runs/mode-cost-s87f6j_9/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "runs/mode-cost-s87f6j_9/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "runs/mode-cost-s87f6j_9/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "runs/mode-cost-s87f6j_9/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "runs/mode-cost-s87f6j_9/yosys-version.log": "14022961a7564dcc908f30f8b52cc1289449e8f25a95ed5c2d2afb88c4bde4fa"
+  },
+  "execution_identity_note": "Runs began at 668ad6f with working-tree changes. Captured source hashes were verified against the committed candidate; the commit label alone does not identify tested working-tree inputs."
+}
