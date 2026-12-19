@@ -522,10 +522,19 @@ module protocol_core #(
         endcase
       end
     end
-    // Payload RAM has a single synchronous write port and no bulk reset.
-    always @(posedge clk)
-        if (rst_n && execute && byte_op && byte_kind==4)
-            byte_storage[byte_valid[3:0]] <= rx_shift;
+    // B_STORE's canonical encoding excludes every unrelated instruction fault.
+    // Keep its write admission parallel to the general priority fault decoder.
+    wire byte_store_write = rst_n && running && !stopping &&
+        serial_enabled && byte_available && word==24'he4005a &&
+        pc<word_count && byte_valid<byte_length && byte_valid<16;
+    genvar byte_bank;
+    generate for(byte_bank=0;byte_bank<16;byte_bank=byte_bank+1) begin : payload_bank
+        localparam [3:0] INDEX=byte_bank;
+        // Eight local write sinks per bank; payload storage has no bulk reset.
+        always @(posedge clk)
+            if(byte_store_write && byte_valid[3:0]==INDEX)
+                byte_storage[byte_bank] <= rx_shift;
+    end endgenerate
     wire byte_clear = stopping || (running && (exec_fault!=0 || opcode==0)) ||
         (accept && (command==START || command==CLEAR || command==CONFIG_SERIAL));
     always @(posedge clk or negedge rst_n) begin

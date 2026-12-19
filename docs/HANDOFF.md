@@ -2271,3 +2271,32 @@ constraints and all 31 fresh-netlist GL shards. Actual routed improvement
 and physical qualification require the next official run; none was started.
 The user owns push/run, server EDA ownership is unchanged, and KV260 stays
 on hold. No remote push or merge occurred. AI contributions are documented.
+
+## Storage-write timing and shared-control slew repair
+
+Local Codex owns isolated codex/storage-write-timing from a3b1420. The second
+uploaded GDS archive matches that source: slow setup -1.808671 ns, worst
+pc[1] to byte_storage[4][5], and five slew violations on one shared NOR4
+control net/its four sinks (3.019 ns versus 2.507 ns). The TX timer repair
+preserved behavior but did not achieve physical closure.
+
+B_STORE now uses a parallel canonical-instruction admission predicate and
+sixteen local eight-bit write banks, bypassing the general priority fault
+result. Yosys SAT proves admission equals the old predicate for arbitrary
+instruction words and shared register cut points, serial enabled/disabled.
+No unsupported combinational cell was ignored. This is a combinational
+proof, not full sequential equivalence. Model comparison passes 4,113,965
+cycles and the full RTL pin suite passes (383 legacy and 1055 autonomous
+CRC16 bytes). ASIC-top latch/multiple-driver lint passes with one inherited
+RMII reset notice. Models, programs, ISA, cycle behavior and FIFO sizes are
+unchanged.
+
+Post-global-route repair uses 200 um maximum wire length, 40 percent slew
+margin and 2.5 ns setup slack reserve, versus 400/20/0.5 previously. The
+20 ns clock, real signoff limits, all-corner checks, hold margins and SDC
+exceptions remain unchanged. These are stricter repair targets; only the
+next official route can establish zero slew violations and timing closure.
+All 31 fresh-netlist GL shards remain. The user owns push/run and server
+physical EDA ownership remains unchanged. KV260 is on hold; no GDS, Vivado,
+remote push or merge was performed. AI assistance analyzed the archive,
+implemented/proved/verified the repair and documented the handoff.
