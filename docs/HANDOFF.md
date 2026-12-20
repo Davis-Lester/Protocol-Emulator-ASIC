@@ -2342,3 +2342,26 @@ mode/SDC/verification implementation before physical evaluation. USB_RMII_COST_R
 and USB_RMII_COST_RESULTS.json contain methodology, benefits, costs and limits. Local Codex
 owns this repair/review; user owns push/run, server physical EDA ownership
 is unchanged, and KV260 remains on hold. AI contributions are documented.
+
+## TX FIFO physical and gate-level qualification reviewed
+
+Reviewed successful official run 50549411687 at e907eeb, LibreLane 3.1.0rc1,
+CMOS5L PDK e73adb4045731ddec21634146d536380057f6a26. Supplied archived
+tracked RTL/config/SDC match the commit after newline normalization. Routed
+netlist SHA256 eada67a60229190560b387c9d6d34fd42fce047a6f539b76f532e59495a3e601
+matches every one of the 31 GL artifact identity manifests.
+
+Fast/typical/slow setup slack is +4.152430 /+3.500890 /+1.244108 ns; hold
+slack +0.176452 /+0.386519 /+0.148209 ns. All inspected final violation
+metrics are zero, including antenna net/pin/route counts, slew, fanout,
+capacitance, Magic DRC and LVS. Precheck has ten passing cases and three
+empty KLayout DRC item reports. All 31 GL XML reports contain one passing
+case, with no errors/failures/skips. Standard-cell area is 898790 um2 and
+utilization 74.3925 percent. Physical closure passed; headroom remains tight.
+
+TX_FIFO_GDS_REVIEW_RESULTS.json records exact archive/netlist identities,
+corner slacks, final metrics and GL hashes. Precheck has no embedded source
+commit; its association follows the supplied successful-run bundle. Local
+Codex owns this review/handoff; server EDA ownership remains unchanged.
+No merge/push or new physical/board execution occurred. KV260 stays on hold.
+AI assistance parsed/checked supplied evidence and documented the result.
