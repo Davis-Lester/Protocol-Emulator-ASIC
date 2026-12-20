@@ -2,8 +2,9 @@
 set root [file normalize [file join [file dirname [info script]] ..]]
 proc get_clocks {n} {global mode; if {$mode eq "clock"} {return {}};return clk}
 proc get_property {a b} {global mode; if {$mode eq "period"} {return 10};return 20}
-proc get_ports {names} {global mode; if {$mode eq "input"} {return [lrange $names 0 end-1]};return $names}
-proc all_outputs {} {global mode;set n 24;if {$mode eq "output"} {set n 23};set r {};for {set i 0} {$i<$n} {incr i} {lappend r o$i};return $r}
+proc get_ports {names} {global mode; if {[lindex $names 0] eq "uo_out*"} {return [engine_outputs]}; if {$mode eq "input"} {return [lrange $names 0 end-1]};return $names}
+proc engine_outputs {} {global mode;set n 24;if {$mode eq "output"} {set n 23};set r {};for {set i 0} {$i<$n} {incr i} {lappend r o$i};return $r}
+proc all_outputs {} {error "Supply inouts must be excluded from engine outputs"}
 proc get_nets {args} {error "Engine profile must not require mode nets"}
 proc set_max_delay {args} {error "Unexpected mode-settling exception"}
 proc set_false_path {args} {error "Unexpected engine false path"}

@@ -10,6 +10,8 @@ including autonomous RX/TX and the 45-word CRC16 program. Dedicated USB and
 Ethernet RTL/tests are retained as references at e907eeb; they are absent from
 the production top and manifest. Former mode straps are ignored. This new
 profile has no physical or board qualification. See [the engine-only review](docs/ENGINE_ONLY.md).
+The isolated [GDS handoff](docs/ENGINE_ONLY_GDS.md) records setup checks and
+the push command; KV260 remains on hold.
 
 ## Run the pin tests
 

@@ -2404,3 +2404,29 @@ record sources, tools, methods, constraints, inspected results and limits.
 Automatic GDS push excludes this branch. Local owns this architecture study;
 server physical EDA ownership is unchanged. No push, merge, GDS, Vivado or
 KV260 execution occurred. AI assistance and reference preservation are recorded.
+
+## Engine-only isolated GDS preparation
+
+Local Codex owns codex/engine-only-gds from 2a2ce8a. The user has authorized
+preparation for their isolated official GDS run; user owns push/run and server
+physical EDA ownership remains unchanged. RTL, five production modules,
+8x4/20 ns target, budgets, repair settings and all 25 GL shards are unchanged.
+
+Preparation caught the powered-netlist all_outputs count including supplies:
+26 versus the intended 24. The engine SDC now selects only uo_out*, uio_out*
+and uio_oe*. Negative guards and actual powered mapped-netlist STA loading
+pass after the correction, with no Error lines accepted. No signal timing
+limit or clock exception was relaxed. Prior 4,113,965 model edges and
+3,995,056 reference cycles were rebound by evidence/source identity after
+CRLF/LF normalization. All 25 GL-interface shards freshly pass on behavioral
+RTL; mapped GL remains pending. All 137 software tests, clean ASIC lint,
+workflow lint, five SDC guards and infrastructure/diff checks pass.
+
+The current official action metadata selects LibreLane 3.1.0rc1 with expected
+CMOS5L revision e73adb4045731ddec21634146d536380057f6a26; actual run identities
+must still be inspected. This branch triggers fresh GDS on push; the study
+branch remains excluded. Old full-chip artifact reuse is rejected. The
+antenna gate precedes dependent GL work. ENGINE_ONLY_GDS.md gives the push
+command and acceptance criteria; ENGINE_ONLY_GDS_SETUP_RESULTS.json records
+source/evidence identities and local checks. No push, merge, GDS, mapped GL,
+Vivado or KV260 execution occurred. AI contributions are documented.
