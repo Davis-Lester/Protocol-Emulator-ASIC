@@ -2460,3 +2460,16 @@ raw archives remain ignored in runs/physical-review. This qualifies the
 engine-only physical profile and retained GL suite, not a KV260 board image.
 User/server run ownership is unchanged. No RTL change, new EDA run, remote
 push or merge occurred. KV260 stays on hold. AI evidence review is documented.
+
+## Engine-only integration ownership
+
+Local Codex owns isolated codex/engine-only-integration from current main
+6f9e9bb88f3c087f80226041201e6161d50ecaa0, fast-forwarded to reviewed b0752ec.
+Main is an ancestor, so no design conflict resolution was needed. GitHub
+shows no open PRs; PR #12 is closed/merged and PR #14 supplied current main.
+The integration includes autonomous TX and cycle-preserving physical repairs,
+engine-only top/reset/constraints, preserved dedicated references, and exact
+37d02fb GDS/25-GL/precheck evidence. Only this integration branch is newly
+excluded from automatic GDS push; main/manual physical runs stay enabled.
+The user owns push/review; draft PR preparation is authorized, no merge is
+authorized. Server EDA ownership is unchanged. KV260 remains on hold.
