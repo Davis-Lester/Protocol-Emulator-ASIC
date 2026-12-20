@@ -2430,3 +2430,33 @@ antenna gate precedes dependent GL work. ENGINE_ONLY_GDS.md gives the push
 command and acceptance criteria; ENGINE_ONLY_GDS_SETUP_RESULTS.json records
 source/evidence identities and local checks. No push, merge, GDS, mapped GL,
 Vivado or KV260 execution occurred. AI contributions are documented.
+
+## Engine-only routed and GL qualification reviewed
+
+Local Codex reviewed official run 50574000258 at 37d02fb on isolated
+codex/engine-only-gds. All 29 downloaded artifact ZIP hashes match GitHub;
+19 tracked archived RTL/config/SDC/manifest inputs match the commit after
+newline normalization. LibreLane 3.1.0rc1 and CMOS5L PDK e73adb4045731ddec21634146d536380057f6a26
+match the previous qualified full design. Routed logical netlist SHA256
+b2b2ffe8623c9a6674ce6637b277141ed922fca78d7c7d4d05017526c15756d8
+matches every successful GL artifact. All 25 retained GL XML/logs pass;
+shard 25's HTTP-403 setup failure is superseded by its successful retry.
+All ten precheck cases pass and three KLayout XML item lists are empty.
+
+Fast/typical/slow setup slack is +12.413940 /+8.369531 /+1.515010 ns;
+hold slack is +0.173425 /+0.387946 /+0.775004 ns. Final setup/hold,
+slew/fanout/capacitance, antenna, route DRC, Magic DRC and LVS metrics are
+zero. Critical disconnected pins and filtered unannotated nets are zero.
+Official reset_pipe SYNCASYNCNET, unused-input, intermediate-route and
+PDK/tool warnings remain and are assessed in ENGINE_ONLY_GDS_REVIEW.md;
+this is not a warning-free flow or chip-level IR-drop qualification.
+
+At the unchanged 8x4/20 ns target, standard-cell area falls 898790 to
+424415 um2 (-52.7793%), utilization 74.3925 to 35.1287 percent. Slow setup
+improves 0.270902 ns; the engine decode/control path still limits timing.
+I/O constraints differ by product profile; no higher Fmax is qualified.
+ENGINE_ONLY_GDS_REVIEW_RESULTS.json records exact identities/comparison;
+raw archives remain ignored in runs/physical-review. This qualifies the
+engine-only physical profile and retained GL suite, not a KV260 board image.
+User/server run ownership is unchanged. No RTL change, new EDA run, remote
+push or merge occurred. KV260 stays on hold. AI evidence review is documented.
