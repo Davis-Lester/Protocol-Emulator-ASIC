@@ -2365,3 +2365,13 @@ commit; its association follows the supplied successful-run bundle. Local
 Codex owns this review/handoff; server EDA ownership remains unchanged.
 No merge/push or new physical/board execution occurred. KV260 stays on hold.
 AI assistance parsed/checked supplied evidence and documented the result.
+
+## Engine-only architecture ownership
+
+Local Codex owns isolated codex/engine-only from 5111d6a. USB/RMII production
+references remain unchanged in src/ and qualified e907eeb; their instantiation
+and mode routing are removed from the new product top and source profiles.
+Local owns reset/mode contract, engine constraints, model/reference checks,
+and same-baseline synthesis/STA. Server physical EDA ownership is unchanged.
+No GDS or KV260 is authorized; this branch is excluded from automatic GDS
+push triggers. The user has not requested push or integration.

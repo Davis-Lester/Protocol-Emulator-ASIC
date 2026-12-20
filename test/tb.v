@@ -94,8 +94,24 @@ module tb ();
 `ifdef GL_SHARD
   generate if (`GL_SHARD < 20) begin : engine_shard
 `endif
+`ifdef ENGINE_ONLY_EQUIV
+  reg [4:0] ignored_inputs=0;
+  always @(negedge clk) ignored_inputs<=ignored_inputs+5'd13;
+  wire [7:0] engine_host_inputs={ignored_inputs,ui_in[2:0]};
+  wire [7:0] ref_uo,ref_out,ref_oe;
+  reference_full_top reference_project(.clk(clk),.rst_n(rst_n),.ena(ena),
+    .ui_in({5'd0,ui_in[2:0]}),.uio_in(protocol_inputs),.uo_out(ref_uo),.uio_out(ref_out),.uio_oe(ref_oe));
+  integer reference_cycles=0;
+  always @(negedge clk) begin
+    #1;
+    if({uo_out,uio_out,uio_oe} !== {ref_uo,ref_out,ref_oe})$fatal(1,"Engine-only reference pin mismatch");
+    reference_cycles=reference_cycles+1;
+  end
+`else
+  wire [7:0] engine_host_inputs=ui_in;
+`endif
   tt_um_davis_lester_protocol_emulator user_project (
-      .ui_in  (ui_in),    // Dedicated inputs
+      .ui_in  (engine_host_inputs),    // Dedicated inputs
       .uo_out (uo_out),   // Dedicated outputs
       .uio_in (protocol_inputs),
       .uio_out(uio_out),  // IOs: Output path

@@ -183,7 +183,7 @@ endtask
 `include "usb_hid_checks.vh"
 `include "rmii_checks.vh"
 
-// Black-box check for the reset-only mode contract used by the RMII SDC.
+// Engine-only reset pipeline and ignored former mode-strap contract.
 task run_mode_latching;
     integer selected, straps;
     reg [1:0] expected_mode;
@@ -195,7 +195,7 @@ task run_mode_latching;
             #1;
             if (uio_oe!==0) fail("Mode reset did not release output pins");
             repeat (6) @(negedge clk);
-            expected_mode=selected==1 ? 2'b01 : selected==2 ? 2'b10 : 2'b00;
+            expected_mode=2'b00;
             rst_n=1;
             @(negedge clk);
             if (uio_oe!==0) fail("Mode outputs enabled before reset pipeline released");
@@ -211,7 +211,7 @@ task run_mode_latching;
         end
         rst_n=0; ena=0; ui_in=4; uio_in=0;
         repeat (4) @(negedge clk);
-        $display("STATIC MODE LATCH CHECKS PASSED: three modes, twelve live strap changes");
+        $display("ENGINE RESERVED INPUT CHECKS PASSED: three reset strap patterns, twelve live changes");
     end
 endtask
 
@@ -442,8 +442,6 @@ initial begin
         8: run_timed_rx;
         9: run_autonomous_rx;
         10: run_packet_reply;
-        11: run_rmii;
-        12,13,14,15,16: run_usb_hid;
         20,21,22,23,24,25,30,31,32,33,34,35,36,37: begin end
         default: $fatal(1,"Invalid GL shard");
     endcase
@@ -468,11 +466,15 @@ initial begin
     run_timed_rx;
     run_autonomous_rx;
     run_packet_reply;
-    run_usb_hid;
-    run_rmii;
+    // Dedicated USB/RMII references are excluded from the engine-only product.
+    reset_chip;
+    command(8'h40,0,0,1); command(8'h60,0,0,1);
     $display("ENGINE PIN CHECKS PASSED");
 `endif
     wait(byte_packet_done && autonomous_tx_done);
+`ifdef ENGINE_ONLY_EQUIV
+    $display("PASS frozen full-top engine reference: %0d compared cycles, ignored UI inputs toggled",reference_cycles);
+`endif
     tests_done = 1;
 `ifdef QUESTA_STANDALONE
     $finish;

@@ -5,20 +5,11 @@ and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,
 drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
 
-The byte/count extension supports a 59-word CRC-16 UART packet program with
-payload lengths 0..16, autonomous replies and malformed-packet recovery.
-See [the integration review](docs/BYTE_CRC_INTEGRATION.md) for the ISA/model,
-FPGA job 2437 and qualified ASIC/GL source identities.
-
-The opt-in autonomous transmitter (`ENABLE_AUTONOMOUS_TX=1`) supports owned
-byte queues and a 45-word CRC16 program. See [the RTL verification record](docs/AUTONOMOUS_TX_RTL.md).
-This isolated GDS candidate enables it in the top-level default; the core default
-remains disabled. Physical/board qualification is pending. See
-[the GDS preparation](docs/AUTONOMOUS_TX_GDS.md).
-The latest isolated [TX FIFO and antenna repair](docs/TX_FIFO_TIMING.md) preserves
-public cycle behavior and requires a fresh routed run.
-See the [USB/RMII cost review](docs/USB_RMII_COST_REVIEW.md) for measured
-architecture tradeoffs.
+This isolated engine-only branch preserves all programmable ISA features,
+including autonomous RX/TX and the 45-word CRC16 program. Dedicated USB and
+Ethernet RTL/tests are retained as references at e907eeb; they are absent from
+the production top and manifest. Former mode straps are ignored. This new
+profile has no physical or board qualification. See [the engine-only review](docs/ENGINE_ONLY.md).
 
 ## Run the pin tests
 

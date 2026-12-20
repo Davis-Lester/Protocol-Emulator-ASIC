@@ -19,7 +19,7 @@
   "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IO*"],
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "RMII feasibility run with a 50 MHz reference clock and all three modes timed.",
+  "//": "Engine-only comparison retains the qualified full design 50 MHz target.",
   "CLOCK_PERIOD": 20,
 
   "//": "The routed CMOS5L clock buffers have a fanout limit of eight.",
