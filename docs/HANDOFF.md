@@ -2473,3 +2473,22 @@ engine-only top/reset/constraints, preserved dedicated references, and exact
 excluded from automatic GDS push; main/manual physical runs stay enabled.
 The user owns push/review; draft PR preparation is authorized, no merge is
 authorized. Server EDA ownership is unchanged. KV260 remains on hold.
+
+## Engine-only integration ready for user push
+
+Fresh checks at 0301b38 pass 4,113,965 model/RTL edges with negative control,
+full retained pin suite with 383/1055 CRC reply bytes and 3,995,056 frozen
+reference cycles, 137 software tests, five SDC guards, ASIC RTL lint, demo,
+infrastructure and qualified-netlist artifact guard. Captured functional
+inputs match the final checkout and qualified 37d02fb. No design change
+or conflict resolution was needed. Exact source/evidence identities and
+commands/exits are in ENGINE_ONLY_INTEGRATION_RESULTS.json. Actionlint was
+unavailable in checked environments; YAML trigger assertions passed instead.
+
+ENGINE_ONLY_INTEGRATION.md supplies the push/draft-PR commands and final
+scope. ENGINE_ONLY_INTEGRATION_PR.md is the prepared body. Remote publication
+awaits the user's push, so no remote draft is claimed. Ordinary integration
+CI remains pending push; existing GDS/25-GL/precheck qualification is retained
+by exact physical input identity. No new GDS, mapped GL, FPGA or board run,
+push or merge was performed. Main/manual physical CI stays enabled, this
+integration branch skips duplicate GDS, and KV260 remains on hold.
