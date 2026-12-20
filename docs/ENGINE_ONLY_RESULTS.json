@@ -1,0 +1,745 @@
+{
+  "result": "PASS local engine-only implementation/verification and mapping comparison; no physical qualification",
+  "branch": "codex/engine-only",
+  "implementation_commit": "7340685a1eeaba81ab7c3765ca11adb026dec108",
+  "qualified_reference_commit": "e907eebf22b6a1211372849471447321a02143d4",
+  "execution_note": "Runs used 5111d6a with captured working-tree hashes, verified to match committed implementation. Initial pin trial retained an obsolete mode-selection expectation; corrected to ignored-straps contract and rerun passed.",
+  "production_sources": [
+    "protocol_emulator.v",
+    "protocol_spi.v",
+    "protocol_core.v",
+    "autonomous_tx.v",
+    "timed_rx.v"
+  ],
+  "model": {
+    "result": "PASS",
+    "source_commit": "5111d6a4fb7af4301809b401c87948a20a793927",
+    "git_status": " M .github/workflows/gds.yaml\n M .github/workflows/gl-shards.yaml\n M info.yaml\n M scripts/questa_engine.py\n M src/pnr.sdc\n M src/protocol_emulator.v\n M src/signoff.sdc\n M test/Makefile\n M test/engine_checks.vh\n M test/tb.v\n?? src/engine_io.sdc\n",
+    "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pdk": "none; behavioral RTL only",
+    "commands": [
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "verilator-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "compiler-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "tx_rtl_tb",
+          "--Mdir",
+          "obj_tx_rtl_tb",
+          "-Wno-fatal",
+          "baseline_core.v",
+          "../../src/protocol_core.v",
+          "../../src/timed_rx.v",
+          "../../src/autonomous_tx.v",
+          "../../experiments/autonomous_tx/tx_rtl_tb.sv"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-elaborate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Iobj_tx_rtl_tb",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__1.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb__ConstPool_0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\obj_tx_rtl_tb\\Vtx_rtl_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-build.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "model-simulate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\tx_rtl_tb.exe",
+          "+VECTORS=negative.txt"
+        ],
+        "exit_code": 3221226505,
+        "log": "negative-control.log",
+        "expected_failure": true
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-3sdjag9j\\tx_rtl_tb.exe",
+          "+VECTORS=C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\tx-rtl\\burst-vectors.txt"
+        ],
+        "exit_code": 0,
+        "log": "burst-model-simulate.log",
+        "expected_failure": false
+      }
+    ],
+    "source_sha256": {
+      "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+      "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+      "src/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+      "src/protocol_emulator.v": "2f9d023a7d38aa9a8b0c9d24bc3a4f0d5cd152535823c4a841cefa04b6c34f98",
+      "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+      "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+      "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+      "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+      "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+      "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+      "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+      "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+      "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+      "experiments/serial_rx/autonomous.py": "5c5c6558de336ca5d2d86542779fda95ec67249e16d67b1d47ad5affb83327aa",
+      "experiments/serial_rx/packet_assessment.py": "f4aece4b07df55df7f12f362be6173ed36f3926bbf17b57ef6b6eec31fed9e3e",
+      "experiments/serial_rx/packet_contract_checks.py": "f72f80e8a21399ada5a7f9be80c729cda4580c94b2d2b07cccdd2890f7b5546f",
+      "experiments/serial_rx/packet_exchange.py": "8fef011edc803f1e8ac25b57ec8805a6b9d5928b9003b555dc33788f5e8acf01",
+      "experiments/serial_rx/packet_rtl_vectors.py": "1c49381b1f5491037b660334c7fba1dfd9fc99ed090bacceca37e3ad1f2cef46",
+      "experiments/serial_rx/packet_variants.py": "0ea5578b294df5bb36b10e7e5efa6fc2b5cb8dab91ff6b74a69040c92599b164",
+      "experiments/serial_rx/run_autonomous_rtl.py": "3de16259d6144d686949ee7f91134168cedc8bf481f415f7effdfe1eaeed9259",
+      "experiments/serial_rx/run_envelope.py": "a0bf67ecd887abe18a9c1f2fc7cec0b3653f563f0ed1bc0022df61d0e27c671f",
+      "experiments/serial_rx/run_packet_compat.py": "02e4c5831c34afea880885829cb1b6f88afa43243b349d046ed89b75f6bb7dd8",
+      "experiments/serial_rx/run_packet_rtl.py": "037feb2b8393c67d49419621307abd6d74206eb85e5be5d7e656287bdabddc52",
+      "experiments/serial_rx/run_packet_synth.py": "de99321c62865f81c233d0b59b882f4ed8788e17efee029486d73bb9833b1730",
+      "experiments/serial_rx/study.py": "83bc9715489936b4a81aaf9573b19da2dfd1c006bcd547cfbfaac3ea3944761a",
+      "experiments/variable_packet/byte_rtl_tb.sv": "f187d7f24e42330b8375549627a7553851262216b89cf12c9420d53a7192c6c9",
+      "experiments/variable_packet/byte_spi_tb.sv": "c65b1520e758c67e60fc422b3de62f5644b1e20881232f37ac3a82d2d55d68d6",
+      "experiments/programmable_serial/engine.py": "bee849ba55032aa9e929cf3965035a93359daf91c6665f2948e8c08e7bb2cea0",
+      "model/engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553",
+      "tools/__init__.py": "3d4b6e0ef45bdbca7997c85b73b8dfddfdabb320ea4c045e006d30668ca6f95d",
+      "tools/assembler.py": "153f68e932a3996c5e3a1bf983524e3c44bf5c8b9b2d82dbd63c46e9dd0d19a0",
+      "tools/byte_ops.py": "8f696648497836580db0d537e65514fd4c5ff5d5805d07328c39118208c5b483",
+      "tools/i2c.py": "bc4690638cb2b1b2ee0aa103fbba60825988c7df8668bef2daa77ce1513db79a",
+      "tools/isa_benchmark.py": "67692c59cb44cc2bfe80f5271ab139cba2827c6340eb97db9d4a2219a9a82f09",
+      "tools/isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95",
+      "tools/jtag.py": "b18f50185297dbc9eb0f7d0b0dd3eed023a66956a9032936dce23081c02abc20",
+      "tools/ps2.py": "54981e3d66fe3b547f13a0a896adc58e973338954981dec188e0671b75f3a974",
+      "tools/rmii_host.py": "82598f658ff254f6f5f5ea4bd4e4b67eb6bfcd79ba261f737328ae2096ded4b2",
+      "tools/serial_host.py": "f187efcb9315a785fee246be8314cd69d29ecc974e8c1a3091ecfebf65c16968",
+      "tools/spi_host.py": "4c78b12a22eb2edb0d610e729331f69323eb717fad90b110949a051e6c11654b",
+      "tools/swd.py": "e99a57d27db517a98cee5139ceae6aff43ab7c9e4c0e2a8394e431633635501c",
+      "tools/swd_host.py": "04be67133b9a67412991045647d48c4ee8fe88c31e9807865b787a9b6cdf2b25",
+      "tools/timed_rx_host.py": "7fa6fe9e231c819c54d0b982fbd7782e695dfd77ef7f567e37133e101094e5a1",
+      "tools/transport_candidates.py": "02f982893adafd82cb4609a35b4ada3cb85d9528bd6c7cbc6b94b3f969db5d0c",
+      "tools/tx_ops.py": "356e28d75939763ef9d7889abf90f931105d2f55d1992b352a034a8ed2d14f3b",
+      "tools/usb_hid_host.py": "996499a4018f0360c125748fa5e3b1f81b74807d6a9f9ef2c666cbf13264eb5c",
+      "programs/packet_uart_reply.asm": "81cff26735bc2218e200f7875a228237f348fcd8d4994b04d66eafc24aeeceb6",
+      "experiments/variable_packet/byte_isa.py": "10724ec0d7fbac3a665ebf68dbdbc41fade8308e864d5dbc0077193d0539f175",
+      "experiments/variable_packet/crc16_reply.asm": "65d73231effa1932fbd88da1aefd608bb4fab7ae85edbb26ce7a533856b6e527",
+      "experiments/variable_packet/rtl_vectors.py": "7443c07f483307acf987854ad0d9f9093dea46a201e7d4e3384d380b0ceeb2c4",
+      "experiments/variable_packet/run_rtl.py": "5724db87bdaec2aa2fe7eae870cd1583b5bf7d1bd95fc3681c4839db13e568b0",
+      "experiments/variable_packet/run_synth.py": "d73e6a39667b41077bf78267ee971a4dcb5baf81bf562e9503a2ee3cd2e7fa61",
+      "experiments/variable_packet/study.py": "bf9dc11af2e6db0bc89895718859f6e2c6c5435f4e2d68c595f8a35a7ad8a5fa",
+      "experiments/variable_packet/verify_encoded.py": "dd9027cbb94a8c8fb033703e93a10d943b23059aa095198d8226ed5fd1e044a7",
+      "experiments/autonomous_tx/burst_vectors.py": "256eea3562e5684f029987e273ec8e922b3237e21646ef2ba0c06d25f6d84e22",
+      "experiments/autonomous_tx/crc16_reply.asm": "0d32e65abca13f0e3eaa27388ca0ee0fe7009032bf4d5e3c2cd2c6e25c6863e5",
+      "experiments/autonomous_tx/model.py": "fd4790a1515ed5bffa8529b0af5904afed96934b6c536a7a18b761a624995658",
+      "experiments/autonomous_tx/prove_store_admission.py": "950a9510df9354bfb7485a41b4425970cf55ba88261d4871d3a6a835c0f4b0d8",
+      "experiments/autonomous_tx/prove_tx_enqueue.py": "7753ad143365405e12451d64e02bc9ca5a6001b0fcd2575d0954f1ea6e073b84",
+      "experiments/autonomous_tx/rtl_vectors.py": "243eff8aa3df3f7ffe5dccb0a35eed57729f7301bb513887ccb46c1767840956",
+      "experiments/autonomous_tx/run_cancel_equivalence.py": "ab317eb55e749c251e8ac1d58ce2cf496fb167d82f19f6b1ae29160eaf8eed59",
+      "experiments/autonomous_tx/run_mode_cost.py": "d4607c1a8d5a99b9656e092db9ffad22f231843b9fd2ce4a1a2beacdd50580b9",
+      "experiments/autonomous_tx/run_rtl.py": "dec6e25055fdf180ae4407786244485cde8f0e91688d359891f49d029f3f9f5c",
+      "experiments/autonomous_tx/run_spi.py": "a3ae2cc148aaf833412f863c1007399328294a67cd36e382a966183b88337559",
+      "experiments/autonomous_tx/run_synth.py": "6f5b0a4f501e438395b417b6c0286ac6ac9498a5860a94e95887ef28d9d614fd",
+      "experiments/autonomous_tx/tx_cancel_equivalence.sv": "6566de9a34fbe57226b174c947b3b2ee17f2873c59f4b7db3efa75ade0ac20cb",
+      "experiments/autonomous_tx/tx_rtl_tb.sv": "fe25c41a5013fb3d83b44bec408018d987c48d4f0dad65946b0e58d7f10f9b98",
+      "experiments/autonomous_tx/tx_spi_tb.sv": "a357a8be9156048272dac37971aab891b9ce0ecb761041a6c1ca3539d68268af",
+      "experiments/autonomous_tx/verify.py": "d93e52953293eeeb0d272ac8801a487a8fb3b5f27e0dc556e6bb846e6988a55e"
+    },
+    "directed_only": false,
+    "cycles": 3767611,
+    "cases": [
+      {
+        "name": "4096_encoded_operand_patterns",
+        "cycles": 61440
+      },
+      {
+        "name": "96_framing_configurations"
+      },
+      {
+        "name": "ownership_backpressure_lifecycle_staging"
+      },
+      {
+        "name": "length_0",
+        "cycles": 53776,
+        "reply_bytes": 5
+      },
+      {
+        "name": "length_1",
+        "cycles": 55516,
+        "reply_bytes": 6
+      },
+      {
+        "name": "length_2",
+        "cycles": 57256,
+        "reply_bytes": 7
+      },
+      {
+        "name": "length_3",
+        "cycles": 58996,
+        "reply_bytes": 8
+      },
+      {
+        "name": "length_4",
+        "cycles": 60736,
+        "reply_bytes": 9
+      },
+      {
+        "name": "length_5",
+        "cycles": 62476,
+        "reply_bytes": 10
+      },
+      {
+        "name": "length_6",
+        "cycles": 64216,
+        "reply_bytes": 11
+      },
+      {
+        "name": "length_7",
+        "cycles": 65956,
+        "reply_bytes": 12
+      },
+      {
+        "name": "length_8",
+        "cycles": 67696,
+        "reply_bytes": 13
+      },
+      {
+        "name": "length_9",
+        "cycles": 69436,
+        "reply_bytes": 14
+      },
+      {
+        "name": "length_10",
+        "cycles": 71176,
+        "reply_bytes": 15
+      },
+      {
+        "name": "length_11",
+        "cycles": 72916,
+        "reply_bytes": 16
+      },
+      {
+        "name": "length_12",
+        "cycles": 74656,
+        "reply_bytes": 17
+      },
+      {
+        "name": "length_13",
+        "cycles": 76396,
+        "reply_bytes": 18
+      },
+      {
+        "name": "length_14",
+        "cycles": 78136,
+        "reply_bytes": 19
+      },
+      {
+        "name": "length_15",
+        "cycles": 79876,
+        "reply_bytes": 20
+      },
+      {
+        "name": "length_16",
+        "cycles": 81616,
+        "reply_bytes": 21
+      },
+      {
+        "name": "stream_32_max",
+        "cycles": 1214356,
+        "reply_bytes": 672
+      },
+      {
+        "name": "bad_crc_-1",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_crc_-2",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_0",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_1",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_2",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_3",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_4",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_5",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_6",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "bad_stop_7",
+        "cycles": 80916,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_1",
+        "cycles": 68736,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_2",
+        "cycles": 70476,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_3",
+        "cycles": 72216,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_4",
+        "cycles": 73956,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_5",
+        "cycles": 75696,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_6",
+        "cycles": 77436,
+        "reply_bytes": 8
+      },
+      {
+        "name": "truncation_7",
+        "cycles": 79176,
+        "reply_bytes": 8
+      }
+    ],
+    "vectors_reused_from": "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m",
+    "negative_control": "PASS: deliberate expected-output mutation rejected",
+    "host_burst_cycles": 346354
+  },
+  "pin_reference": {
+    "commit": "5111d6a4fb7af4301809b401c87948a20a793927",
+    "git_status": " M .github/workflows/gds.yaml\n M .github/workflows/gl-shards.yaml\n M docs/HANDOFF.md\n M info.yaml\n M scripts/questa_engine.py\n M src/pnr.sdc\n M src/protocol_emulator.v\n M src/signoff.sdc\n M test/Makefile\n M test/engine_checks.vh\n M test/tb.v\n?? experiments/autonomous_tx/run_engine_only_synth.py\n?? src/engine_io.sdc\n?? verification/test_engine_constraints.tcl\n",
+    "input_sha256": {
+      "src/protocol_emulator.v": "2f9d023a7d38aa9a8b0c9d24bc3a4f0d5cd152535823c4a841cefa04b6c34f98",
+      "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+      "src/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+      "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+      "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+      "test/tb.v": "d180f77640c934e29a5e02b07dad1ae56d8851c96d9235ae50fcce0c2764e3ab",
+      "test/engine_checks.vh": "63f33645f353a61c495906536fdb0cba723e07eec4b270c8429a06c712165708",
+      "test/pulse_reference.py": "8fbec24a5398343271e26c4c7593d5e7fca41fef4b64ca9f732800e39bbada4c",
+      "programs/pulse.asm": "b0e29c8426174dc8df8d354dcf92984c2979cf61c19f38f88930894fb44bb581",
+      "programs/uart_tx.asm": "309bb39b3e7f34748e387e31768b50b5a2d810c0ee32b82fd0c534cae3db926b",
+      "programs/uart_fifo_tx.asm": "4efe3c01e60f7e9ab73dd00c9db61e24dcaf68ce1fc8f0e8e3db898724fd5645",
+      "programs/uart_rx.asm": "79049eb13ee0e506a1daf0c10e0907847db1bb33edb8b58f3667dee35437b979",
+      "programs/autonomous_uart_reply.asm": "da1cf39674f79c342681cd3d72cd5e12f3664806678d0e00a2e1fde11bfb8035",
+      "model/engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553",
+      "tools/assembler.py": "153f68e932a3996c5e3a1bf983524e3c44bf5c8b9b2d82dbd63c46e9dd0d19a0",
+      "scripts/questa_engine.py": "ea624d60d8553fec5ffaa0e3f896fc9dbf9724a5a1ebdcf32858dcacfab15a58",
+      "test/spi_controller_checks.vh": "e8aa9395e184c50f5b93a7a133f30f58cb5dab9235cb5499605753b7104f80c6",
+      "experiments/variable_packet/byte_spi_tb.sv": "c65b1520e758c67e60fc422b3de62f5644b1e20881232f37ac3a82d2d55d68d6",
+      "experiments/autonomous_tx/tx_spi_tb.sv": "a357a8be9156048272dac37971aab891b9ce0ecb761041a6c1ca3539d68268af",
+      "experiments/autonomous_tx/crc16_reply.asm": "0d32e65abca13f0e3eaa27388ca0ee0fe7009032bf4d5e3c2cd2c6e25c6863e5",
+      "programs/spi_mode0.asm": "3893aa517437028ef6967fbe9476f3e1fb6da34639efb3076e3f58b0f7852415",
+      "programs/spi_mode1.asm": "f949cc3992246234f94c69354551bbd5922f274405451c0e21ad47d68dde8736",
+      "programs/spi_mode2.asm": "31d6f0ad3a2f5b91c4f2ed4fb18d4ed9db5dd21ed36d53133f27baab0f514546",
+      "programs/spi_mode3.asm": "1c8669edbe95a44d081365d4164adae80e5d65a6ba1dd6ba3f3ae844e70b010c",
+      "programs/i2c.asm.in": "d876cea14e97a46f284be056ed35c48b875bf78235b28806d156e04123b24e15",
+      "programs/i2c_receive.asm.in": "5988fea04c5e544462cf6fd0e909284e6ab4e5871df765c4c13e13e32ce87f88",
+      "tools/i2c.py": "bc4690638cb2b1b2ee0aa103fbba60825988c7df8668bef2daa77ce1513db79a",
+      "programs/serial_command_reply.asm": "6d1055ba28a8e355016a42ecc821a48798e221a42208665e53fc64abca2cb133",
+      "test/packed_serial_checks.vh": "4852513297fee29e1e98de96c2079063f9dd8441b10620f773c44ec3abbc8a51",
+      "tools/isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95",
+      "test/timed_rx_checks.vh": "b2d1196db84c0d430e4dced46037c861c291e3b6cf037943db2cb679509c17ff",
+      "test/i2c_controller_checks.vh": "563360d1f252436d331e82cf549b158bf4bb022dcf0604b044dd08f3fd1e4ca2",
+      "programs/jtag.asm": "d0d39d32e7f3c32931c91006804e9d56b9539773d1c618d4b4ecc162beaadc9e",
+      "tools/jtag.py": "b18f50185297dbc9eb0f7d0b0dd3eed023a66956a9032936dce23081c02abc20",
+      "test/jtag_controller_checks.vh": "85fa3dc6c7060374b822cf4d792f7d70f0179f2c2ff09f14310397a3dfcff048",
+      "programs/ps2_rx.asm": "2500ea2eefaffd45213b5978901cc97a6a59284eecd764455bcdc4ff5c84bef8",
+      "programs/ps2_echo.asm.in": "cf2d6b4192a822bde04e342ca79e480d1209ece441f163b68ee6466745cd1fc6",
+      "tools/ps2.py": "54981e3d66fe3b547f13a0a896adc58e973338954981dec188e0671b75f3a974",
+      "test/ps2_keyboard_checks.vh": "fabe95c433c022ea54bc79655147d68711e54c913223380fd81c5aa9e4ddec07",
+      "programs/swd_dpidr.asm": "0c8c0c6d4edd75c6c7cce657c863b2764627efb237206e8bc097fb9a950a4e75",
+      "programs/swj_select.asm.in": "5619fb869f4077a42b3cbadf0e228c2b659d326be3a822a4e7bf00fed8bab49a",
+      "tools/swd.py": "e99a57d27db517a98cee5139ceae6aff43ab7c9e4c0e2a8394e431633635501c",
+      "test/swd_host_checks.vh": "4a07ed5f748b21ed2017d30527cb5f5e4a983b58cd3b4ff6e37ad9f98cf5d188",
+      "test/usb_hid_checks.vh": "263c1a9dd9a39feebe65adf2080975e05854ef1fd673c12a381cc261a5c9c0ae",
+      "test/rmii_checks.vh": "e9cbb68954f68f56de8155d2b88d102d8bbfe5e458b23aaebf3ceb065935a956",
+      "fpga/kv260/usb_vectors.py": "ab7ba7d9173514bb124726f94a556b98168a8cfb8180500a5321e1911293455e",
+      "model/usb_hid_control.py": "290623e4903613b1f1323f0ace98a805ed4532f33f71212c7e92c41c49cc4d3a",
+      "model/usb_low_speed.py": "8b75e5624c61a3d42eabc87f868e2d4399f9135455c424bfd9e911a9f58e7069",
+      "verification/test_usb_hid_control.py": "7f3f6bbb50ce08f8ca8b57e5b0189ab91f0f24febb0e37c35440f92009f25ebf",
+      "verification/test_usb_low_speed.py": "10d506ff1a4da8d69c82a8f057c064a64f77d186f4cfaddb122a2cd23dbeb178"
+    },
+    "pdk": "RTL behavioral simulation",
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "log": "vlog-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "log": "vsim-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "log": "vlib.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+QUESTA_STANDALONE",
+          "+define+ENGINE_ONLY_EQUIV",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\experiments\\variable_packet",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\experiments\\autonomous_tx",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\protocol_core.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\autonomous_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\timed_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\runs\\questa-engine-lvmpau4i\\reference_top.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "log": "compile.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 240 ms; quit -code 0"
+        ],
+        "log": "simulate.log",
+        "exit_code": 0
+      }
+    ],
+    "result": "PASS",
+    "shard": null,
+    "vlog": "Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023",
+    "vsim": "Questa Intel Starter FPGA Edition-64 vsim 2023.3 Simulator 2023.07 Jul 17 2023"
+  },
+  "reference_cycles": 3995056,
+  "comparison": {
+    "result": "PASS mapping/STA analysis; timing criteria recorded separately",
+    "source_commit": "5111d6a4fb7af4301809b401c87948a20a793927",
+    "source_sha256": {
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/protocol_emulator.v": "2f9d023a7d38aa9a8b0c9d24bc3a4f0d5cd152535823c4a841cefa04b6c34f98",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+      "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+      "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+      "/mnt/c/Users/Lester/.codex/worktrees/engine-only/protocol-emulator-asic/experiments/autonomous_tx/run_engine_only_synth.py": "6c2afae21e8c7e91ab7bbdc393c7be71aa566b2a2ee7717098922d667daaa689"
+    },
+    "commands": [
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+          "-V"
+        ],
+        "exit_status": 0,
+        "log": "yosys-version.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+          "-c",
+          "version"
+        ],
+        "exit_status": 0,
+        "log": "abc-version.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+          "-version"
+        ],
+        "exit_status": 0,
+        "log": "sta-version.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+          "-Q",
+          "-T",
+          "-s",
+          "reference-full.ys"
+        ],
+        "exit_status": 0,
+        "log": "reference-full-synth.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+          "-exit",
+          "reference-full.tcl"
+        ],
+        "exit_status": 0,
+        "log": "reference-full-sta.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+          "-Q",
+          "-T",
+          "-s",
+          "engine-only.ys"
+        ],
+        "exit_status": 0,
+        "log": "engine-only-synth.log"
+      },
+      {
+        "argv": [
+          "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+          "-exit",
+          "engine-only.tcl"
+        ],
+        "exit_status": 0,
+        "log": "engine-only-sta.log"
+      }
+    ],
+    "variants": {
+      "reference-full": {
+        "area_um2": 498854.349,
+        "mapped_cells": 26082,
+        "register_bits": 5770,
+        "worst_slack_ns": -28.933,
+        "setup_20ns_met": false
+      },
+      "engine-only": {
+        "area_um2": 235849.8114,
+        "mapped_cells": 12513,
+        "register_bits": 2652,
+        "worst_slack_ns": -4.8791,
+        "setup_20ns_met": false
+      }
+    },
+    "assumptions": "CMOS5L typical local library, ideal 20ns clock, I/O delay 2ns, input slew 0.1ns, output load 0.005pF; no wires, CTS or repair; RMII address holes resolved zero equally in all variants",
+    "yosys": "Yosys 0.33 (git sha1 2584903a060)",
+    "abc": "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled Apr  1 2024 04:53:45)",
+    "sta": "2.0.17"
+  },
+  "area_saved_um2": 263004.5376,
+  "area_saved_percent": 52.72170887699327,
+  "slack_change_ns": 24.0539,
+  "software_tests": {
+    "tests": 137,
+    "exit_status": 0,
+    "command": "python -B scripts/workflow.py test-model"
+  },
+  "lint": {
+    "tool": "Verilator 5.026",
+    "flags": "--lint-only --Wall --Wno-fatal --Werror-LATCH --Werror-MULTIDRIVEN --Wno-DECLFILENAME",
+    "exit_status": 0,
+    "warnings": 0
+  },
+  "constraint_checks": {
+    "tcl_cases": 5,
+    "real_sta_loaded": true,
+    "period_ns": 20,
+    "input_max_ns": 2,
+    "input_min_ns": 0,
+    "output_max_ns": 2,
+    "output_min_ns": 0,
+    "real_sta_warnings": "Only reset/ignored inputs lack delay in standalone smoke harness; output mode flags and first reset-pipeline D are constants. Production constraints source official fallback first."
+  },
+  "library": "CMOS5L typical 1.20V/25C from local pinned IHP source 89d42ee6d2fd9b50b86a1aada6fee6673c3e6008; not current official signoff corner library",
+  "library_sha256": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+  "limits": [
+    "Both 20ns ideal-clock mapped setup targets fail; no achieved frequency or routed area claimed",
+    "No GDS, P&R, new mapped GL, hold STA, Vivado or KV260 run",
+    "Five production modules; dedicated RTL/tests kept unchanged as references, six dedicated hardware shards excluded (25 retained)",
+    "GDS push excludes this branch; no remote push or merge",
+    "Core, model, ISA and program data unchanged; reference-core preservation checked against qualified source"
+  ],
+  "final_source_sha256": {
+    "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+    "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "src/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+    "src/protocol_emulator.v": "2f9d023a7d38aa9a8b0c9d24bc3a4f0d5cd152535823c4a841cefa04b6c34f98",
+    "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "src/engine_io.sdc": "9c15b36d7d2500539e3ff0c5db7fd9b4504e57fae49f2578dfdedab26a95dfbb",
+    "src/pnr.sdc": "1047725f88ede46c52f1a18493fefdbda07f6adab9eb0d354e69f4a78cb273be",
+    "src/rmii_io.sdc": "9093d741bf1164b412c1a6b972a4b7598c2ebbeb6a9814c089e6561babea4aae",
+    "src/signoff.sdc": "746ff576059d1496921fa359fce2bfa7b2499684507ccaf7e6059c525868fc82",
+    "src/config.json": "1d4d6377e2421f52244d1904c329898ff6890617afc88a7d64fb76a2ef37142d",
+    "info.yaml": "96b39f6b68fbe23148a06309d1220ee257edf20de48ebea19a8619ec8bad1f84",
+    "test/tb.v": "d180f77640c934e29a5e02b07dad1ae56d8851c96d9235ae50fcce0c2764e3ab",
+    "test/engine_checks.vh": "63f33645f353a61c495906536fdb0cba723e07eec4b270c8429a06c712165708",
+    "test/Makefile": "4d89b0318204d98db10b0df15356d7819052832fa64a25916e2c9395e592c2e9",
+    "scripts/questa_engine.py": "ea624d60d8553fec5ffaa0e3f896fc9dbf9724a5a1ebdcf32858dcacfab15a58",
+    "experiments/autonomous_tx/run_engine_only_synth.py": "6c2afae21e8c7e91ab7bbdc393c7be71aa566b2a2ee7717098922d667daaa689",
+    "verification/test_engine_constraints.tcl": "9c7a4d733c3d37b8c87f47713716faedf6961de583f2d85142f89b0d79037015",
+    ".github/workflows/gds.yaml": "d2fde0f2129ac9e45149115be6bf9adbddc73a3b3d002301102ad839c3cdb202",
+    ".github/workflows/gl-shards.yaml": "c3285248503e259d4bc8184ac1b8f12431dbec7018d6ef51a90d5e1c2cad2dc1"
+  },
+  "artifacts_sha256": {
+    "runs/lint.log": "cc6aa9f757f4098522af095ed81a63b428f354d444b3cca84e2cdddec1b9aeca",
+    "runs/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/software-tests.log": "8e6d6add71532190fc3478dc2d1d85df012332b4cc79ddfe3fb3c7e08a111a12",
+    "runs/constraint-guards.log": "98090595e2617890342739ed20ade93d581670fa152fffffe39b65f216df1956",
+    "runs/icarus.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/compile.sh": "acbc09ba75fb039479d6c7111e5336dd81d7959fcf9224c9a76b7f2ecdd79d6e",
+    "runs/synthesis.sh": "12c3385b1544eef78c36b57ed6d3eb8445066cf0e97fbae8eecba2fff423d538",
+    "runs/constraints-sta.sh": "f23a8282d118a5787c6669f90bf892c1517e3a58899f00e3cd2f601b4215cecf",
+    "runs/autonomous-tx-rtl-3sdjag9j/baseline_core.v": "43f38bba56f54cfda2058af6bc81efb5458376f1d7b989639135b14de77a5c16",
+    "runs/autonomous-tx-rtl-3sdjag9j/burst-model-simulate.log": "9e0480357ab4c3be64c06ebf2a59a9e1dcfd4a0a18f4535ddb672294483754c8",
+    "runs/autonomous-tx-rtl-3sdjag9j/compiler-version.log": "96deb7334a3612a4c1eec951340282f08354fa2ef889c0a6e57682bdb64f462a",
+    "runs/autonomous-tx-rtl-3sdjag9j/model-simulate.log": "e5a1d115fb048336860204c3277d3f73e374db0f316b48f7e034df12637132bb",
+    "runs/autonomous-tx-rtl-3sdjag9j/negative-control.log": "37b3c9e9a4aa9a20340403f2bef37d06891cb04c6dda323b01fb65581c253c34",
+    "runs/autonomous-tx-rtl-3sdjag9j/result.json": "b22c00183ffa252160d6725a10ce538af72017ab4b54f1196f6114d220283e28",
+    "runs/autonomous-tx-rtl-3sdjag9j/tx_rtl_tb-build.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/autonomous-tx-rtl-3sdjag9j/tx_rtl_tb-elaborate.log": "2f7d0ce98ea35da49be8df2bb3498e2b63c3c086f6847a1c4615f8161b6d301c",
+    "runs/autonomous-tx-rtl-3sdjag9j/verilator-version.log": "cb327269b14b4f246dd9b68552922de07452f50e9e8acbf69c2414f23bdf4d25",
+    "runs/questa-engine-lvmpau4i/compile.log": "fda81c79d08a34341a94425ab2bcdc37e2c9b5427465e2f2883d54b1d2bd8495",
+    "runs/questa-engine-lvmpau4i/reference_top.v": "72ba88e2532725dd6e7f05ee18c454d8eacc262cbc71a0e1471d9b8e09d7473a",
+    "runs/questa-engine-lvmpau4i/result.json": "3b5844404f73207796e297af2aa3955772d319e0014b867b5017e5a76a59e2d1",
+    "runs/questa-engine-lvmpau4i/simulate.log": "e9de9ac482d16e9771cec523122d6a3f76e8daa9e89355f1f0da3be971a5e6bb",
+    "runs/questa-engine-lvmpau4i/vlib.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/questa-engine-lvmpau4i/vlog-version.log": "8868c07cc949702f376d243197dfa04b862698b088b0338ece941d297f79ef07",
+    "runs/questa-engine-lvmpau4i/vsim-version.log": "fefc962a72e3bba40c55047fbcac476e02fa075ee031f8a3f9dc0d603c8adcf2",
+    "runs/engine-only-synth-bef20kdq/abc-version.log": "2d1464749629b8a9f5ffd2a39da2d51ce09ae7ff75dab48089f0f0acfaea45d4",
+    "runs/engine-only-synth-bef20kdq/area_probe.v": "eb9b676b4c0eae72fca21452d59bac5d0131d3e1978fbfa202d8495775449ae5",
+    "runs/engine-only-synth-bef20kdq/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+    "runs/engine-only-synth-bef20kdq/engine-only-generic.json": "d14ef022532be93ffac274661f411883adee394a05208fee356dbbe8b7bb58b3",
+    "runs/engine-only-synth-bef20kdq/engine-only-mapped.json": "f08f1ae052278d6e07fe1780fa5f58fda4f98d73abe7482ff7995b22ff4ab8ac",
+    "runs/engine-only-synth-bef20kdq/engine-only-sta.log": "28fc9b06aa34d5fad3dbfa2950cfa067986d81095dc76201b7e5c6176910ef27",
+    "runs/engine-only-synth-bef20kdq/engine-only-synth.log": "8d7cc6620989cec2d2ad5400b1df2b61363a543a1a9b65e6b643fff653d2f683",
+    "runs/engine-only-synth-bef20kdq/engine-only-wrapper.v": "eb9b676b4c0eae72fca21452d59bac5d0131d3e1978fbfa202d8495775449ae5",
+    "runs/engine-only-synth-bef20kdq/engine-only.tcl": "43730db19001f60275e90e2da0769e48a6cb05955d421f025a94d7de578e5366",
+    "runs/engine-only-synth-bef20kdq/engine-only.v": "86b759844ae794e5bd3c7aa5d58ddfd76bd032e59340645a7dff6ef0a117e00c",
+    "runs/engine-only-synth-bef20kdq/engine-only.ys": "dec7cc3ac33b5677963b45e88d7fbabc46ae42f24acf7cd85a6e04aaf973c43d",
+    "runs/engine-only-synth-bef20kdq/engine-production-sdc.log": "700030ba5a3ffd31370b44b1fba4dad7ede1405d19f410bb540a1ae3e162a307",
+    "runs/engine-only-synth-bef20kdq/engine-production-sdc.tcl": "c988822382d5effe2be61a2ded2ec0797a0378e6dec182c3b46c50c7c9f51bba",
+    "runs/engine-only-synth-bef20kdq/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "runs/engine-only-synth-bef20kdq/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+    "runs/engine-only-synth-bef20kdq/protocol_emulator.v": "2f9d023a7d38aa9a8b0c9d24bc3a4f0d5cd152535823c4a841cefa04b6c34f98",
+    "runs/engine-only-synth-bef20kdq/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "runs/engine-only-synth-bef20kdq/reference-full-generic.json": "86dd07b020680912113026f35902a2b1f708dba22d2cbfc010284da3edef12e0",
+    "runs/engine-only-synth-bef20kdq/reference-full-mapped.json": "abef352f51ae5e0230ad2b5600a09dde8a050c3e463ea4fae5479de42a57e0cc",
+    "runs/engine-only-synth-bef20kdq/reference-full-sta.log": "96f2eac2fd319f40360f09793cb9553009f40749b4c4a4bae02567b581fc15e4",
+    "runs/engine-only-synth-bef20kdq/reference-full-synth.log": "3d44436b37d953ccf14d5547073131c6a3f10f8bd6c19f6b7a5ac639be2f465d",
+    "runs/engine-only-synth-bef20kdq/reference-full-wrapper.v": "f0019f055e789d46c2dfcc8af876992afd367a776b3a387268337a848fff18e1",
+    "runs/engine-only-synth-bef20kdq/reference-full.tcl": "1375161c30a17cf7791bb3383d46d9e93ed686ea0a84aacb43ffd02160fb5177",
+    "runs/engine-only-synth-bef20kdq/reference-full.v": "a0be84e3902c2341aa7b9659a90f677e37101599ab182e3b3b46f78a8d9e7836",
+    "runs/engine-only-synth-bef20kdq/reference-full.ys": "d83065f9b87abe2e55fefb089d2c86eccab3fe978689cdabb160f733f1cce6ab",
+    "runs/engine-only-synth-bef20kdq/reference_top.v": "b7f315248bd407c79cc563d355c2afb346aeaf0495ee0e3aab5ebbccea6c1059",
+    "runs/engine-only-synth-bef20kdq/result.json": "098194db37456f1bc0199ffe5175b3ab7769df76c76f4b8b8434d866390944ea",
+    "runs/engine-only-synth-bef20kdq/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "runs/engine-only-synth-bef20kdq/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "runs/engine-only-synth-bef20kdq/sta-version.log": "8a4d165e93729e579c12f73ceb42127673c62db24e8be7d4c5dcbf6c0f08266e",
+    "runs/engine-only-synth-bef20kdq/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "runs/engine-only-synth-bef20kdq/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "runs/engine-only-synth-bef20kdq/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "runs/engine-only-synth-bef20kdq/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "runs/engine-only-synth-bef20kdq/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "runs/engine-only-synth-bef20kdq/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "runs/engine-only-synth-bef20kdq/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "runs/engine-only-synth-bef20kdq/yosys-version.log": "14022961a7564dcc908f30f8b52cc1289449e8f25a95ed5c2d2afb88c4bde4fa"
+  }
+}

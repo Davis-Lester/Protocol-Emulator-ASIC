@@ -2375,3 +2375,32 @@ Local owns reset/mode contract, engine constraints, model/reference checks,
 and same-baseline synthesis/STA. Server physical EDA ownership is unchanged.
 No GDS or KV260 is authorized; this branch is excluded from automatic GDS
 push triggers. The user has not requested push or integration.
+
+## Engine-only candidate locally verified
+
+Implementation 7340685 on codex/engine-only retains all engine operations,
+SPI/reset pipeline and program stores, and removes production USB/RMII mode
+routing. ui[7:3] are ignored and uo[7:5] zero; unsupported mode commands are
+rejected. References remain byte-identical at qualified e907eeb and in the
+retained dedicated RTL/test files. The production manifest now has five
+modules. New engine_io.sdc removes PHY budgets/mode-net exceptions, with
+explicit 2 ns max/0 ns min I/O budgets at the unchanged 20 ns target.
+
+Model comparison passes 4,113,965 edges. Retained full pin suite passes both
+CRC16 images (383/1055 reply bytes), and frozen full-top engine-mode output
+comparison matches 3,995,056 cycles with ignored inputs toggling. Reset/strap
+and unsupported-command checks pass. All 137 software/reference tests pass,
+Icarus production-profile compile passes, Verilator ASIC-top lint is clean,
+and five constraint guards plus actual mapped-netlist SDC loading pass.
+The obsolete mode-selection test was updated to the new contract after an
+initial expected mismatch. Tests/EDA source hashes and logs are reviewed.
+
+Matched actual-top mapping area falls 498854.3490 to 235849.8114 um2, -52.7217%.
+Register bits fall 5770 to 2652. Ideal 20 ns setup slack is -28.9330 versus
+-4.8791 ns: both fail in this unbuffered typical-corner estimate. No routed
+closure, Fmax or fit claim follows. ENGINE_ONLY.md and ENGINE_ONLY_RESULTS.json
+record sources, tools, methods, constraints, inspected results and limits.
+25 engine/CRC GL shards remain; dedicated traffic shards are reference-only.
+Automatic GDS push excludes this branch. Local owns this architecture study;
+server physical EDA ownership is unchanged. No push, merge, GDS, Vivado or
+KV260 execution occurred. AI assistance and reference preservation are recorded.
