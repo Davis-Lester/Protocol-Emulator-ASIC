@@ -4,7 +4,7 @@ task packed_caps;
     begin
         select_host;
         exchange(8'h0c,0); exchange(0,0);
-        exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,15);
+        exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,31);
         release_host;
     end
 endtask

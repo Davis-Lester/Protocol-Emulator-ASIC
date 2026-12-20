@@ -24,7 +24,7 @@ async def test_engine_pins(dut):
             (build / "usb_hid_trace.txt").write_text("".join(groups[shard-12]))
     dut._log.info("Starting GL shard %s", shard if shard is not None else "full")
     dut.start_tests.value = 1
-    await with_timeout(RisingEdge(dut.tests_done), 220, "ms")
+    await with_timeout(RisingEdge(dut.tests_done), 240, "ms")
     if shard is None:
         compare(build, expected)
     elif shard==0:

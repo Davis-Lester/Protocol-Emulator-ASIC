@@ -108,3 +108,14 @@ XOR_RX_IMM, BR_TX_RX, RX_OR, RX_OR_IDLE and RX_DISCARD require packet
 capability bit 2 in addition to packed/autonomous RX. The loader checks
 capabilities before modifying a device and accepts packet_timeout=3000.
 See [the instruction and host contract](../docs/PACKET_RTL.md).
+
+## Autonomous TX (opt-in capability bit 4)
+
+ISA-v2 TX_PUT, TX_RX, TX_IMM and TX_DRAIN require autonomous TX capability.
+The public assembler/disassembler supports the E...6A encoding. The serial
+loader checks capability before modifying state. Use tools.tx_ops.configuration
+and configure to stage/commit the versioned record while stopped; disable
+and status wrap commands 0x16/0x17. The legacy four-byte FIFO and autonomous
+queue have distinct ownership. See docs/AUTONOMOUS_TX_RTL.md for commands,
+backpressure, drain and STOP/reset rules. Production default-off hardware
+rejects the feature. Host tests use simulated transports only.

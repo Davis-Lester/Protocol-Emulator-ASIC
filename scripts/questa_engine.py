@@ -17,21 +17,23 @@ from pulse_reference import compare, prepare
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bin", type=Path, help="Questa executable directory (otherwise use PATH)")
+    parser.add_argument("--shard", type=int, choices=[*range(11),*range(20,26),*range(30,38)],
+                        help="Run one gate-interface shard against behavioral RTL (not gate-level verification)")
+    parser.add_argument("--compare-reference", action="store_true", help="Compare engine pins with frozen full top in mode zero")
     args = parser.parse_args()
     runs = ROOT / "runs"
     runs.mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="questa-engine-", dir=runs))
     print(f"Run directory: {directory}", flush=True)
     rtl = [ROOT / "src" / name for name in (
-        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "timed_rx.v",
-        "usb_hid_device.v", "usb_ls_device.v", "usb_ls_rx.v", "usb_ls_tx.v", "usb_report_spi.v",
-        "rmii_mac.v", "rmii_packet_spi.v",
+        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "autonomous_tx.v", "timed_rx.v",
     )]
     inputs = rtl + [ROOT / name for name in ("test/tb.v", "test/engine_checks.vh",
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
                     "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "programs/autonomous_uart_reply.asm", "model/engine.py",
                     "tools/assembler.py", "scripts/questa_engine.py", "test/spi_controller_checks.vh")]
-    inputs.append(ROOT / "experiments/variable_packet/byte_spi_tb.sv")
+    inputs.extend(ROOT / name for name in ("experiments/variable_packet/byte_spi_tb.sv",
+                  "experiments/autonomous_tx/tx_spi_tb.sv", "experiments/autonomous_tx/crc16_reply.asm"))
     inputs.extend(ROOT / "programs" / f"spi_mode{mode}.asm" for mode in range(4))
     inputs.extend(ROOT / path for path in ("programs/i2c.asm.in", "programs/i2c_receive.asm.in", "tools/i2c.py",
                                             "programs/serial_command_reply.asm", "test/packed_serial_checks.vh", "tools/isa_v2.py",
@@ -68,19 +70,42 @@ def main():
 
     try:
         build = directory / "sim_build"
+        if args.compare_reference:
+            baseline=subprocess.check_output(["git","show","e907eeb:src/protocol_emulator.v"],cwd=ROOT).decode().replace("module tt_um_davis_lester_protocol_emulator", "module reference_full_top",1)
+            (directory/"reference_top.v").write_text(baseline,encoding="utf-8")
+            rtl.extend(ROOT/"src"/n for n in ("usb_hid_device.v","usb_ls_device.v","usb_ls_rx.v","usb_ls_tx.v","usb_report_spi.v","rmii_mac.v","rmii_packet_spi.v"))
+            rtl.append(directory/"reference_top.v")
         expected = prepare(build)
+        if args.shard is not None and 12 <= args.shard <= 16:
+            groups=[]
+            for line in (build / "usb_hid_trace.txt").read_text().splitlines(True):
+                if int(line.split()[0],16) & (1<<24): groups.append([])
+                groups[-1].append(line)
+            assert len(groups)==5
+            (build / "usb_hid_trace.txt").write_text("".join(groups[args.shard-12]))
+        record["shard"] = args.shard
+        definitions = [] if args.shard is None else ["+define+GL_TEST",f"+define+GL_SHARD={args.shard}"]
         for tool in ("vlog", "vsim"):
             record[tool] = run(tool, ["-version"], tool + "-version.log").strip()
         run("vlib", ["work"], "vlib.log")
-        run("vlog", ["-sv", "+define+QUESTA_STANDALONE", "+incdir+" + str(ROOT / "test"), "+incdir+" + str(ROOT / "experiments/variable_packet"),
+        run("vlog", ["-sv", "+define+QUESTA_STANDALONE", *(["+define+ENGINE_ONLY_EQUIV"] if args.compare_reference else []), *definitions, "+incdir+" + str(ROOT / "test"), "+incdir+" + str(ROOT / "experiments/variable_packet"), "+incdir+" + str(ROOT / "experiments/autonomous_tx"),
                      *rtl, ROOT / "test/tb.v"], "compile.log")
         output = run("vsim", ["-c", "-onfinish", "stop", "work.tb", "-do",
-                     "onerror {quit -code 1}; run 220 ms; quit -code 0"], "simulate.log")
-        if "ENGINE PIN CHECKS PASSED" not in output or "ENGINE FAIL:" in output:
+                     "onerror {quit -code 1}; run 240 ms; quit -code 0"], "simulate.log")
+        marker = "ENGINE PIN CHECKS PASSED" if args.shard is None else f"GL SHARD {args.shard} PASSED"
+        if marker not in output or "ENGINE FAIL:" in output or "** Fatal" in output or "** Error" in output:
             raise RuntimeError(f"Pin checks did not pass. See {directory / 'simulate.log'}")
-        compare(build, expected)
+        if args.compare_reference and "PASS frozen full-top engine reference:" not in output:
+            raise RuntimeError("Missing frozen reference comparison")
+        if args.shard is None:
+            if "1055 checked reply bytes" not in output or "383 checked reply bytes" not in output:
+                raise RuntimeError("Missing legacy/autonomous CRC16 independent reply checks")
+            compare(build, expected)
+        elif args.shard == 0: compare(build, expected, ("pulse","uart","fifo"))
+        elif args.shard == 3: compare(build, expected, ("jtag",))
+        elif args.shard == 6: compare(build, expected, ("swd",))
         record["result"] = "PASS"
-        print("PASS: host SPI, pulse, UART TX/RX, SPI modes 0-3, I2C at both rates, JTAG, PS/2, SWD, SWJ, USB HID and Ethernet RMII")
+        print("PASS: full RTL pin regression" if args.shard is None else f"PASS: behavioral RTL gate-interface shard {args.shard}")
     except (OSError, RuntimeError, ValueError, AssertionError) as exc:
         record["error"] = str(exc)
         print(f"FAIL: {exc}", file=sys.stderr)

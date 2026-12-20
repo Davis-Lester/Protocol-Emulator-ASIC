@@ -124,9 +124,9 @@ module byte_spi_tb;
         $readmemh("crc16.hex",image);
 `endif
         clocks(3);ena=1;clocks(4);rst_n=1;clocks(8);
-        host(12,0,0,4,64'h0002010f);
+        host(12,0,0,4,64'h0002011f);
         host(13,4,32'h000a0040,2,0);host(18,2,3000,2,0);
-        host(12,0,0,4,64'h0002020f);
+        host(12,0,0,4,64'h0002021f);
         host(2,1,59,2,0);
         for(i=0;i<59;i++)host(3,3,{8'd0,image[i]},2,0);
         host(4,0,0,2,0);host(17,1,1,2,0);host(14,3,32'h00aef5,2,0);
@@ -169,7 +169,7 @@ module byte_spi_tb;
         offer(16);clocks(25);monitor=0;ena=0;clocks(4);
         if(uio_oe!=0)$fatal(1,"deselection pin release");
         ena=1;rst_n=0;clocks(4);rst_n=1;clocks(8);
-        host(12,0,0,4,64'h0002010f);host(6,0,0,2,64'h0300);
+        host(12,0,0,4,64'h0002011f);host(6,0,0,2,64'h0300);
 `ifdef GL_SHARD
         end
 `endif

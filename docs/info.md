@@ -1,3 +1,12 @@
+## Engine-only profile
+
+This branch implements only the programmable engine. ui[7:3] are reserved
+and ignored; uo[7:5] are reserved zero. All uio pins belong to loaded engine
+programs. No USB or Ethernet mode can be selected; their SPI opcodes return
+BAD_COMMAND. Dedicated USB/Ethernet documentation below is retained as
+reference for qualified full-chip revision e907eeb and does not describe
+this product. See [the engine-only review](ENGINE_ONLY.md).
+
 ## How it works
 
 The pulse engine stores up to 64 instructions of 24 bits each. The host loads

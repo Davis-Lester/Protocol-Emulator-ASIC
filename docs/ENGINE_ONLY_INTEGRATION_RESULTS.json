@@ -1,0 +1,286 @@
+{
+  "result": "PASS local integration checks; remote draft/CI pending user push",
+  "branch": "codex/engine-only-integration",
+  "main_reviewed": "6f9e9bb88f3c087f80226041201e6161d50ecaa0",
+  "open_prs": [],
+  "pr12_status": "closed and merged",
+  "integration_test_commit": "0301b383384957d1fe1c8aec6764715e69539a63",
+  "qualified_physical_source": "37d02fbd22eed99681529634e76d43ebba8ed630",
+  "qualified_run_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50574000258",
+  "qualified_netlist_sha256": "b2b2ffe8623c9a6674ce6637b277141ed922fca78d7c7d4d05017526c15756d8",
+  "physical_and_functional_inputs_unchanged": true,
+  "model_rtl": {
+    "result": "PASS",
+    "cycles": 4113965,
+    "negative_control": "PASS: deliberate expected-output mutation rejected",
+    "record": "runs/autonomous-tx-rtl-6i15py7x/result.json",
+    "commands": [
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "verilator-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "compiler-version.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "tx_rtl_tb",
+          "--Mdir",
+          "obj_tx_rtl_tb",
+          "-Wno-fatal",
+          "baseline_core.v",
+          "../../src/protocol_core.v",
+          "../../src/timed_rx.v",
+          "../../src/autonomous_tx.v",
+          "../../experiments/autonomous_tx/tx_rtl_tb.sv"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-elaborate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Iobj_tx_rtl_tb",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__1.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb__ConstPool_0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\obj_tx_rtl_tb\\Vtx_rtl_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "tx_rtl_tb-build.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\tx_rtl_tb.exe"
+        ],
+        "exit_code": 0,
+        "log": "model-simulate.log",
+        "expected_failure": false
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\tx_rtl_tb.exe",
+          "+VECTORS=negative.txt"
+        ],
+        "exit_code": 3221226505,
+        "log": "negative-control.log",
+        "expected_failure": true
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-6i15py7x\\tx_rtl_tb.exe",
+          "+VECTORS=C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\tx-rtl\\burst-vectors.txt"
+        ],
+        "exit_code": 0,
+        "log": "burst-model-simulate.log",
+        "expected_failure": false
+      }
+    ],
+    "tool": "Verilator 5.026"
+  },
+  "pin_reference": {
+    "result": "PASS",
+    "frozen_reference_cycles": 3995056,
+    "legacy_crc_reply_bytes": 383,
+    "autonomous_crc_reply_bytes": 1055,
+    "record": "runs/questa-engine-31om_twd/result.json",
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "log": "vlog-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "log": "vsim-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "log": "vlib.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+QUESTA_STANDALONE",
+          "+define+ENGINE_ONLY_EQUIV",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\experiments\\variable_packet",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\experiments\\autonomous_tx",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\protocol_core.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\autonomous_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\timed_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\runs\\questa-engine-31om_twd\\reference_top.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\engine-only-integration\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "log": "compile.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 240 ms; quit -code 0"
+        ],
+        "log": "simulate.log",
+        "exit_code": 0
+      }
+    ],
+    "vlog": "Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023",
+    "vsim": "Questa Intel Starter FPGA Edition-64 vsim 2023.3 Simulator 2023.07 Jul 17 2023"
+  },
+  "software": {
+    "result": "PASS",
+    "tests": 137,
+    "command": "python -B scripts/workflow.py test-model",
+    "exit_code": 0,
+    "log": "runs/software-tests.log"
+  },
+  "constraints": {
+    "result": "PASS",
+    "guards": 5,
+    "command": "tclsh verification/test_engine_constraints.tcl",
+    "exit_code": 0,
+    "log": "runs/constraint-guards.log"
+  },
+  "infrastructure": {
+    "result": "PASS infrastructure only",
+    "command": "python -B scripts/workflow.py check",
+    "exit_code": 0,
+    "log": "runs/infrastructure.log"
+  },
+  "additional_checks": [
+    {
+      "command": [
+        "C:/msys64/ucrt64/share/verilator/bin/verilator_bin.exe",
+        "--lint-only",
+        "--timing",
+        "-Wno-DECLFILENAME",
+        "-Werror-LATCH",
+        "-Werror-MULTIDRIVEN",
+        "--top-module",
+        "tt_um_davis_lester_protocol_emulator",
+        "src/protocol_emulator.v",
+        "src/protocol_spi.v",
+        "src/protocol_core.v",
+        "src/autonomous_tx.v",
+        "src/timed_rx.v"
+      ],
+      "exit_code": 0,
+      "log": "runs/integration-check-0.log"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "37d02fbd22eed99681529634e76d43ebba8ed630",
+        "--",
+        "src",
+        "info.yaml",
+        "test",
+        "tools",
+        "model",
+        "experiments"
+      ],
+      "exit_code": 0,
+      "log": "runs/integration-check-1.log"
+    },
+    {
+      "command": [
+        "python",
+        "-B",
+        "scripts/workflow.py",
+        "demo"
+      ],
+      "exit_code": 0,
+      "log": "runs/integration-check-2.log"
+    }
+  ],
+  "artifact_guard": {
+    "result": "PASS",
+    "command": "python -B scripts/check_gl_artifact.py runs/qualified-artifact",
+    "exit_code": 0,
+    "log": "runs/artifact-reuse.log"
+  },
+  "workflow_triggers": "PASS YAML/trigger assertions: integration push GDS excluded, main/manual preserved, FPGA push unchanged disabled",
+  "notes": [
+    "Initial vector path omitted repository directory; corrected before accepted run.",
+    "Native lint required explicit verilator_bin.exe and VERILATOR_ROOT; accepted run passes without warnings.",
+    "Fresh actionlint was not available in Windows PATH or checked WSL locations; workflow trigger assertions and infrastructure checks passed.",
+    "No new GDS/GL mapped/FPGA/KV260 execution; historical exact-source GDS/25 GL qualification retained.",
+    "No remote push, PR publication or merge performed."
+  ],
+  "logs_sha256": {
+    "runs/software-tests.log": "70ce950d04851c94dc47f68402e0e992de0d244595c41c2e51b193a8fa665a14",
+    "runs/constraint-guards.log": "98090595e2617890342739ed20ade93d581670fa152fffffe39b65f216df1956",
+    "runs/infrastructure.log": "582711bd021104ca31c7536e78230179a4f3c7cad07e64f795f69280fa51d00c",
+    "runs/artifact-reuse.log": "68eac47cc4d5553f1e567867a6100b9c7d69ef5c935aa533abfac8dae2ea47af",
+    "runs/integration-check-0.log": "7c5f03d2e5d36fc57d1f23cbfdce8ced2462156025057c76568655250a79908f",
+    "runs/integration-check-1.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/integration-check-2.log": "d26555bbf6bd7ffcd67aeda550d77f177f63bbf504e405171b0c92cc7c5311df",
+    "runs/questa-engine-31om_twd/result.json": "d8e6370a630cb8eaac431025adb1bad574e6b36a3a9ff1213459b3b6fd11f6d5",
+    "runs/questa-engine-31om_twd/compile.log": "1a5e046601446fbae129a6c23f23ff37c4d28e212189ed8ec04ca35d72f5d765",
+    "runs/questa-engine-31om_twd/simulate.log": "c79198e57b4172350a5dbc1b3b548a669ba2f0086190805ceb471220eb7a75db",
+    "runs/autonomous-tx-rtl-6i15py7x/result.json": "05aedbffedb0fc7fc858ff0a6f86272fe5506b5bbfa71aefc5ba4d856916fad2"
+  }
+}

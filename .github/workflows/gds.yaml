@@ -2,7 +2,7 @@ name: gds
 
 on:
   push:
-    branches-ignore: [codex/gl-shards, codex/byte-crc-integration]
+    branches-ignore: [codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
   workflow_dispatch:
 
 jobs:
@@ -18,6 +18,9 @@ jobs:
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
           pdk: ihp-sg13cmos5l # or ihp-sg13g2
+
+      - name: Require zero final routed antenna violations
+        run: python3 scripts/check_antenna.py runs/wokwi/final/metrics.csv
 
   fanout:
     needs: gds

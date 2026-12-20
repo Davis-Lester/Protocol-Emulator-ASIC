@@ -19,7 +19,7 @@
   "EXTRA_EXCLUDED_CELLS": ["sg13cmos5l_IO*"],
 
   "//": "CLOCK_PERIOD - Increase this in case you are getting setup time violations.",
-  "//": "RMII feasibility run with a 50 MHz reference clock and all three modes timed.",
+  "//": "Engine-only comparison retains the qualified full design 50 MHz target.",
   "CLOCK_PERIOD": 20,
 
   "//": "The routed CMOS5L clock buffers have a fanout limit of eight.",
@@ -35,13 +35,13 @@
   "//": "Rebuild synthesized buffer trees during placement repair for the USB fanout branch.",
   "DESIGN_REPAIR_REMOVE_BUFFERS": true,
 
-  "//": "The RX layout has a 685 um one-sink route with a slow-corner slew violation.",
-  "//": "Repair long wires with global-route parasitics before detailed routing.",
+  "//": "The last routed candidate has 3.019 ns slew against a 2.507 ns limit.",
+  "//": "Reserve additional wire/slew headroom before detailed routing.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "//": "Repair routed-estimate timing after design repair and before detailed routing.",
   "RUN_POST_GRT_RESIZER_TIMING": true,
-  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 400,
-  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 20,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 200,
+  "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 40,
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],
 
   "//": "Hold slack margin - Increase them in case you are getting hold violations.",
@@ -49,9 +49,14 @@
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15,
   "//": "Reserve setup slack before detailed-route parasitic and placement changes.",
-  "GRT_RESIZER_SETUP_SLACK_MARGIN": 0.5,
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.5,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
+  "//": "Detail routing exhausted three antenna repair passes with one M2 violation.",
+  "DRT_ANTENNA_REPAIR_ITERS": 8,
+  "DRT_ANTENNA_REPAIR_MARGIN": 25,
+  "GRT_ANTENNA_REPAIR_MARGIN": 20,
+
   "RUN_LINTER": 1,
   "LINTER_INCLUDE_PDK_MODELS": 1,
 

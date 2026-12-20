@@ -11,9 +11,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v timed_rx.v \
-                  usb_hid_device.v usb_ls_device.v usb_ls_rx.v usb_ls_tx.v usb_report_spi.v \
-                  rmii_mac.v rmii_packet_spi.v
+PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v autonomous_tx.v timed_rx.v
 
 ifneq ($(GATES),yes)
 
@@ -43,7 +41,7 @@ VERILOG_SOURCES += $(PWD)/gate_level_netlist.v
 endif
 
 # Allow sharing configuration between design and testbench via `include`:
-COMPILE_ARGS 		+= -I$(SRC_DIR) -I$(PWD) -I$(PWD)/../experiments/variable_packet
+COMPILE_ARGS 		+= -I$(SRC_DIR) -I$(PWD) -I$(PWD)/../experiments/variable_packet -I$(PWD)/../experiments/autonomous_tx
 
 # Include the testbench sources:
 VERILOG_SOURCES += $(PWD)/tb.v

@@ -2076,3 +2076,419 @@ BYTE_CRC_INTEGRATION_PR.md is the prepared draft PR body. A remote draft
 cannot exist until the user publishes the integration branch. No push,
 merge to main or remote PR creation is claimed. AI assistance performed
 integration, conflict review, local verification and documentation.
+
+## Simultaneous RX/TX software-model study
+
+Local Codex owns codex/duplex-model in a separate attached worktree based on
+merged main 6f9e9bb. Production RTL, assembler, constraints and FPGA sources
+are unchanged. No RTL, synthesis, GDS or KV260 run is part of this task.
+
+The actual 59-word cycle program with the current two-byte RX FIFO returns
+3/8 back-to-back maximum-length packet replies. RX depth 24 absorbs eight
+but returns only 30/32 for a longer burst. Its measured service demand is
+36,890 cycles/packet versus 36,540 wire cycles, so finite buffering cannot
+sustain full nominal line rate indefinitely. A private model-only queued
+TX path with RX depth 2 and TX depth 32 returns all 32; depth 18 is the
+smallest tested passing TX queue in the eight-packet maximum-length burst.
+The independent UART/CRC oracle checks output integrity/order. A one-word
+enqueue would permit removing the shared serializer, estimating 50 program
+words versus 59 today; no new binary encoding or hardware is implemented.
+
+All 122 software/model tests pass. Receiver sampling/overrun behavior is
+calibrated against the unchanged cycle model, with five new queue/decoder
+boundary tests. The study also measures payload mixes, baud/phase variation,
+pacing and inter-byte-gap sensitivity. Host SPI service is zero during all
+runs; host CPU/OS time and scheduling proposals are unmeasured. Queued TX
+is RUN-only, without a verified reset/STOP/pin ownership lifecycle, so this
+is architecture evidence rather than implementation qualification.
+
+DUPLEX_MODEL_STUDY.md and DUPLEX_MODEL_RESULTS.json contain source hashes,
+commands, measurements, capacity/state estimates and limits. The recommended
+next step is a software specification/encoding experiment for configurable
+autonomous TX plus core enqueue, including ownership/backpressure and
+STOP/reset/abort contracts before RTL. A second context and cooperative
+scheduler remain alternatives requiring separate proofs. AI assistance
+implemented the private models/tests, analyzed results and wrote the review.
+Server execution ownership is unchanged. Nothing was pushed remotely.
+
+## Encoded configurable autonomous TX proposal
+
+Local Codex owns isolated codex/autonomous-tx-model based on duplex-study
+420e3b2. Private E...6A operations TX_PUT, TX_RX, TX_IMM and TX_DRAIN have
+validated encodings, reserved-bit rejection and old-decoder rejection.
+A versioned ten-byte configuration covers pin, engine/host producer, data
+width, parity, bit order, idle polarity, stop bits, integer period, gap and
+wait timeout. There is no allocated production host command or RTL support.
+
+The model defines exclusive pin/queue ownership, atomic host bursts, byte
+snapshots, pre-edge dequeue/no empty bypass, full-queue stall, timeout and
+explicit drain. STOP/HALT/fault abort and release TX; reset/deselection also
+clear configuration. Config survives STOP/CLEAR for restart. Tests verify
+abort priority at framing phases, full replacement, host ownership, framing
+modes and legacy behavior when unconfigured.
+
+The real encoded CRC16 image is 45 words /135 bytes, leaving 19 words free,
+SHA256 845694e93b707ac355e4e4d2c209e5caa14ffce95f7ba861bd8f97f543fe64f5.
+It passes 39 packet workloads, including all lengths, 32 maximum-length
+packets (672 reply bytes, RX peak 1, TX peak 20), mixed traffic, corruption,
+framing/truncation recovery and an independent bad-delimiter negative
+control. Ten new contract tests and the complete 132-test software suite
+pass. All 4,096 escape operand patterns and 96 framing combinations were
+checked. This is software verification, without hardware timing/area proof.
+
+AUTONOMOUS_TX_SPEC.md and AUTONOMOUS_TX_MODEL_RESULTS.json contain the exact
+contract, commands, input/artifact hashes and limits. The production
+assembler/model/RTL, FPGA files and constraints are unchanged. No RTL,
+synthesis, GDS, Vivado or KV260 execution and no remote push occurred.
+The next implementation requires production host/capability integration,
+RTL equivalence and measured area/timing before physical/board execution.
+AI assistance implemented and reviewed the private spec, model, encoding,
+tests and report. Server execution ownership remains unchanged.
+
+## Autonomous TX RTL and byte enqueue implementation
+
+Local Codex owns isolated codex/autonomous-tx-rtl based on 26c620e. The
+ENABLE_AUTONOMOUS_TX parameter is opt-in (default zero). A dedicated 32-byte
+snapshot FIFO/frame engine implements configurable framing, exclusive
+producer/pin ownership, stalls/timeouts/drain, STOP/HALT/fault abort and pin
+release. Reset/deselection also clear configuration. Public v2 tools support
+E...6A and capability-aware preflight. Atomic host configuration uses
+0x13/14/15, with disable/status at 0x16/17, retaining four-byte SPI payloads.
+
+The reference model and 45-word /135-byte program are unchanged. Verification
+passes 3,767,611 per-edge packet/control comparisons plus 346,354 host-burst
+comparisons, with disabled RTL matching the frozen pre-change core over both.
+The mismatch negative control is rejected. Independent top-level SPI/UART
+loads the 45-word image and checks 383 reply bytes, rollback, partial-frame,
+ownership, STOP/restart and deselection behavior. Default full RTL regression
+passes, zero compile/simulation errors/warnings. All 135 software tests pass,
+Icarus 13 compilation passes, and infrastructure/diff checks pass. Five lint
+parameter-width notices are inherited from the baseline, confirmed by lint
+of that frozen source. Full logs and failed setup trials remain ignored.
+
+AUTONOMOUS_TX_RTL.md and AUTONOMOUS_TX_RTL_RESULTS.json record commands,
+tools, hashes and limits. No synthesis, GDS, Vivado, FPGA fixture or KV260
+execution occurred. Older physical/board evidence does not qualify this
+new feature. Independent review and measured synthesis cost/timing precede
+any physical execution. Nothing was pushed. AI assistance implemented and
+reviewed RTL/tools/tests and this handoff. Server EDA ownership is unchanged.
+
+## Autonomous TX synthesis comparison
+
+Local Codex owns isolated codex/autonomous-tx-synthesis from verified RTL
+a2c4ee7, under the user's explicit authorization for local synthesis/STA.
+Server ownership of physical EDA and OpenAccess workspaces is unchanged.
+Runner source commit 4b0b839 records the paired experiment. All production
+RTL and info.yaml match a2c4ee7 after CRLF/LF normalization; models, programs,
+FPGA files, production defaults and physical constraints are unchanged.
+
+Core enabled/disabled mapped area is 227923.6050 /184053.8322 um2, an increase
+of 23.8353%. Full-chip area is 500001.2010 /457325.2656 um2, +9.3316%.
+Both scopes add 454 register bits. At 20 ns, disabled/enabled worst setup
+slack is -2.5704 /-6.9564 ns for the core and -20.0211 /-28.1605 ns for the
+full chip. All four targets fail. Core worst paths launch at pc[0]; the new
+endpoint is serializer gap_left[0]. Full-chip worst paths launch at the
+unbuffered reset pipeline and end in USB idle_ticks[0]. Internal recovery
+failures remain visible. No routed frequency or fit is claimed.
+
+All eleven Yosys/ABC/OpenSTA commands exited zero. Mapping checks report
+zero problems and no generic/scan cells remain. Warnings and constant
+unconstrained endpoints were inspected. Tools are Yosys 0.33, ABC 1.01,
+OpenSTA 2.0.17, with the same CMOS5L typical library and constraints for each
+pair. This older pinned local library is comparison evidence; the selected
+official flow/corner models remain authoritative. Full logs and netlists are
+ignored under runs/tx-synth-qzrwccwp; reviewed hashes and measurements are in
+AUTONOMOUS_TX_SYNTH_RESULTS.json and AUTONOMOUS_TX_SYNTH.md.
+
+The area tradeoff supports a bounded isolated official-flow GDS trial to
+measure physical repair, timing and utilization, given the verified 45-word
+CRC16 program and sustained packet-stream benefit. Physical qualification
+and integration remain unresolved. No GDS, Vivado or KV260 execution occurred.
+Nothing was pushed. Infrastructure and diff checks pass separately from
+EDA results. AI assistance prepared/executed/reviewed this local experiment.
+
+## Autonomous TX isolated GDS preparation ownership
+
+Local Codex owns codex/autonomous-tx-gds from synthesis review b69d6b1.
+This candidate enables autonomous TX at the ASIC top, retaining default-off
+core instantiations. A modulo-eight serializer index makes its already
+consumed low three bits explicit for full-top lint. The model and program
+are unchanged. Local owns setup, RTL regression and review; the user will
+push and start the official GDS flow. Server EDA ownership is unchanged.
+New GL shards exercise the enabled feature using a fresh same-source GDS
+artifact, retaining all existing protocol shards. KV260 remains on hold.
+
+## Autonomous TX GDS candidate ready for user push
+
+The isolated codex/autonomous-tx-gds candidate enables TX at the ASIC top,
+with the core default still off. Implementation commit 3eb7c04 includes a
+lint-driven modulo-eight index cleanup and fresh-artifact GL integration.
+The 45-word program/model and physical constraints are unchanged. Full
+local regression checks 383 legacy and 1055 autonomous CRC16 reply bytes,
+including 32 consecutive maximum-length packets. Fresh model comparison
+passes 4,113,965 edges plus the negative control and disabled-core baseline.
+All eight new gate-interface shards pass on behavioral RTL; all 23 existing
+shards remain, with 31 fresh-netlist GL jobs pending after GDS.
+
+All 135 software tests, Icarus compilation/FIFO edges, four constraint guards,
+actionlint and infrastructure checks pass. Yosys generic synthesis without
+parameter overrides retains 5769 register bits and zero check problems.
+Two inherited full-top SYNCASYNCNET diagnostics remain; no new unused-index,
+latch or multiple-driver warning remains. This is not new physical/GL
+qualification. The earlier report omitted 927 synchronous-reset bits from
+both full-chip totals, corrected at 296edd8; area/timing and net +454 bits
+are unchanged.
+
+Official action/PDK metadata was inspected; the current action's LibreLane
+3.1.0rc1 PDK revision matches the existing strict artifact guard. Actual run
+identities must still be inspected. GDS uses a fresh run ID; old netlist
+fallbacks were removed. AUTONOMOUS_TX_GDS.md gives the explicit push command,
+acceptance criteria and artifact checklist. AUTONOMOUS_TX_GDS_SETUP_RESULTS.json
+records sources, tools, commands, inspected results and evidence hashes.
+Local owns preparation/review, the user will push/run, and server physical
+EDA ownership remains unchanged. No remote push/merge, GDS, Vivado or KV260
+execution occurred. KV260 remains on hold. AI contributions are documented.
+
+## Autonomous TX routed timing repair
+
+Local Codex owns isolated codex/autonomous-tx-timing from 3abbeca. Uploaded
+GDS evidence matches that source and shows slow setup -0.603064 ns on
+pc[5] to sender.left[4]; fast/typical setup and all hold corners pass.
+The repair retains immediate busy/count/pointer cancellation, but scrubs
+invalid timing/data state through a registered cancellation bit. It removes
+instruction abort from wide timer updates without changing public cycles.
+
+Verification passes 4,113,965 model/RTL cycles, the full pin regression
+(383 legacy plus 1055 autonomous CRC16 bytes), and 200,000 primitive cycles
+against frozen pre-repair RTL, including all serializer outputs and the
+cancelled-validity invariant. Latch/multiple-driver lint checks pass with
+two inherited reset notices. Infrastructure/diff checks pass. Tests and
+source/evidence hashes are in AUTONOMOUS_TX_TIMING_RESULTS.json; commands,
+reasoning and the push instruction are in AUTONOMOUS_TX_TIMING.md.
+
+The top stays enabled, with unchanged 8x4/20 ns/CMOS5L setup, all physical
+constraints and all 31 fresh-netlist GL shards. Actual routed improvement
+and physical qualification require the next official run; none was started.
+The user owns push/run, server EDA ownership is unchanged, and KV260 stays
+on hold. No remote push or merge occurred. AI contributions are documented.
+
+## Storage-write timing and shared-control slew repair
+
+Local Codex owns isolated codex/storage-write-timing from a3b1420. The second
+uploaded GDS archive matches that source: slow setup -1.808671 ns, worst
+pc[1] to byte_storage[4][5], and five slew violations on one shared NOR4
+control net/its four sinks (3.019 ns versus 2.507 ns). The TX timer repair
+preserved behavior but did not achieve physical closure.
+
+B_STORE now uses a parallel canonical-instruction admission predicate and
+sixteen local eight-bit write banks, bypassing the general priority fault
+result. Yosys SAT proves admission equals the old predicate for arbitrary
+instruction words and shared register cut points, serial enabled/disabled.
+No unsupported combinational cell was ignored. This is a combinational
+proof, not full sequential equivalence. Model comparison passes 4,113,965
+cycles and the full RTL pin suite passes (383 legacy and 1055 autonomous
+CRC16 bytes). ASIC-top latch/multiple-driver lint passes with one inherited
+RMII reset notice. Models, programs, ISA, cycle behavior and FIFO sizes are
+unchanged.
+
+Post-global-route repair uses 200 um maximum wire length, 40 percent slew
+margin and 2.5 ns setup slack reserve, versus 400/20/0.5 previously. The
+20 ns clock, real signoff limits, all-corner checks, hold margins and SDC
+exceptions remain unchanged. These are stricter repair targets; only the
+next official route can establish zero slew violations and timing closure.
+All 31 fresh-netlist GL shards remain. The user owns push/run and server
+physical EDA ownership remains unchanged. KV260 is on hold; no GDS, Vivado,
+remote push or merge was performed. AI assistance analyzed the archive,
+implemented/proved/verified the repair and documented the handoff.
+
+## TX FIFO timing/antenna and protocol-area review ownership
+
+Local Codex owns isolated codex/tx-fifo-timing from 668ad6f. The user has
+authorized the cycle-preserving TX FIFO repair, antenna repair preparation,
+local model/logic verification and assessment of USB/RMII usefulness/cost.
+Production USB/RMII remain present for this controlled GDS candidate.
+Experimental synthesis wrappers tie reset mode straps to measure removal
+alternatives, without changing production top RTL. The user owns push/run;
+server physical EDA ownership remains unchanged. KV260 stays on hold.
+
+## TX FIFO candidate verified; USB/RMII cost review complete
+
+The codex/tx-fifo-timing implementation at aede6bb replaces enqueue's general
+fault-decoder dependence with a proved equivalent local admission predicate,
+removes abort from invalidated RAM writes, and narrows byte mux selection.
+Model comparison passes 4,113,965 edges, the full pin suite passes 383 legacy
+and 1055 autonomous CRC16 bytes, and 200,000 primitive cycles pass with
+burst lengths through four. Enqueue SAT proof, 137 software tests, latch/
+multiple-driver lint, actionlint and infrastructure checks pass. One inherited
+RMII reset lint notice remains. TX_FIFO_TIMING_RESULTS.json records evidence.
+
+Detail-route antenna repair now requests 8 passes/25 percent ratio margin,
+global repair 20 percent. A final antenna-metric guard runs inside the GDS
+job before GL/precheck dependencies; all three counts must exist and be zero.
+The exact failed-route CSV is rejected. No signoff limit or clock was relaxed.
+Actual routed timing and antenna closure still require the new official run.
+All 31 GL shards and production USB/RMII remain. TX_FIFO_TIMING.md has the
+push command. No GDS, Vivado, KV260, remote push or merge occurred.
+
+Matched mode-cost probes map full/USB-only/RMII-only/engine-only at
+499052.9502 /315285.7176 /419354.5230 /235830.6468 um2. Removing both saves
+52.74%; Ethernet removal with USB retained saves 36.82%; USB removal with
+RMII retained saves 15.97%. All unbuffered 20 ns targets fail; alternate
+wrappers are cost evidence, not implemented silicon profiles. The failed
+full route has 74.44 percent utilization, with 31.84 percent of standard-cell
+area in timing-repair buffers. Recommend an engine-first silicon baseline
+and preserve dedicated modes as reference/optional variants, with a separate
+mode/SDC/verification implementation before physical evaluation. USB_RMII_COST_REVIEW.md
+and USB_RMII_COST_RESULTS.json contain methodology, benefits, costs and limits. Local Codex
+owns this repair/review; user owns push/run, server physical EDA ownership
+is unchanged, and KV260 remains on hold. AI contributions are documented.
+
+## TX FIFO physical and gate-level qualification reviewed
+
+Reviewed successful official run 50549411687 at e907eeb, LibreLane 3.1.0rc1,
+CMOS5L PDK e73adb4045731ddec21634146d536380057f6a26. Supplied archived
+tracked RTL/config/SDC match the commit after newline normalization. Routed
+netlist SHA256 eada67a60229190560b387c9d6d34fd42fce047a6f539b76f532e59495a3e601
+matches every one of the 31 GL artifact identity manifests.
+
+Fast/typical/slow setup slack is +4.152430 /+3.500890 /+1.244108 ns; hold
+slack +0.176452 /+0.386519 /+0.148209 ns. All inspected final violation
+metrics are zero, including antenna net/pin/route counts, slew, fanout,
+capacitance, Magic DRC and LVS. Precheck has ten passing cases and three
+empty KLayout DRC item reports. All 31 GL XML reports contain one passing
+case, with no errors/failures/skips. Standard-cell area is 898790 um2 and
+utilization 74.3925 percent. Physical closure passed; headroom remains tight.
+
+TX_FIFO_GDS_REVIEW_RESULTS.json records exact archive/netlist identities,
+corner slacks, final metrics and GL hashes. Precheck has no embedded source
+commit; its association follows the supplied successful-run bundle. Local
+Codex owns this review/handoff; server EDA ownership remains unchanged.
+No merge/push or new physical/board execution occurred. KV260 stays on hold.
+AI assistance parsed/checked supplied evidence and documented the result.
+
+## Engine-only architecture ownership
+
+Local Codex owns isolated codex/engine-only from 5111d6a. USB/RMII production
+references remain unchanged in src/ and qualified e907eeb; their instantiation
+and mode routing are removed from the new product top and source profiles.
+Local owns reset/mode contract, engine constraints, model/reference checks,
+and same-baseline synthesis/STA. Server physical EDA ownership is unchanged.
+No GDS or KV260 is authorized; this branch is excluded from automatic GDS
+push triggers. The user has not requested push or integration.
+
+## Engine-only candidate locally verified
+
+Implementation 7340685 on codex/engine-only retains all engine operations,
+SPI/reset pipeline and program stores, and removes production USB/RMII mode
+routing. ui[7:3] are ignored and uo[7:5] zero; unsupported mode commands are
+rejected. References remain byte-identical at qualified e907eeb and in the
+retained dedicated RTL/test files. The production manifest now has five
+modules. New engine_io.sdc removes PHY budgets/mode-net exceptions, with
+explicit 2 ns max/0 ns min I/O budgets at the unchanged 20 ns target.
+
+Model comparison passes 4,113,965 edges. Retained full pin suite passes both
+CRC16 images (383/1055 reply bytes), and frozen full-top engine-mode output
+comparison matches 3,995,056 cycles with ignored inputs toggling. Reset/strap
+and unsupported-command checks pass. All 137 software/reference tests pass,
+Icarus production-profile compile passes, Verilator ASIC-top lint is clean,
+and five constraint guards plus actual mapped-netlist SDC loading pass.
+The obsolete mode-selection test was updated to the new contract after an
+initial expected mismatch. Tests/EDA source hashes and logs are reviewed.
+
+Matched actual-top mapping area falls 498854.3490 to 235849.8114 um2, -52.7217%.
+Register bits fall 5770 to 2652. Ideal 20 ns setup slack is -28.9330 versus
+-4.8791 ns: both fail in this unbuffered typical-corner estimate. No routed
+closure, Fmax or fit claim follows. ENGINE_ONLY.md and ENGINE_ONLY_RESULTS.json
+record sources, tools, methods, constraints, inspected results and limits.
+25 engine/CRC GL shards remain; dedicated traffic shards are reference-only.
+Automatic GDS push excludes this branch. Local owns this architecture study;
+server physical EDA ownership is unchanged. No push, merge, GDS, Vivado or
+KV260 execution occurred. AI assistance and reference preservation are recorded.
+
+## Engine-only isolated GDS preparation
+
+Local Codex owns codex/engine-only-gds from 2a2ce8a. The user has authorized
+preparation for their isolated official GDS run; user owns push/run and server
+physical EDA ownership remains unchanged. RTL, five production modules,
+8x4/20 ns target, budgets, repair settings and all 25 GL shards are unchanged.
+
+Preparation caught the powered-netlist all_outputs count including supplies:
+26 versus the intended 24. The engine SDC now selects only uo_out*, uio_out*
+and uio_oe*. Negative guards and actual powered mapped-netlist STA loading
+pass after the correction, with no Error lines accepted. No signal timing
+limit or clock exception was relaxed. Prior 4,113,965 model edges and
+3,995,056 reference cycles were rebound by evidence/source identity after
+CRLF/LF normalization. All 25 GL-interface shards freshly pass on behavioral
+RTL; mapped GL remains pending. All 137 software tests, clean ASIC lint,
+workflow lint, five SDC guards and infrastructure/diff checks pass.
+
+The current official action metadata selects LibreLane 3.1.0rc1 with expected
+CMOS5L revision e73adb4045731ddec21634146d536380057f6a26; actual run identities
+must still be inspected. This branch triggers fresh GDS on push; the study
+branch remains excluded. Old full-chip artifact reuse is rejected. The
+antenna gate precedes dependent GL work. ENGINE_ONLY_GDS.md gives the push
+command and acceptance criteria; ENGINE_ONLY_GDS_SETUP_RESULTS.json records
+source/evidence identities and local checks. No push, merge, GDS, mapped GL,
+Vivado or KV260 execution occurred. AI contributions are documented.
+
+## Engine-only routed and GL qualification reviewed
+
+Local Codex reviewed official run 50574000258 at 37d02fb on isolated
+codex/engine-only-gds. All 29 downloaded artifact ZIP hashes match GitHub;
+19 tracked archived RTL/config/SDC/manifest inputs match the commit after
+newline normalization. LibreLane 3.1.0rc1 and CMOS5L PDK e73adb4045731ddec21634146d536380057f6a26
+match the previous qualified full design. Routed logical netlist SHA256
+b2b2ffe8623c9a6674ce6637b277141ed922fca78d7c7d4d05017526c15756d8
+matches every successful GL artifact. All 25 retained GL XML/logs pass;
+shard 25's HTTP-403 setup failure is superseded by its successful retry.
+All ten precheck cases pass and three KLayout XML item lists are empty.
+
+Fast/typical/slow setup slack is +12.413940 /+8.369531 /+1.515010 ns;
+hold slack is +0.173425 /+0.387946 /+0.775004 ns. Final setup/hold,
+slew/fanout/capacitance, antenna, route DRC, Magic DRC and LVS metrics are
+zero. Critical disconnected pins and filtered unannotated nets are zero.
+Official reset_pipe SYNCASYNCNET, unused-input, intermediate-route and
+PDK/tool warnings remain and are assessed in ENGINE_ONLY_GDS_REVIEW.md;
+this is not a warning-free flow or chip-level IR-drop qualification.
+
+At the unchanged 8x4/20 ns target, standard-cell area falls 898790 to
+424415 um2 (-52.7793%), utilization 74.3925 to 35.1287 percent. Slow setup
+improves 0.270902 ns; the engine decode/control path still limits timing.
+I/O constraints differ by product profile; no higher Fmax is qualified.
+ENGINE_ONLY_GDS_REVIEW_RESULTS.json records exact identities/comparison;
+raw archives remain ignored in runs/physical-review. This qualifies the
+engine-only physical profile and retained GL suite, not a KV260 board image.
+User/server run ownership is unchanged. No RTL change, new EDA run, remote
+push or merge occurred. KV260 stays on hold. AI evidence review is documented.
+
+## Engine-only integration ownership
+
+Local Codex owns isolated codex/engine-only-integration from current main
+6f9e9bb88f3c087f80226041201e6161d50ecaa0, fast-forwarded to reviewed b0752ec.
+Main is an ancestor, so no design conflict resolution was needed. GitHub
+shows no open PRs; PR #12 is closed/merged and PR #14 supplied current main.
+The integration includes autonomous TX and cycle-preserving physical repairs,
+engine-only top/reset/constraints, preserved dedicated references, and exact
+37d02fb GDS/25-GL/precheck evidence. Only this integration branch is newly
+excluded from automatic GDS push; main/manual physical runs stay enabled.
+The user owns push/review; draft PR preparation is authorized, no merge is
+authorized. Server EDA ownership is unchanged. KV260 remains on hold.
+
+## Engine-only integration ready for user push
+
+Fresh checks at 0301b38 pass 4,113,965 model/RTL edges with negative control,
+full retained pin suite with 383/1055 CRC reply bytes and 3,995,056 frozen
+reference cycles, 137 software tests, five SDC guards, ASIC RTL lint, demo,
+infrastructure and qualified-netlist artifact guard. Captured functional
+inputs match the final checkout and qualified 37d02fb. No design change
+or conflict resolution was needed. Exact source/evidence identities and
+commands/exits are in ENGINE_ONLY_INTEGRATION_RESULTS.json. Actionlint was
+unavailable in checked environments; YAML trigger assertions passed instead.
+
+ENGINE_ONLY_INTEGRATION.md supplies the push/draft-PR commands and final
+scope. ENGINE_ONLY_INTEGRATION_PR.md is the prepared body. Remote publication
+awaits the user's push, so no remote draft is claimed. Ordinary integration
+CI remains pending push; existing GDS/25-GL/precheck qualification is retained
+by exact physical input identity. No new GDS, mapped GL, FPGA or board run,
+push or merge was performed. Main/manual physical CI stays enabled, this
+integration branch skips duplicate GDS, and KV260 remains on hold.

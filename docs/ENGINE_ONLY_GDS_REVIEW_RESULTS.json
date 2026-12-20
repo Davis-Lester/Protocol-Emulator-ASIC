@@ -1,0 +1,551 @@
+{
+  "result": "PASS reviewed official GDS/precheck and all 25 retained GL shards",
+  "source": {
+    "app": "Tiny Tapeout main a329b99e",
+    "repo": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC",
+    "commit": "37d02fbd22eed99681529634e76d43ebba8ed630",
+    "workflow_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50574000258"
+  },
+  "pdk": {
+    "FLOW_NAME": "LibreLane",
+    "FLOW_VERSION": "3.1.0rc1",
+    "PDK": "ihp-sg13cmos5l",
+    "PDK_SOURCE": "IHP-Open-PDK",
+    "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+  },
+  "netlist_sha256": "b2b2ffe8623c9a6674ce6637b277141ed922fca78d7c7d4d05017526c15756d8",
+  "gds_sha256": "643d971709fff6a9c4dfaae18ff9a219e9338db65e868aaca53f2dfb2062b95e",
+  "archives": [
+    {
+      "name": "gl-shard-25",
+      "id": 17350251196,
+      "sha256": "cb90d80f194f9e0f07ff215ed6e63893511c1f0d5cc532cb9a82e9d05f95e272",
+      "bytes": 1994
+    },
+    {
+      "name": "precheck_reports",
+      "id": 17349756081,
+      "sha256": "62fd2adb25174201955bc5011c6341c38b0c4f82316d6b9ff953e8750b2151cd",
+      "bytes": 7110
+    },
+    {
+      "name": "gl-shard-37",
+      "id": 17349025359,
+      "sha256": "d85db04dd52925b7d52eca103e6d4af04d93be3bbbb23d090150c135adaaf764",
+      "bytes": 1992
+    },
+    {
+      "name": "gl-shard-33",
+      "id": 17348856638,
+      "sha256": "7e20e666bfd943246136b844e13df278dcadefd705787b7f6e83e688936f1b63",
+      "bytes": 1992
+    },
+    {
+      "name": "gl-shard-24",
+      "id": 17348760235,
+      "sha256": "b36a7d1765ce42ae4dd535c4cf2706964f2d7003bc2cbe24e5f996ccc73158ef",
+      "bytes": 1998
+    },
+    {
+      "name": "gl-shard-21",
+      "id": 17348661069,
+      "sha256": "2e677ef2951b3d71090d60f1aa2810cdb67cbb7e892a6ad14b889b167af94432",
+      "bytes": 1988
+    },
+    {
+      "name": "gl-shard-31",
+      "id": 17348627856,
+      "sha256": "922808030a2ff541409cdced2d2bd4cc19bfbd991f411c94320ffb7ca3b5acf0",
+      "bytes": 1995
+    },
+    {
+      "name": "gl-shard-25",
+      "id": 17348605662,
+      "sha256": "da7a4c1bbe7896afe242f495f963362c47385acc6e047cd8b31e8174d7fff99f",
+      "bytes": 531
+    },
+    {
+      "name": "gl-shard-22",
+      "id": 17348585906,
+      "sha256": "856d47616169881819dcc1efa3841d85c7d4f0a1c4387ed3e4ef5ca355a44c6b",
+      "bytes": 1992
+    },
+    {
+      "name": "gl-shard-32",
+      "id": 17348567865,
+      "sha256": "996b327e6e688cbe5b3cdfd983e337d6261bda58b62f8d0e847d077223eccd0f",
+      "bytes": 1990
+    },
+    {
+      "name": "gl-shard-36",
+      "id": 17348564082,
+      "sha256": "bd082439df86da3f5be67f04661cc6ccf8fbe1233b7482be1876e889721675ec",
+      "bytes": 1994
+    },
+    {
+      "name": "gl-shard-30",
+      "id": 17348537728,
+      "sha256": "6f65182d10782c7f808769be9bc836a9043eadd1edf25f982bac76557ee1106a",
+      "bytes": 1993
+    },
+    {
+      "name": "gl-shard-9",
+      "id": 17348400456,
+      "sha256": "6960a41d98421a3ea06cb071dc0eace6849da34e2f419c736259c6a7dd7f3d1e",
+      "bytes": 1928
+    },
+    {
+      "name": "gl-shard-2",
+      "id": 17348230785,
+      "sha256": "864a1490d368d5e3d5e1b934f87c7f39d108c9979c07ff19195b63b7de0209a8",
+      "bytes": 2067
+    },
+    {
+      "name": "gl-shard-34",
+      "id": 17348148625,
+      "sha256": "919afa3df71ec0cb8057dbb4dca96b5311713be0bf9a7929ec20c879650d0643",
+      "bytes": 1995
+    },
+    {
+      "name": "gl-shard-8",
+      "id": 17348141103,
+      "sha256": "75a68aeb358771f60e2a5a8e46d31b6134911f659caac8cc1a04b9135dc5ace8",
+      "bytes": 1922
+    },
+    {
+      "name": "gl-shard-6",
+      "id": 17347921561,
+      "sha256": "e04e85b2d7ac8c57c2437cad78d60e1a074c251c336bf03cb4b0aac3b727128b",
+      "bytes": 2141
+    },
+    {
+      "name": "gl-shard-5",
+      "id": 17347887407,
+      "sha256": "8d358a21c80d52401ab085e653fe549fea291d8f868856d606e09020c4b3df36",
+      "bytes": 1926
+    },
+    {
+      "name": "gl-shard-20",
+      "id": 17347764460,
+      "sha256": "cebf38ff9fcf32e08c41275fbcd830a68bed8958c18270f00ed4b959d549f4e4",
+      "bytes": 1988
+    },
+    {
+      "name": "gl-shard-35",
+      "id": 17347639975,
+      "sha256": "3e0ff411c63c15c307b585676f60bc278bb856b29bdbc3bdc8680edd71faf1c9",
+      "bytes": 1991
+    },
+    {
+      "name": "gl-shard-23",
+      "id": 17347584258,
+      "sha256": "3bd7a9f6b9d899151d0e95f5ec66ce06fbf3cbeaa9cb4426a8d08e28d8ad3f33",
+      "bytes": 1993
+    },
+    {
+      "name": "gl-shard-3",
+      "id": 17347538420,
+      "sha256": "ddb1a9b5314fac5e2573295cd97dfcb6451f08844d45f95293c3ccb5f8dffab9",
+      "bytes": 2120
+    },
+    {
+      "name": "gl-shard-10",
+      "id": 17347454956,
+      "sha256": "d07053d5cc4fa4701af05a47c1affc76d79cb8e03b3ea4b3581c50b03c8a5f13",
+      "bytes": 1928
+    },
+    {
+      "name": "gl-shard-0",
+      "id": 17347424253,
+      "sha256": "7a259ad63698dff632b13a30e2a40c2b81d80f2e59c09348d8391ae46d2b3d6e",
+      "bytes": 44961
+    },
+    {
+      "name": "gl-shard-1",
+      "id": 17347309468,
+      "sha256": "ffbf2bc5648fcdb86ed0c6884fbe96c4b8a8f088ff19e7e344b9ae27e6ce37f7",
+      "bytes": 1950
+    },
+    {
+      "name": "gl-shard-7",
+      "id": 17347304894,
+      "sha256": "19635396879d7db6993d933e2ca02fe9aa732946e83472b7a1876f674f971be7",
+      "bytes": 1927
+    },
+    {
+      "name": "GDS_logs",
+      "id": 17347249036,
+      "sha256": "a7a95a1cd597913e7722dad6fa9d496477d2e7651a717fa07569d3696022a857",
+      "bytes": 245437078
+    },
+    {
+      "name": "tt_submission",
+      "id": 17347154441,
+      "sha256": "a59ba129402e5c38f2977f92a7b3fe3560bdd2bb3d24324b019bac9c57703e6d",
+      "bytes": 11609417
+    },
+    {
+      "name": "gl-shard-4",
+      "id": 17346854690,
+      "sha256": "074427bdeae664e6896e457732495cbd1e16cf4ed6b527d578b5e6f33b626c93",
+      "bytes": 1934
+    }
+  ],
+  "matched_tracked_inputs": [
+    "info.yaml",
+    "src/autonomous_tx.v",
+    "src/config.json",
+    "src/engine_io.sdc",
+    "src/pnr.sdc",
+    "src/project.v",
+    "src/protocol_core.v",
+    "src/protocol_emulator.v",
+    "src/protocol_spi.v",
+    "src/rmii_io.sdc",
+    "src/rmii_mac.v",
+    "src/rmii_packet_spi.v",
+    "src/signoff.sdc",
+    "src/timed_rx.v",
+    "src/usb_hid_device.v",
+    "src/usb_ls_device.v",
+    "src/usb_ls_rx.v",
+    "src/usb_ls_tx.v",
+    "src/usb_report_spi.v"
+  ],
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "max_slack_ns": 12.413940449189587,
+      "min_slack_ns": 0.17342472393471045,
+      "setup_delta_ns": 8.261510820400439,
+      "hold_delta_ns": -0.0030272452068617617
+    },
+    "nom_typ_1p20V_25C": {
+      "max_slack_ns": 8.369531082859389,
+      "min_slack_ns": 0.387946130645054,
+      "setup_delta_ns": 4.86864073947961,
+      "hold_delta_ns": 0.0014275248054361755
+    },
+    "nom_slow_1p08V_125C": {
+      "max_slack_ns": 1.5150103822509084,
+      "min_slack_ns": 0.7750043048898997,
+      "setup_delta_ns": 0.27090241927595926,
+      "hold_delta_ns": 0.6267950780259213
+    }
+  },
+  "paths": {
+    "nom_fast_1p32V_m40C/max": {
+      "startpoint": " _24650_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24856_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 12.41394
+    },
+    "nom_fast_1p32V_m40C/min": {
+      "startpoint": " _24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 0.173425
+    },
+    "nom_typ_1p20V_25C/max": {
+      "startpoint": " _24650_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24856_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 8.369531
+    },
+    "nom_typ_1p20V_25C/min": {
+      "startpoint": " _24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 0.387946
+    },
+    "nom_slow_1p08V_125C/max": {
+      "startpoint": " _24650_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24856_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 1.51501
+    },
+    "nom_slow_1p08V_125C/min": {
+      "startpoint": " _24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "endpoint": "_24312_ (rising edge-triggered flip-flop clocked by clk)",
+      "slack_ns": 0.775004
+    }
+  },
+  "zero_violation_metrics": {
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": 0,
+    "design__max_fanout_violation__count__corner:nom_fast_1p32V_m40C": 0,
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__hold_vio__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__hold_r2r_vio__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__setup_vio__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__setup_r2r_vio__count__corner:nom_fast_1p32V_m40C": 0,
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": 0,
+    "design__max_fanout_violation__count__corner:nom_slow_1p08V_125C": 0,
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__hold_vio__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__hold_r2r_vio__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__setup_vio__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__setup_r2r_vio__count__corner:nom_slow_1p08V_125C": 0,
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": 0,
+    "design__max_fanout_violation__count__corner:nom_typ_1p20V_25C": 0,
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__hold_vio__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__hold_r2r_vio__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__setup_vio__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__setup_r2r_vio__count__corner:nom_typ_1p20V_25C": 0,
+    "design__max_slew_violation__count": 0,
+    "design__max_fanout_violation__count": 0,
+    "design__max_cap_violation__count": 0,
+    "timing__hold_vio__count": 0,
+    "timing__hold_r2r_vio__count": 0,
+    "timing__setup_vio__count": 0,
+    "timing__setup_r2r_vio__count": 0,
+    "design__power_grid_violation__count__net:VPWR": 0,
+    "design__power_grid_violation__count__net:VGND": 0,
+    "design__power_grid_violation__count": 0,
+    "design__violations": 0,
+    "antenna__violating__nets": 0,
+    "antenna__violating__pins": 0,
+    "route__antenna_violation__count": 0,
+    "route__drc_errors": 0,
+    "magic__drc_error__count": 0,
+    "design__lvs_error__count": 0
+  },
+  "stdcell_area_um2": 424415,
+  "stdcell_utilization": 0.351287,
+  "previous_design": {
+    "source_commit": "e907eebf22b6a1211372849471447321a02143d4",
+    "run_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50549411687",
+    "netlist_sha256": "eada67a60229190560b387c9d6d34fd42fce047a6f539b76f532e59495a3e601",
+    "stdcell_area_um2": 898790.0,
+    "stdcell_utilization": 0.743925
+  },
+  "area_change_percent": -52.77929215945883,
+  "utilization_change_percentage_points": -39.263799999999996,
+  "gl": [
+    {
+      "shard": 0,
+      "artifact_id": 17347424253,
+      "sha256": "7a259ad63698dff632b13a30e2a40c2b81d80f2e59c09348d8391ae46d2b3d6e",
+      "result": "PASS",
+      "seconds": 188.48952078819275
+    },
+    {
+      "shard": 1,
+      "artifact_id": 17347309468,
+      "sha256": "ffbf2bc5648fcdb86ed0c6884fbe96c4b8a8f088ff19e7e344b9ae27e6ce37f7",
+      "result": "PASS",
+      "seconds": 80.34364533424377
+    },
+    {
+      "shard": 2,
+      "artifact_id": 17348230785,
+      "sha256": "864a1490d368d5e3d5e1b934f87c7f39d108c9979c07ff19195b63b7de0209a8",
+      "result": "PASS",
+      "seconds": 309.80734848976135
+    },
+    {
+      "shard": 3,
+      "artifact_id": 17347538420,
+      "sha256": "ddb1a9b5314fac5e2573295cd97dfcb6451f08844d45f95293c3ccb5f8dffab9",
+      "result": "PASS",
+      "seconds": 90.14654183387756
+    },
+    {
+      "shard": 4,
+      "artifact_id": 17346854690,
+      "sha256": "074427bdeae664e6896e457732495cbd1e16cf4ed6b527d578b5e6f33b626c93",
+      "result": "PASS",
+      "seconds": 111.67399072647095
+    },
+    {
+      "shard": 5,
+      "artifact_id": 17347887407,
+      "sha256": "8d358a21c80d52401ab085e653fe549fea291d8f868856d606e09020c4b3df36",
+      "result": "PASS",
+      "seconds": 840.4377453327179
+    },
+    {
+      "shard": 6,
+      "artifact_id": 17347921561,
+      "sha256": "e04e85b2d7ac8c57c2437cad78d60e1a074c251c336bf03cb4b0aac3b727128b",
+      "result": "PASS",
+      "seconds": 356.6436038017273
+    },
+    {
+      "shard": 7,
+      "artifact_id": 17347304894,
+      "sha256": "19635396879d7db6993d933e2ca02fe9aa732946e83472b7a1876f674f971be7",
+      "result": "PASS",
+      "seconds": 52.337188959121704
+    },
+    {
+      "shard": 8,
+      "artifact_id": 17348141103,
+      "sha256": "75a68aeb358771f60e2a5a8e46d31b6134911f659caac8cc1a04b9135dc5ace8",
+      "result": "PASS",
+      "seconds": 33.6427481174469
+    },
+    {
+      "shard": 9,
+      "artifact_id": 17348400456,
+      "sha256": "6960a41d98421a3ea06cb071dc0eace6849da34e2f419c736259c6a7dd7f3d1e",
+      "result": "PASS",
+      "seconds": 25.751497507095337
+    },
+    {
+      "shard": 10,
+      "artifact_id": 17347454956,
+      "sha256": "d07053d5cc4fa4701af05a47c1affc76d79cb8e03b3ea4b3581c50b03c8a5f13",
+      "result": "PASS",
+      "seconds": 63.70111322402954
+    },
+    {
+      "shard": 20,
+      "artifact_id": 17347764460,
+      "sha256": "cebf38ff9fcf32e08c41275fbcd830a68bed8958c18270f00ed4b959d549f4e4",
+      "result": "PASS",
+      "seconds": 531.0361828804016
+    },
+    {
+      "shard": 21,
+      "artifact_id": 17348661069,
+      "sha256": "2e677ef2951b3d71090d60f1aa2810cdb67cbb7e892a6ad14b889b167af94432",
+      "result": "PASS",
+      "seconds": 582.5409314632416
+    },
+    {
+      "shard": 22,
+      "artifact_id": 17348585906,
+      "sha256": "856d47616169881819dcc1efa3841d85c7d4f0a1c4387ed3e4ef5ca355a44c6b",
+      "result": "PASS",
+      "seconds": 184.4669771194458
+    },
+    {
+      "shard": 23,
+      "artifact_id": 17347584258,
+      "sha256": "3bd7a9f6b9d899151d0e95f5ec66ce06fbf3cbeaa9cb4426a8d08e28d8ad3f33",
+      "result": "PASS",
+      "seconds": 434.7319920063019
+    },
+    {
+      "shard": 24,
+      "artifact_id": 17348760235,
+      "sha256": "b36a7d1765ce42ae4dd535c4cf2706964f2d7003bc2cbe24e5f996ccc73158ef",
+      "result": "PASS",
+      "seconds": 358.63281893730164
+    },
+    {
+      "shard": 25,
+      "artifact_id": 17350251196,
+      "sha256": "cb90d80f194f9e0f07ff215ed6e63893511c1f0d5cc532cb9a82e9d05f95e272",
+      "result": "PASS",
+      "seconds": 129.78873419761658
+    },
+    {
+      "shard": 30,
+      "artifact_id": 17348537728,
+      "sha256": "6f65182d10782c7f808769be9bc836a9043eadd1edf25f982bac76557ee1106a",
+      "result": "PASS",
+      "seconds": 410.4731945991516
+    },
+    {
+      "shard": 31,
+      "artifact_id": 17348627856,
+      "sha256": "922808030a2ff541409cdced2d2bd4cc19bfbd991f411c94320ffb7ca3b5acf0",
+      "result": "PASS",
+      "seconds": 484.31262946128845
+    },
+    {
+      "shard": 32,
+      "artifact_id": 17348567865,
+      "sha256": "996b327e6e688cbe5b3cdfd983e337d6261bda58b62f8d0e847d077223eccd0f",
+      "result": "PASS",
+      "seconds": 199.75757217407227
+    },
+    {
+      "shard": 33,
+      "artifact_id": 17348856638,
+      "sha256": "7e20e666bfd943246136b844e13df278dcadefd705787b7f6e83e688936f1b63",
+      "result": "PASS",
+      "seconds": 451.24528217315674
+    },
+    {
+      "shard": 34,
+      "artifact_id": 17348148625,
+      "sha256": "919afa3df71ec0cb8057dbb4dca96b5311713be0bf9a7929ec20c879650d0643",
+      "result": "PASS",
+      "seconds": 512.272486448288
+    },
+    {
+      "shard": 35,
+      "artifact_id": 17347639975,
+      "sha256": "3e0ff411c63c15c307b585676f60bc278bb856b29bdbc3bdc8680edd71faf1c9",
+      "result": "PASS",
+      "seconds": 138.08933234214783
+    },
+    {
+      "shard": 36,
+      "artifact_id": 17348564082,
+      "sha256": "bd082439df86da3f5be67f04661cc6ccf8fbe1233b7482be1876e889721675ec",
+      "result": "PASS",
+      "seconds": 367.8812563419342
+    },
+    {
+      "shard": 37,
+      "artifact_id": 17349025359,
+      "sha256": "d85db04dd52925b7d52eca103e6d4af04d93be3bbbb23d090150c135adaaf764",
+      "result": "PASS",
+      "seconds": 98.67451286315918
+    }
+  ],
+  "superseded_incomplete_gl": [
+    {
+      "id": 17348605662,
+      "shard": 25,
+      "reason": "attempt 1 dependency install HTTP 403; no simulation"
+    }
+  ],
+  "precheck_cases": 10,
+  "precheck_drc_items": {
+    "drc_pin_label.xml": 0,
+    "drc_sg13cmos5l.xml": 0,
+    "drc_zero_area.xml": 0
+  },
+  "review_command": "python runs/physical-review/review.py",
+  "review_exit_status": 0,
+  "limits": [
+    "Same LibreLane/PDK/8x4/20 ns target; engine I/O constraints differ intentionally from dedicated PHY budgets, so this is a product-profile comparison, not identical constraints.",
+    "Functional mapped GL uses FUNCTIONAL models without SDF timing backannotation; extracted all-corner STA supplies timing evidence.",
+    "Cell area excludes filler; die allocation remains 8x4. Unused area is not guaranteed feature capacity or a higher Fmax.",
+    "Flow warning log is nonempty; warning review is documented separately.",
+    "KV260 remains on hold; no board qualification, remote push, merge or new EDA run."
+  ],
+  "annotation_and_connectivity": {
+    "design__disconnected_pin__count": 5,
+    "design__critical_disconnected_pin__count": 0,
+    "timing__unannotated_net__count__corner:nom_fast_1p32V_m40C": 110,
+    "timing__unannotated_net_filtered__count__corner:nom_fast_1p32V_m40C": 0,
+    "timing__unannotated_net__count__corner:nom_slow_1p08V_125C": 110,
+    "timing__unannotated_net_filtered__count__corner:nom_slow_1p08V_125C": 0,
+    "timing__unannotated_net__count__corner:nom_typ_1p20V_25C": 110,
+    "timing__unannotated_net_filtered__count__corner:nom_typ_1p20V_25C": 0,
+    "timing__unannotated_net__count": 110,
+    "timing__unannotated_net_filtered__count": 0
+  },
+  "flow_error_log_empty": true,
+  "warning_codes": {
+    "PDN-1051": 1,
+    "GRT-0281": 1,
+    "DPL-0700": 1,
+    "RSZ-0065": 1,
+    "RSZ-0104": 5,
+    "EST-0026": 2002,
+    "DRT-0349": 7
+  },
+  "routed_cell_area_classes_um2": {
+    "design__instance__area__class:buffer": 17755.7,
+    "design__instance__area__class:inverter": 1378.94,
+    "design__instance__area__class:sequential_cell": 129918,
+    "design__instance__area__class:multi_input_combinational_cell": 129105,
+    "design__instance__area__class:timing_repair_buffer": 133665,
+    "design__instance__area__class:clock_buffer": 30331.3,
+    "design__instance__area__class:antenna_cell": 16.3296,
+    "design__instance__area__class:fill_cell": 783757
+  },
+  "unchanged_numeric_physical_config": true,
+  "review_script_sha256": "b1a59835c7cb1abb29b3d54377e3933edd5f07f3d187e1df02d04d5fbd614362"
+}

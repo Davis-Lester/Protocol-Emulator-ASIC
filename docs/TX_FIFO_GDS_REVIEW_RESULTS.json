@@ -1,0 +1,227 @@
+{
+  "result": "PASS reviewed supplied physical/precheck/31 GL artifacts",
+  "source_commit": "e907eebf22b6a1211372849471447321a02143d4",
+  "run_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50549411687",
+  "archives_sha256": {
+    "tt_submission.zip": "2685511b06346b4f47d8b483ac95b0c34436799bc7b6cd3eb068c6b9d1412d6f",
+    "precheck_reports.zip": "7b497cefdbb47f3e5b1f9c5114ab7462980c3e02a54045a11e96b1a4a936e47d",
+    "GDS_logs (3).zip": "2ebc9becf1c867343a0e20f871cea45a603f762347a59ca3246544b325f275c0"
+  },
+  "corners": {
+    "nom_fast_1p32V_m40C": {
+      "max_slack_ns": 4.152429628789149,
+      "min_slack_ns": 0.1764519691415722
+    },
+    "nom_typ_1p20V_25C": {
+      "max_slack_ns": 3.500890343379779,
+      "min_slack_ns": 0.38651860583961783
+    },
+    "nom_slow_1p08V_125C": {
+      "max_slack_ns": 1.2441079629749492,
+      "min_slack_ns": 0.14820922686397847
+    }
+  },
+  "gl": [
+    {
+      "artifact": "gl-shard-0.zip",
+      "sha256": "b0eb71bd6885e8ca1634736b0308f96db591ec211dcf6aec32efcb1cd73256e3",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-1.zip",
+      "sha256": "b67007201643fff2fb49c089caf9d372761bf541ffcf79560687ea00c3f72452",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-10.zip",
+      "sha256": "72665a7de4efa54efb646a39d6b1963381ab19ba484008cbc8851af18cd9380c",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-11.zip",
+      "sha256": "9659c549ff43178965ec5d1b96f617fe797a012d478e8b7c4cf82191a556eb57",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-12.zip",
+      "sha256": "040d405d7691b50df92179181d40a2a9bda729c157c38d49250333cf028b3548",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-13.zip",
+      "sha256": "84c971b644fa4074a976e2d5cba43fdbd7920a7170fb029d3cbe04797886d050",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-14.zip",
+      "sha256": "1c305d693f30910778cb8efee3995838ffc13dc56ab31db255ad53e21c3786b1",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-15.zip",
+      "sha256": "2b28f6fdd36761c42556ac7422df29870c71dfc44ac601ab691296a64e248b15",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-16.zip",
+      "sha256": "09b9656d9b0a158625927e5409e0aed84bb826c75042694df95316ecde67afd3",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-2.zip",
+      "sha256": "699cc86d6d2a03e1272daa8dcbf8ae8540ef0825f0dd7186bebc1334a1b8c7e0",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-20.zip",
+      "sha256": "e5f19fcd8696efa973ee3a9e01aa4df23fc5114beef101bf46cbdbe505934aa8",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-21.zip",
+      "sha256": "0baf15eaacfc4cbc29aecab1c94b83eff87b48dfb8616551ee534c20757c8f0d",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-22.zip",
+      "sha256": "e5072e34b1670b420603c56673c9c008e5e068968d3c7bc59e16e5d3d3999e40",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-23.zip",
+      "sha256": "f8cc93e37e8f7b8e7e251d801684d5d45ac967b1c855a70da241a9b34d099738",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-24.zip",
+      "sha256": "02b78195e0d2b633fc9b17a44cdfb07e7e4e18212cdc09391f7b23cbbe5716c1",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-25.zip",
+      "sha256": "525a3b7f35ad7373dd228ef443b6b5b2f59225ba74319886a18d843374697c41",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-3.zip",
+      "sha256": "89dbd7bd366c92ec6e029ad44a0b5e4232ca27b9402c28c02fc7617287e0d24f",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-30.zip",
+      "sha256": "830c6527d9075d7de052f21ff627c8510376333280485689b3e8c4ba2240de5c",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-31.zip",
+      "sha256": "342a999e9a2c4a00dddbf90bb5f0fd991a1bc9080cf8e59af02d0801f7aaaad5",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-32.zip",
+      "sha256": "82b3c6549ef3dfb4025840e48937d4b533020fcddf7c4bebe28706f99c444520",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-33.zip",
+      "sha256": "de03dbbdc6ea6c60c2cde8371cc47421f2ab2a5fd3b03aa2e18a11bf915f4be1",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-34.zip",
+      "sha256": "8fbbc537e89f4d92c7ec600ee85691494e6351d4541bad792e71257e872df007",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-35.zip",
+      "sha256": "17769de04ab95962e7236c7ff28072608c15288dc08dc2e3c00b2f1e3871beb6",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-36.zip",
+      "sha256": "c63ae4a97e32f327f9bc1e7c2141bf8c59cf08eea7225a9db1d487efac77e537",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-37.zip",
+      "sha256": "690709c40f2513219b95fb20d86d087ae6665f1f3a98f8df0849b80a97674083",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-4.zip",
+      "sha256": "90a8099e2dab75398f8368d83fd4f8b0da3a4c97cd03faf516261502ed654717",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-5.zip",
+      "sha256": "4029c370c20310fa3a924efdd2b276040bb8e91c61ee91e9278f465d4e74b55f",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-6.zip",
+      "sha256": "f361866a6b3ca9ccc951ca48875c147599f5de4bfc176634de311d00b3a4a7a8",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-7.zip",
+      "sha256": "95d469cc3512e25b58d11841985b328e9bf44acb9884270d38300e5522199d71",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-8.zip",
+      "sha256": "2bc86eb60f3f17ce1f5ab3da5b0736026434491e1b328d114d1ad06d4b70252e",
+      "result": "PASS"
+    },
+    {
+      "artifact": "gl-shard-9.zip",
+      "sha256": "e49f234a230be5386383aca85daafa7b5b951bd6bc03d1fa251de520157f96d3",
+      "result": "PASS"
+    }
+  ],
+  "source": {
+    "app": "Tiny Tapeout main a329b99e",
+    "repo": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC",
+    "commit": "e907eebf22b6a1211372849471447321a02143d4",
+    "workflow_url": "https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50549411687"
+  },
+  "pdk": {
+    "FLOW_NAME": "LibreLane",
+    "FLOW_VERSION": "3.1.0rc1",
+    "PDK": "ihp-sg13cmos5l",
+    "PDK_SOURCE": "IHP-Open-PDK",
+    "PDK_VERSION": "e73adb4045731ddec21634146d536380057f6a26"
+  },
+  "netlist_sha256": "eada67a60229190560b387c9d6d34fd42fce047a6f539b76f532e59495a3e601",
+  "zero_violation_metrics": {
+    "design__max_slew_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_fanout_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_cap_violation__count__corner:nom_fast_1p32V_m40C": "0",
+    "design__max_slew_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_fanout_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_cap_violation__count__corner:nom_slow_1p08V_125C": "0",
+    "design__max_slew_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_fanout_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_cap_violation__count__corner:nom_typ_1p20V_25C": "0",
+    "design__max_slew_violation__count": "0",
+    "design__max_fanout_violation__count": "0",
+    "design__max_cap_violation__count": "0",
+    "design__power_grid_violation__count__net:VPWR": "0",
+    "design__power_grid_violation__count__net:VGND": "0",
+    "design__power_grid_violation__count": "0",
+    "design__violations": "0",
+    "antenna__violating__nets": "0",
+    "antenna__violating__pins": "0",
+    "route__antenna_violation__count": "0",
+    "magic__drc_error__count": "0",
+    "design__lvs_error__count": "0"
+  },
+  "stdcell_area_um2": 898790.0,
+  "stdcell_utilization": 0.743925,
+  "precheck_cases": 10,
+  "limits": [
+    "Qualification applies to exact e907eeb source and recorded PDK/netlist",
+    "Supplied precheck XML has no embedded source commit; run association follows uploaded bundle",
+    "KV260 remains on hold; no new board qualification",
+    "No merge or remote publication performed"
+  ]
+}

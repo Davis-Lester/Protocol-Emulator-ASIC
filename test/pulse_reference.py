@@ -46,6 +46,9 @@ def prepare(directory):
     (directory / "packet_reply.hex").write_text(hex_text(packet))
     crc16 = assemble((ROOT / "experiments/variable_packet/crc16_reply.asm").read_text(), isa=2)
     (directory / "crc16.hex").write_text(hex_text(crc16))
+    autonomous_crc = assemble((ROOT / "experiments/autonomous_tx/crc16_reply.asm").read_text(), isa=2)
+    if len(autonomous_crc) != 45: raise ValueError("autonomous TX regression requires 45 words")
+    (directory / "autonomous_crc16.hex").write_text(hex_text(autonomous_crc))
     uart = assemble((ROOT / "programs/uart_tx.asm").read_text())
     if len(uart) != 13:
         raise ValueError("Update the UART loader for the new program length")

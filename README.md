@@ -5,10 +5,15 @@ and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,
 drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
 
-The byte/count extension supports a 59-word CRC-16 UART packet program with
-payload lengths 0..16, autonomous replies and malformed-packet recovery.
-See [the integration review](docs/BYTE_CRC_INTEGRATION.md) for the ISA/model,
-FPGA job 2437 and qualified ASIC/GL source identities.
+This isolated engine-only branch preserves all programmable ISA features,
+including autonomous RX/TX and the 45-word CRC16 program. Dedicated USB and
+Ethernet RTL/tests are retained as references at e907eeb; they are absent from
+the production top and manifest. Former mode straps are ignored. This new
+profile passed official GDS, all 25 retained GL shards and precheck at 37d02fb;
+board qualification remains pending. See [the physical review](docs/ENGINE_ONLY_GDS_REVIEW.md)
+and [the engine-only architecture review](docs/ENGINE_ONLY.md).
+The isolated [GDS handoff](docs/ENGINE_ONLY_GDS.md) records setup checks and
+the push command; KV260 remains on hold.
 
 ## Run the pin tests
 

@@ -1,0 +1,271 @@
+{
+  "result": "PASS local GDS preparation; physical signoff pending",
+  "branch": "codex/engine-only-gds",
+  "verified_rtl_baseline": "2a2ce8a",
+  "source_commit_before_preparation": "2a2ce8af8db62c3e5df0dfa590ef0819925470f3",
+  "rtl_changed": false,
+  "setup_fix": "Replace all_outputs with explicit uo_out*/uio_out*/uio_oe* signal port selection; powered netlists include two supply inouts in all_outputs. Updated negative guards and actual 26-port powered STA smoke pass.",
+  "retained_gl_shards": 25,
+  "shard_checks": {
+    "0": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-kfmqsqpi"
+    },
+    "1": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-bt1wxwum"
+    },
+    "2": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-73vgopq7"
+    },
+    "3": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-wju79w_s"
+    },
+    "4": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-k1k5cnqk"
+    },
+    "5": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-j64w9c3k"
+    },
+    "6": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-6k4d764h"
+    },
+    "7": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-68dpdb1f"
+    },
+    "8": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-2_c0jr3z"
+    },
+    "9": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-k8m92h2r"
+    },
+    "10": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-fmyg884f"
+    },
+    "20": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-uztoumuc"
+    },
+    "21": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-ihfs1xho"
+    },
+    "22": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-crs7sub_"
+    },
+    "23": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-8l8ugdid"
+    },
+    "24": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-_bcbdujo"
+    },
+    "25": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-bpbm574z"
+    },
+    "30": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-x9hwfj06"
+    },
+    "31": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-edmuf2ur"
+    },
+    "32": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-ee5kypoy"
+    },
+    "33": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-99zrd9e0"
+    },
+    "34": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-xphxbgug"
+    },
+    "35": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-n52sxkep"
+    },
+    "36": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-bkrlkldq"
+    },
+    "37": {
+      "result": "PASS behavioral RTL gate-interface simulation",
+      "run": "runs/questa-engine-181ypqmh"
+    }
+  },
+  "model_reference_evidence": {
+    "source_report": "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\docs\\ENGINE_ONLY_RESULTS.json",
+    "source_report_sha256": "b9c5b84fe911d7ec21f932591d5a4444bcfd6c2ca71e1f674ccae35576fdb87e",
+    "model_cycles": 4113965,
+    "frozen_reference_pin_cycles": 3995056,
+    "acceptance": "Prior raw evidence hash verified; all design/model/test sources identical after CRLF/LF normalization except deliberate SDC/constraint guard setup fix."
+  },
+  "software_tests": 137,
+  "physical_contract": {
+    "tiles": "8x4",
+    "period_ns": 20,
+    "pdk": "ihp-sg13cmos5l",
+    "pdk_revision": "e73adb4045731ddec21634146d536380057f6a26",
+    "action": "TinyTapeout/tt-gds-action@ttihp27a",
+    "observed_default_librelane": "3.1.0rc1",
+    "production_modules": 5,
+    "io_budget_max_ns": 2,
+    "io_budget_min_ns": 0
+  },
+  "synthesis_evidence": {
+    "reference-full": {
+      "area_um2": 498854.349,
+      "mapped_cells": 26082,
+      "register_bits": 5770,
+      "worst_slack_ns": -28.933,
+      "setup_20ns_met": false
+    },
+    "engine-only": {
+      "area_um2": 235849.8114,
+      "mapped_cells": 12513,
+      "register_bits": 2652,
+      "worst_slack_ns": -4.8791,
+      "setup_20ns_met": false
+    }
+  },
+  "holds": [
+    "No remote push, merge, GDS, P&R, mapped gate-level test, Vivado or KV260 execution",
+    "USB/Ethernet remain references only; 25 engine/CRC shards retained",
+    "Fresh run ID and physical-input guard required; actual prior full-chip artifact rejected",
+    "Only signal-output constraint selection changes; RTL and I/O budgets are unchanged"
+  ],
+  "final_source_sha256": {
+    "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+    "src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "src/protocol_core.v": "583984aab38c976aaf38a4039f6f75ce17721b2f27dcea732260eb3491be5af3",
+    "src/protocol_emulator.v": "78e819f9590e9fcf1b1dbbcef0596e44842ebe027121adcaecb70a2a37889bb7",
+    "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "src/engine_io.sdc": "300230fd12db5f0beb4ac143b08953a84bae215d1b9e3c145ba18d880ff41d08",
+    "src/pnr.sdc": "1047725f88ede46c52f1a18493fefdbda07f6adab9eb0d354e69f4a78cb273be",
+    "src/rmii_io.sdc": "9093d741bf1164b412c1a6b972a4b7598c2ebbeb6a9814c089e6561babea4aae",
+    "src/signoff.sdc": "746ff576059d1496921fa359fce2bfa7b2499684507ccaf7e6059c525868fc82",
+    "src/config.json": "1d4d6377e2421f52244d1904c329898ff6890617afc88a7d64fb76a2ef37142d",
+    "info.yaml": "9431b4167cadc21eea56ae981b54ab6674f1dee2aa1dd963b5f0d37a61a88804",
+    ".github/workflows/gds.yaml": "e2dce7eb9f02d24c624cfa337cc757bf0d6bc25ef2492dd63525d6a34e4f3247",
+    ".github/workflows/gl-shards.yaml": "6d5f12bcec8b17b2230ed10e5847968ce757330ec25e7b940a451bf9a681870b",
+    "test/Makefile": "4d89b0318204d98db10b0df15356d7819052832fa64a25916e2c9395e592c2e9",
+    "test/tb.v": "8ea88fcba8bec2ec79c415f32ce04d9e16ce24f998347f95537ac72342f44539",
+    "test/engine_checks.vh": "63f33645f353a61c495906536fdb0cba723e07eec4b270c8429a06c712165708",
+    "scripts/questa_engine.py": "224c00a5a6a915603ec69eaa543e5440799e2942e2c7f7545374f969ad2d502e",
+    "scripts/check_gl_artifact.py": "3469fc27934eac706f75c4d118780cd6f9a448948e03517c95c724f88301680c",
+    "scripts/check_antenna.py": "7cbd953fc942b6902a5550a70a1991285d5c7a4ac9d9ae3639f36bc6987909ca",
+    "verification/test_engine_constraints.tcl": "01fa5905218efde48953f21f0f9cf56122f3cde2e079672f097731c083c36c23"
+  },
+  "artifacts_sha256": {
+    "runs/shards-result.json": "ed62193157ce023f23f542799b76d3429cb4df09a9cd5aa48870af9e89fb9b68",
+    "runs/preflight.json": "460b30e4d326328fb456f46595e836d51359a2f66b9708131c6ad23ddd1d747f",
+    "runs/software-tests.log": "23a5d2cfead802626a09f0a31a73275d46e9844ab3b7da9f799f34dc2422ba13",
+    "runs/lint.log": "e863b918ecc59e585b0a858201c848637a758416c22fb6bf8c1d4d477baa6e15",
+    "runs/actionlint.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "runs/constraint-guards-final.log": "98090595e2617890342739ed20ade93d581670fa152fffffe39b65f216df1956",
+    "runs/old-artifact-rejection.log": "14cf84c0af30716654ac9552127082836d9b9ed0c1b17cdff770c76e30f88182",
+    "runs/sta-smoke/check.log": "89dfdcd355618df157b19a6cf81b4330cefec2ef6061269aaffba12109d9752a",
+    "runs/sta-smoke/check.tcl": "ae55a93c76bd6c9172636af9aa49bac9d8e2799effc6fab7107a1de0dc538036",
+    "runs/power-port-constraints.sh": "ac886dd44081b7d6ff7520a739d3839f75300f4c2ae69d2af8b265eaf0b15916",
+    "runs/official-gds-action.yaml": "489e4a28683df581261114dfbeb1d235514b1f0c4c7accdede63d18505787c28",
+    "runs/official-pdk-hashes.yaml": "897995744131af94120aa1cd2d47f833372ca2d9c76fea0d883e691cb50605a9",
+    "runs/questa-engine-kfmqsqpi/result.json": "683a64c3c9c4b646942b27402c4f2af69ee4048e7b0384315973ed7e626dbc6f",
+    "runs/questa-engine-kfmqsqpi/compile.log": "a62f709cf109b5762001e3e1e50e96ccd2c013769e935786a66e67cc33e87bba",
+    "runs/questa-engine-kfmqsqpi/simulate.log": "3009531fb0a04923aea1b07cc35533016619c373a00ebc69e036544c428c4a36",
+    "runs/questa-engine-bt1wxwum/result.json": "8a7bb692850baf9aec170853dae79691d84c95f39873e52881cae551722cfd9e",
+    "runs/questa-engine-bt1wxwum/compile.log": "cd77043b71d11d34c23907a11c98bf5b87e27bfe51312e8daaaec634a899b05c",
+    "runs/questa-engine-bt1wxwum/simulate.log": "0dfbac45151f460b9c9aaa4a71a370883dd9e4c5ed59086d7531ab40e1701ae8",
+    "runs/questa-engine-73vgopq7/result.json": "53ecdcda44e4e47c0ebee9718de6decee1e1a5fae1733bb54895dacfaa808dd7",
+    "runs/questa-engine-73vgopq7/compile.log": "ee69d4164e830a793a80ebbf008ead3b7ac4fd0748f302b595bb6eb1b2dc5eef",
+    "runs/questa-engine-73vgopq7/simulate.log": "7c83c5dae1846f2f0c620c77eac102d50b88f20bdf2ff48564b7c20b1bd078dd",
+    "runs/questa-engine-wju79w_s/result.json": "393d67ecfd8e57cce67ccaf18ea5358e80918788770fd8d6b6fd36234a8c0161",
+    "runs/questa-engine-wju79w_s/compile.log": "157b83393804e74d54d11a2d13cb953f0407a34943b6a0eb2a13670d9acbcae8",
+    "runs/questa-engine-wju79w_s/simulate.log": "4b5afaac169a77ddfb21ad44bd696b681bdcbeb0ee8a3afbb8bb0ca03785ffff",
+    "runs/questa-engine-k1k5cnqk/result.json": "c1aee449908c41e5c232544adbf2270c9209c8fe5155b93182dadef8d11ca316",
+    "runs/questa-engine-k1k5cnqk/compile.log": "6ac20bd91fdcd174bb0c0c5a995076ee6169539af8088285be1e577bbe96e5b9",
+    "runs/questa-engine-k1k5cnqk/simulate.log": "cc4ac1dcf4ee1984420a874fd372f5c39e48ede7edec40e988b22bd33b94542c",
+    "runs/questa-engine-j64w9c3k/result.json": "be8cfcfc4ef6b9e066dc28daf078652bc6429bad1c1db6f1520b36d3fda1cf27",
+    "runs/questa-engine-j64w9c3k/compile.log": "54a1b7f419631a8e15814f0396dbb32bcda5c73323144c53041ecdffa69b8db9",
+    "runs/questa-engine-j64w9c3k/simulate.log": "22974c98fae8533c994b1822f0df58bf6cd085ab2a50ac9e490beba629990d8e",
+    "runs/questa-engine-6k4d764h/result.json": "be544ac1e0460454f94dab1de66071922d27b33f090176717a65a561f12420c6",
+    "runs/questa-engine-6k4d764h/compile.log": "17bcc3943624dafe3b438bfa406150dd9496a6678fe1277d8556d8b22c6e5a4b",
+    "runs/questa-engine-6k4d764h/simulate.log": "0593f8ece6a34bb69fa635df0b221f29e16efc3ebe1118cbcbcd41cafacec348",
+    "runs/questa-engine-68dpdb1f/result.json": "3ee0c53ca2d46046dea0934d0cb67f597e239b4b91bb133f1d3b5c1824137dff",
+    "runs/questa-engine-68dpdb1f/compile.log": "fd822923e1229a19a1401f47eec609b0db4849d564ea878b41e97907e8b3edf9",
+    "runs/questa-engine-68dpdb1f/simulate.log": "523bd7398ffe3d62e7d58e7e3ab4f3dc1ed64e9593888a505511fe6ad3137285",
+    "runs/questa-engine-2_c0jr3z/result.json": "a3065d41d7c8d5020f4eba162e193286f9fcd0ac4dbd7fb7e132a648b8f85c51",
+    "runs/questa-engine-2_c0jr3z/compile.log": "8adbb0a460dfe72bc21923e6180444f575f411a618202bd9adc746adb1a35621",
+    "runs/questa-engine-2_c0jr3z/simulate.log": "422ff15b05836cb17d2d50413c596dbdd5a8f2e31d7217cf3b7403a3e7063ae0",
+    "runs/questa-engine-k8m92h2r/result.json": "2c785c75f8069c16b6c03cf1433080c739a3d9842d51c44832a898a9fe1729ee",
+    "runs/questa-engine-k8m92h2r/compile.log": "8463dffbcd0746f624ba6d1901bd5b7b38e757050bdb885bc00a296a29239705",
+    "runs/questa-engine-k8m92h2r/simulate.log": "5e02e3900d63ab2b057cf305ebf7ccd40fe49ce556729fa76b64efba76920a57",
+    "runs/questa-engine-fmyg884f/result.json": "0d134fc8c648fe1acc9da07090dabc6683b3be145e8189d9e61d6848f96ebb08",
+    "runs/questa-engine-fmyg884f/compile.log": "79e52eea75b3eb2c2aa54f6f428016bc37c359e3a095d0287b3308adad728080",
+    "runs/questa-engine-fmyg884f/simulate.log": "13f1647f1101b615c2b020e853d427fad9318fb6541979874e7d6a1f125b7518",
+    "runs/questa-engine-uztoumuc/result.json": "730831c30553db2474ca51c9e3820a6a79f4592d09c8b3548a1c27f51e90afcb",
+    "runs/questa-engine-uztoumuc/compile.log": "9f864b05d1235c8c9cdca3f197e4538d873741ff196ca04de9828416bf0ff83e",
+    "runs/questa-engine-uztoumuc/simulate.log": "7e2d8197b2bbdd79d421c964610e2f189512d936e1764518b313014246a6a071",
+    "runs/questa-engine-ihfs1xho/result.json": "f99269fe87370feb7d34595f8d153f4935752d22b0d5234e7ee8625779abc1ac",
+    "runs/questa-engine-ihfs1xho/compile.log": "63b20630f978abf637cccc200e37547d22c095b60d7e3bae75971a814fea62f0",
+    "runs/questa-engine-ihfs1xho/simulate.log": "3c7d540c220cc339134f2bb47fb7b9ea7719e3f5ead38fe48d0f14c099f01fcf",
+    "runs/questa-engine-crs7sub_/result.json": "4259d47c08be2e034019a864c0eed5b632f64d82896af6803a5a94c24972f245",
+    "runs/questa-engine-crs7sub_/compile.log": "882aaefb23fe97cae63a490252dfa40b75cc29bac935c185812a76012c3ecbb2",
+    "runs/questa-engine-crs7sub_/simulate.log": "31b5c4c23699ee1aed24bb90a58f40892363dce02e439c526dc43718c1cfbb9f",
+    "runs/questa-engine-8l8ugdid/result.json": "f177cd5cf6c0192705e6c1544375bd53a8a770bb37d3d161323d959acc43bbdb",
+    "runs/questa-engine-8l8ugdid/compile.log": "b8c6b829db9f20e39c00a9da292a0782ae5a8506daaf9f0d2fe5d87777679a11",
+    "runs/questa-engine-8l8ugdid/simulate.log": "3ba1319b44c40e922beb7103b5d42420295bb69c135b100a0036f32e13c1e9a3",
+    "runs/questa-engine-_bcbdujo/result.json": "74949ae9d60f99a72122ecb62a9e0bba6126fee55012a563a84a0afaef4b5637",
+    "runs/questa-engine-_bcbdujo/compile.log": "e6db06f34b3820df44b88df73581fd2f779f81107416eb244d4fbcb3fc85fc82",
+    "runs/questa-engine-_bcbdujo/simulate.log": "658f18b10276753dbc0597a85b8cee1ead4fe8a75d4beaa41963d4730e557d52",
+    "runs/questa-engine-bpbm574z/result.json": "7fa4d55bc301ee98ed22e98724867eb0f850f2104ca876a43eb1a9a658e9f22f",
+    "runs/questa-engine-bpbm574z/compile.log": "7be2735872ba47684a01145604ac0416dc0dbf8b89e9dbdbd6daed03b1095705",
+    "runs/questa-engine-bpbm574z/simulate.log": "9a9c93aa3894c536cdbcb51b16db9389867f44d84d40bbb0b7559c75ede65420",
+    "runs/questa-engine-x9hwfj06/result.json": "a1ff489151c9ed0e1bf15fc04b3e6896391b21b87ae12167b3027768f163cce5",
+    "runs/questa-engine-x9hwfj06/compile.log": "63bb9f7f6e66ba290c39bf9000d1ac07cd64743d507a1b82e680e072297fecc9",
+    "runs/questa-engine-x9hwfj06/simulate.log": "c59a29d549b27574f9ef7802a7097dfb93cf4ab4d03d686ac6a7bca41d06f56a",
+    "runs/questa-engine-edmuf2ur/result.json": "df05237eac04681700f099ce8c317c4000005ea31b4bf2355195d7da4dbdb167",
+    "runs/questa-engine-edmuf2ur/compile.log": "9db6dc7b1b81f06d3133903d4972d29e44757deb8d0f8f5d7f7caf5d3e8ba193",
+    "runs/questa-engine-edmuf2ur/simulate.log": "68df4be7ed98f9c8e10c3d21a5450011d25645be841a6c61d05657ed2cafa268",
+    "runs/questa-engine-ee5kypoy/result.json": "d029645d915c6fca93db26c60747b94efdee2b45146a635e11b5650da0947ab5",
+    "runs/questa-engine-ee5kypoy/compile.log": "e8ebb0faa4e8420240a7b5b2831d259f809ada0a764a6849b3618b6d082c82ba",
+    "runs/questa-engine-ee5kypoy/simulate.log": "3d6f7b2868631911d24bc880997be9c62d82346c6d70e39c5c85a1863bf15073",
+    "runs/questa-engine-99zrd9e0/result.json": "ca1089ae518289d6049acef4e589bbedfda93d18a953d79af308b8e21e903f49",
+    "runs/questa-engine-99zrd9e0/compile.log": "0af6d1e78cc5629ecb7c282f0c8da8b2a66190244f302622f6d61fe53630a964",
+    "runs/questa-engine-99zrd9e0/simulate.log": "b550c5d38ea54f3443908d4310a4bd5af452b425b22a0758187c774a1ec12fd1",
+    "runs/questa-engine-xphxbgug/result.json": "f03a11efbe0cfc5b9e52f42661f0e5c9775786eda02d6ded5e94234ca3b8c740",
+    "runs/questa-engine-xphxbgug/compile.log": "c5293a8d44802c1509a0c06dea2f1d66df1185509b6bc661bbad7b5eb497e63d",
+    "runs/questa-engine-xphxbgug/simulate.log": "f5d802ca9cc2013289930bccbbe5e1355b18846a65a33cee9cba8bdbb4d84954",
+    "runs/questa-engine-n52sxkep/result.json": "4f0ea393e279f695c710d6cf8d5a6261236d59b3c96fd597d29a7a5f33ef049d",
+    "runs/questa-engine-n52sxkep/compile.log": "22965ea9774266acfd1a11d09250483bb33b4f02460533729eb49b8c3c33ca1a",
+    "runs/questa-engine-n52sxkep/simulate.log": "e74cd7fb5274f56782a574c89f865d102016acb62904a70feeef1faee6ddcc82",
+    "runs/questa-engine-bkrlkldq/result.json": "39d9ba7c2323e3437d7cbfb4dd2a8a96a97442e31fb1b5bb33c51d5cafa74b8a",
+    "runs/questa-engine-bkrlkldq/compile.log": "3794604fc03d4d9774b81e5b8791c3f41b47dbb4c5163ffc7dd6ed75bda525b5",
+    "runs/questa-engine-bkrlkldq/simulate.log": "cce8fab789b13ef609cdd7f9a02effa1e2d315fda96005bb7dfbbdec74086a7a",
+    "runs/questa-engine-181ypqmh/result.json": "b5fb3ccc27d517bc1f0c334220a8d8f3cd33ac0d75975c99d88e6436edcba261",
+    "runs/questa-engine-181ypqmh/compile.log": "2e23dc074b2ef12a67e37eafa48ca57450c3e425b506a731428be2fef8770f37",
+    "runs/questa-engine-181ypqmh/simulate.log": "7caec21d0981e491c3df285e6d595b073069b687100e566d813dfbcba908f3a4"
+  }
+}
