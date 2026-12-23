@@ -21,6 +21,8 @@ def load(exchange, words, *, half_period, fifo_timeout, open_drain=0, packet_tim
     active, features = command(exchange, 0x0C, read=2)
     if active not in (1, 2) or not features & 1:
         raise OSError("Packed serial capability is unavailable")
+    if any(word&0xF000FF in (0xE0007A,0xE0008A) for word in words) and not features&32:
+        raise OSError('Queued transfer capability unavailable')
     needs_autonomous = any(word >> 20 == 14 and (word & 15 == 2 or word == 0xE00006)
                            for word in words)
     if needs_autonomous and not features & 2:

@@ -6,7 +6,8 @@ module protocol_core #(
     parameter ENABLE_AUTONOMOUS_RX = 0,
     parameter ENABLE_PACKET_OPS = 0,
     parameter ENABLE_BYTE_OPS = 0,
-    parameter ENABLE_AUTONOMOUS_TX = 0
+    parameter ENABLE_AUTONOMOUS_TX = 0,
+    parameter ENABLE_QUEUED_TRANSFER = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -71,8 +72,19 @@ module protocol_core #(
     assign tx_ready = atx_configured ? (running && !atx_owner && atx_free!=0) : tx_count < 4;
     wire [7:0] atx_mask=8'b1<<atx_pin;
     wire atx_drive=atx_configured && running;
-    assign pin_out = atx_drive ? ((out_latch & ~od_mask & ~atx_mask) | (atx_level ? atx_mask:8'd0)) : out_latch & ~od_mask;
-    assign pin_oe = (oe_latch & ~(out_latch & od_mask)) | (atx_drive ? atx_mask : 8'd0);
+    wire [7:0] legacy_pin_out = atx_drive ? ((out_latch & ~od_mask & ~atx_mask) | (atx_level ? atx_mask:8'd0)) : out_latch & ~od_mask;
+    wire [7:0] legacy_pin_oe = (oe_latch & ~(out_latch & od_mask)) | (atx_drive ? atx_mask : 8'd0);
+    wire q_available=ENABLE_QUEUED_TRANSFER!=0 && ENABLE_PACKED_SERIAL!=0;
+    wire q_host_command=command>=8'h18 && command<=8'h1e;
+    wire [7:0] q_status,q_owned,q_drive,q_out,q_data;
+    wire [63:0] q_response;
+    wire q_configured,q_bad,q_retire,q_read,q_busy;
+    wire [3:0] q_pending,q_completed;
+    wire [5:0] q_events;
+    wire [15:0] q_wait;
+    wire [2:0] q_reason;
+    assign pin_out=(legacy_pin_out&~q_drive)|(q_out&q_drive);
+    assign pin_oe=(legacy_pin_oe&~(q_configured && running ? q_owned:8'd0))|q_drive;
     wire [15:0] staged_ticks={atx_timing[23:16],atx_timing[31:24]};
     wire [15:0] staged_gap={atx_timing[7:0],atx_timing[15:8]};
 
@@ -86,7 +98,7 @@ module protocol_core #(
     wire [7:0] timed_rx_data, timed_rx_flags;
     wire atx_config_bad=atx_header[31:24]!=1 || atx_header[23] ||
         atx_header[15:8]<5 || atx_header[15:8]>8 || atx_header[7:0]>2 || staged_ticks<4 ||
-        od_mask[atx_header[18:16]] || (timed_rx_flags[2] && atx_header[18:16]==timed_rx_pin);
+        od_mask[atx_header[18:16]] || (q_configured && q_owned[atx_header[18:16]]) || (timed_rx_flags[2] && atx_header[18:16]==timed_rx_pin);
     wire autonomous_available = ENABLE_AUTONOMOUS_RX != 0 && ENABLE_TIMED_RX != 0;
     wire packet_available = ENABLE_PACKET_OPS != 0 && ENABLE_PACKED_SERIAL != 0 && autonomous_available;
     wire byte_available = ENABLE_BYTE_OPS != 0 && packet_available;
@@ -107,6 +119,7 @@ module protocol_core #(
                 if (length != 1) status = BAD_LENGTH;
                 else if (running) status = BAD_STATE;
                 else if (command == CONFIG_OD && atx_configured && payload[{2'd0,atx_pin}]) status=BAD_STATE;
+                else if(command==CONFIG_OD && q_configured && |(payload[7:0]&q_owned))status=BAD_STATE;
                 else if (command == BEGIN_LOAD && (payload[7:0] == 0 || payload[7:0] > 64))
                     status = BAD_COUNT;
             end
@@ -149,6 +162,7 @@ module protocol_core #(
                 else if (running) status = BAD_STATE;
                 else if (payload[0] && payload[23:8] < 4) status = BAD_COUNT;
                 else if (atx_configured && payload[0] && payload[3:1]==atx_pin) status=BAD_STATE;
+                else if(q_configured && payload[0] && q_owned[payload[3:1]])status=BAD_STATE;
             end
             TIMED_RX_STATUS, READ_TIMED_RX: begin
                 if (!ENABLE_TIMED_RX) status = BAD_COMMAND;
@@ -181,6 +195,7 @@ module protocol_core #(
                 else if(length!=0) status=BAD_LENGTH;
                 else if(command==TX_DISABLE && running) status=BAD_STATE;
             end
+            8'h18,8'h19,8'h1a,8'h1b,8'h1c,8'h1d,8'h1e:status=q_status;
             default: status = BAD_COMMAND;
         endcase
     end
@@ -195,11 +210,11 @@ module protocol_core #(
     wire [7:0] rx_fourth = read_count == 4 ? rx_fifo[rx_next3] : 8'd0;
     wire serial_enabled = ENABLE_PACKED_SERIAL != 0 && serial_selected;
     wire [7:0] isa_version = serial_enabled ? 8'd2 : 8'd1;
-    assign response = (command == STATUS && status == OK)
+    assign response = q_host_command ? q_response : (command == STATUS && status == OK)
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 3'd0, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 2'd0, q_available, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -316,6 +331,12 @@ module protocol_core #(
     end
     wire [7:0] byte_feed = byte_kind==15 ? byte_arg :
                            byte_arg==0 ? rx_shift : byte_arg==1 ? {3'd0,byte_length} : tx_shift;
+    wire q_primary=serial_enabled && q_available && (word&24'hf000ff)==24'he0007a;
+    wire q_branch=serial_enabled && q_available && (word&24'hf000ff)==24'he0008a;
+    wire q_instruction=q_primary || q_branch;
+    wire q_pin_conflict=q_configured &&
+       (((opcode==1 || opcode==2) && |(mask&q_owned)) ||
+        (opcode==9 && q_owned[word[2:0]]) || serial_transfer);
     wire atx_escape=serial_enabled && atx_available && (word & 24'hf000ff)==24'he0006a;
     wire [3:0] atx_kind=word[19:16];
     wire atx_bad_word=atx_kind>3 || (atx_kind!=2 && word[15:8]!=0);
@@ -330,7 +351,8 @@ module protocol_core #(
         case (opcode)
             0: illegal = |word[19:0];
             14: begin
-                if (atx_escape) illegal=atx_bad_word;
+                if(q_instruction)illegal=q_bad;
+                else if (atx_escape) illegal=atx_bad_word;
                 else if (byte_op) illegal=byte_illegal;
                 else if (serial_transfer)
                     illegal = !(serial_tx_on || serial_rx_on)
@@ -405,7 +427,8 @@ module protocol_core #(
     reg [7:0] exec_fault;
     always @* begin
         if (pc >= word_count) exec_fault = 2;                    // PC_RANGE
-        else if (illegal || atx_pin_conflict || (atx_escape && (!atx_configured || !atx_owner))) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if (illegal || q_pin_conflict || atx_pin_conflict || (atx_escape && (!atx_configured || !atx_owner))) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
+        else if (q_branch && {1'b0,word[13:8]}>=word_count)exec_fault=2;
         else if(atx_escape && !atx_instruction_ready && atx_deadline) exec_fault=4;
         else if (byte_op && byte_kind==0 && rx_shift>16) exec_fault=8'h94;
         else if (byte_op && byte_kind==3 && byte_remaining==0) exec_fault=8'h91;
@@ -438,6 +461,24 @@ module protocol_core #(
     wire stopping = accept && command == STOP;
     wire serial_admit = !serial_active && !serial_wait;
     wire execute = running && exec_fault == 0 && !stopping;
+    generate if(ENABLE_QUEUED_TRANSFER!=0 && ENABLE_PACKED_SERIAL!=0)begin : with_queued
+    queued_transfer #(.ENABLE(1)) queued (
+      .clk(clk),.rst_n(rst_n),.running(running),
+      .abort(stopping || (running && (exec_fault!=0 || opcode==0)) || (accept && command==CLEAR)),
+      .start(accept && command==START),.execute(execute && q_instruction),
+      .request(request),.command(command),.length(length),.payload(payload),.word(word),
+      .tx_latch(tx_shift),.rx_latch(rx_shift),.pins(pins),.od_mask(od_mask),
+      .uart_mask((atx_configured ? atx_mask:8'd0)|(timed_rx_flags[2] ? 8'b1<<timed_rx_pin:8'd0)),
+      .uart_flags(timed_rx_flags),.raised(2'd0),.status(q_status),.response(q_response),
+      .configured(q_configured),.owned_mask(q_owned),.drive_mask(q_drive),.drive_out(q_out),
+      .bad_word(q_bad),.retire(q_retire),.read_latch(q_read),.read_data(q_data),
+      .events(q_events),.pending_count(q_pending),.completed_count(q_completed),.busy(q_busy),.wait_count(q_wait),.last_reason(q_reason));
+    end else begin : without_queued
+      assign q_status=8'd1;assign q_response={8'd1,56'd0};assign q_configured=0;
+      assign q_owned=0;assign q_drive=0;assign q_out=0;assign q_bad=0;assign q_retire=0;
+      assign q_read=0;assign q_data=0;assign q_events=0;assign q_pending=0;assign q_completed=0;
+      assign q_busy=0;assign q_wait=0;assign q_reason=0;
+    end endgenerate
     assign timed_take = execute && (get_timed || (receive_or && !packet_rx_failed)) && timed_rx_valid;
     assign packet_discard = execute && discard_rx;
     wire pop = execute && ((opcode == 8 && tx_available)
@@ -648,7 +689,10 @@ module protocol_core #(
                 end
                 13: pc <= branch_taken ? target : pc + 1'b1;
                 14: begin
-                    if(atx_escape) begin
+                    if(q_instruction)begin
+                        if(q_branch)pc<=|(q_events&word[19:14]) ? {1'b0,word[13:8]}:pc+1'b1;
+                        else if(q_retire)begin pc<=pc+1'b1;if(q_read)rx_shift<=q_data;end
+                    end else if(atx_escape) begin
                         if(atx_instruction_ready) pc<=pc+1'b1;
                     end else if (byte_op) begin
                         pc<=pc+1'b1;

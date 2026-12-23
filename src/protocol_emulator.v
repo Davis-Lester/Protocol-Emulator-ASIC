@@ -7,7 +7,8 @@ module tt_um_davis_lester_protocol_emulator #(
     parameter ENABLE_PACKET_OPS = 1,
     parameter FPGA_SYNC_RESET = 0,
     parameter ENABLE_BYTE_OPS = 1,
-    parameter ENABLE_AUTONOMOUS_TX = 1
+    parameter ENABLE_AUTONOMOUS_TX = 1,
+    parameter ENABLE_QUEUED_TRANSFER = 0
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
@@ -51,7 +52,8 @@ module tt_um_davis_lester_protocol_emulator #(
     protocol_core #(
         .ENABLE_PACKED_SERIAL(ENABLE_PACKED_SERIAL), .ENABLE_TIMED_RX(ENABLE_TIMED_RX),
         .ENABLE_AUTONOMOUS_RX(ENABLE_AUTONOMOUS_RX), .ENABLE_PACKET_OPS(ENABLE_PACKET_OPS),
-        .ENABLE_BYTE_OPS(ENABLE_BYTE_OPS), .ENABLE_AUTONOMOUS_TX(ENABLE_AUTONOMOUS_TX)
+        .ENABLE_BYTE_OPS(ENABLE_BYTE_OPS), .ENABLE_AUTONOMOUS_TX(ENABLE_AUTONOMOUS_TX),
+        .ENABLE_QUEUED_TRANSFER(ENABLE_QUEUED_TRANSFER)
     ) engine (
         .clk(clk), .rst_n(active), .request(request), .command(command),
         .length(length), .payload(payload), .response(engine_response),

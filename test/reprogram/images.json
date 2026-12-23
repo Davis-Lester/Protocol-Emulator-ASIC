@@ -1,0 +1,10 @@
+{
+  "reply_only": {
+    "words": 45,
+    "encoded_sha256": "845694e93b707ac355e4e4d2c209e5caa14ffce95f7ba861bd8f97f543fe64f5"
+  },
+  "forward": {
+    "words": 47,
+    "encoded_sha256": "42497a795fd456b59456e3eb0c9dd45d96796d473b23f58b17f59212c259c6f8"
+  }
+}

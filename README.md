@@ -15,6 +15,14 @@ and [the engine-only architecture review](docs/ENGINE_ONLY.md).
 The isolated [GDS handoff](docs/ENGINE_ONLY_GDS.md) records setup checks and
 the push command; KV260 remains on hold.
 
+The isolated [queued-transfer RTL](docs/QUEUED_TRANSFER_RTL.md) adds counted
+SPI completions and event waits/branches behind `ENABLE_QUEUED_TRANSFER=1`.
+Its default remains off; model/RTL verification does not establish physical
+or board qualification for the changed source.
+
+The [same-instance STOP/reprogram regression](docs/REPROGRAM_REGRESSION.md)
+checks retained 45/47-word policies on one queue-enabled RTL instance.
+
 ## Run the pin tests
 
 From the repository root on Windows:

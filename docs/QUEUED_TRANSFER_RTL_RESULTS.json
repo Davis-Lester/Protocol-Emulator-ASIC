@@ -1,0 +1,589 @@
+{
+  "result": "PASS opt-in RTL/model and host/wire regression",
+  "branch": "codex/full-duplex-rtl",
+  "implementation_commit": "a47c4677297434f0576d4c1d5de7bde257479821",
+  "model_baseline": "28e0ccd",
+  "feature_default": 0,
+  "source_identity_note": "Runs began on 28e0ccd with edits; captured inputs match implementation commit after newline normalization.",
+  "rebound_inputs": [
+    "experiments/autonomous_tx/crc16_reply.asm",
+    "experiments/autonomous_tx/tx_spi_tb.sv",
+    "experiments/full_duplex_isa/model.py",
+    "experiments/full_duplex_isa/queued_event_tb.sv",
+    "experiments/full_duplex_isa/queued_rtl_tb.sv",
+    "experiments/full_duplex_isa/queued_spi_tb.sv",
+    "experiments/full_duplex_isa/rtl_vectors.py",
+    "experiments/full_duplex_isa/run_rtl.py",
+    "experiments/full_duplex_isa/verify.py",
+    "experiments/variable_packet/byte_spi_tb.sv",
+    "fpga/kv260/usb_vectors.py",
+    "model/engine.py",
+    "model/usb_hid_control.py",
+    "model/usb_low_speed.py",
+    "programs/autonomous_uart_reply.asm",
+    "programs/i2c.asm.in",
+    "programs/i2c_receive.asm.in",
+    "programs/jtag.asm",
+    "programs/ps2_echo.asm.in",
+    "programs/ps2_rx.asm",
+    "programs/pulse.asm",
+    "programs/serial_command_reply.asm",
+    "programs/spi_mode0.asm",
+    "programs/spi_mode1.asm",
+    "programs/spi_mode2.asm",
+    "programs/spi_mode3.asm",
+    "programs/swd_dpidr.asm",
+    "programs/swj_select.asm.in",
+    "programs/uart_fifo_tx.asm",
+    "programs/uart_rx.asm",
+    "programs/uart_tx.asm",
+    "scripts/questa_engine.py",
+    "src/autonomous_tx.v",
+    "src/protocol_core.v",
+    "src/protocol_emulator.v",
+    "src/protocol_spi.v",
+    "src/queued_transfer.v",
+    "src/timed_rx.v",
+    "test/engine_checks.vh",
+    "test/i2c_controller_checks.vh",
+    "test/jtag_controller_checks.vh",
+    "test/packed_serial_checks.vh",
+    "test/ps2_keyboard_checks.vh",
+    "test/pulse_reference.py",
+    "test/rmii_checks.vh",
+    "test/spi_controller_checks.vh",
+    "test/swd_host_checks.vh",
+    "test/tb.v",
+    "test/timed_rx_checks.vh",
+    "test/usb_hid_checks.vh",
+    "tools/assembler.py",
+    "tools/i2c.py",
+    "tools/isa_v2.py",
+    "tools/jtag.py",
+    "tools/ps2.py",
+    "tools/queued_ops.py",
+    "tools/serial_host.py",
+    "tools/swd.py",
+    "verification/test_queued_tools.py",
+    "verification/test_usb_hid_control.py",
+    "verification/test_usb_low_speed.py"
+  ],
+  "pdk": "none; digital RTL simulation and lint only",
+  "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+  "rtl": {
+    "run": "runs\\queued-rtl-wxyq29kg",
+    "cycles": 422442,
+    "cases": [
+      {
+        "name": "spi_0_False_3",
+        "cycles": 466
+      },
+      {
+        "name": "spi_0_False_10",
+        "cycles": 1362
+      },
+      {
+        "name": "spi_0_True_3",
+        "cycles": 466
+      },
+      {
+        "name": "spi_0_True_10",
+        "cycles": 1362
+      },
+      {
+        "name": "spi_1_False_3",
+        "cycles": 482
+      },
+      {
+        "name": "spi_1_False_10",
+        "cycles": 1378
+      },
+      {
+        "name": "spi_1_True_3",
+        "cycles": 482
+      },
+      {
+        "name": "spi_1_True_10",
+        "cycles": 1378
+      },
+      {
+        "name": "spi_2_False_3",
+        "cycles": 466
+      },
+      {
+        "name": "spi_2_False_10",
+        "cycles": 1362
+      },
+      {
+        "name": "spi_2_True_3",
+        "cycles": 466
+      },
+      {
+        "name": "spi_2_True_10",
+        "cycles": 1362
+      },
+      {
+        "name": "spi_3_False_3",
+        "cycles": 482
+      },
+      {
+        "name": "spi_3_False_10",
+        "cycles": 1378
+      },
+      {
+        "name": "spi_3_True_3",
+        "cycles": 482
+      },
+      {
+        "name": "spi_3_True_10",
+        "cycles": 1378
+      },
+      {
+        "name": "encoding_decode",
+        "cycles": 68224
+      },
+      {
+        "name": "537_core_cancel_phases_reset_represents_wrapper_deselect",
+        "cycles": 60681
+      },
+      {
+        "name": "backpressure_timeout",
+        "cycles": 5086
+      },
+      {
+        "name": "atomic_host_contention",
+        "cycles": 16113
+      },
+      {
+        "name": "host_rejection_staging_ownership_atomicity",
+        "cycles": 2252
+      },
+      {
+        "name": "infinite_wait_age_saturation",
+        "cycles": 66010
+      },
+      {
+        "name": "uart_relay_malformed_stop_event",
+        "cycles": 8517
+      },
+      {
+        "name": "53_word_crc_spi",
+        "cycles": 180807,
+        "reply_bytes": 78
+      }
+    ],
+    "commands": [
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "version.log"
+      },
+      {
+        "argv": [
+          "g++",
+          "--version"
+        ],
+        "exit_code": 0,
+        "log": "compiler-version.log"
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "queued_rtl_tb",
+          "--Mdir",
+          "obj",
+          "-Wno-fatal",
+          "../../src/protocol_core.v",
+          "../../src/queued_transfer.v",
+          "../../src/autonomous_tx.v",
+          "../../src/timed_rx.v",
+          "../../experiments/full_duplex_isa/queued_rtl_tb.sv",
+          "baseline.v"
+        ],
+        "exit_code": 0,
+        "log": "elaborate.log"
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Iobj",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__DepSet_h5dd5ba5e__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__DepSet_h5dd5ba5e__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__DepSet_h5dd5ba5e__1.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__DepSet_h93a1e44b__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__DepSet_h93a1e44b__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb__ConstPool_0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\obj\\Vqueued_rtl_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued.exe"
+        ],
+        "exit_code": 0,
+        "log": "build.log"
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued.exe"
+        ],
+        "exit_code": 0,
+        "log": "simulate.log"
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "queued_spi_tb",
+          "--Mdir",
+          "spiobj",
+          "-Wno-fatal",
+          "../../src/protocol_emulator.v",
+          "../../src/protocol_spi.v",
+          "../../src/protocol_core.v",
+          "../../src/queued_transfer.v",
+          "../../src/autonomous_tx.v",
+          "../../src/timed_rx.v",
+          "../../experiments/full_duplex_isa/queued_spi_tb.sv"
+        ],
+        "exit_code": 0,
+        "log": "spi-elaborate.log"
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Ispiobj",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h629c7b6b__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h629c7b6b__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__1.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__2.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__3.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__DepSet_h80d53115__4.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb__ConstPool_0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\spiobj\\Vqueued_spi_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued-spi.exe"
+        ],
+        "exit_code": 0,
+        "log": "spi-build.log"
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued-spi.exe"
+        ],
+        "exit_code": 0,
+        "log": "spi-simulate.log"
+      },
+      {
+        "argv": [
+          "C:\\msys64\\ucrt64\\share\\verilator\\bin\\verilator_bin.exe",
+          "--cc",
+          "--main",
+          "--timing",
+          "--top-module",
+          "queued_event_tb",
+          "--Mdir",
+          "eventobj",
+          "-Wno-fatal",
+          "../../src/queued_transfer.v",
+          "../../experiments/full_duplex_isa/queued_event_tb.sv"
+        ],
+        "exit_code": 0,
+        "log": "event-elaborate.log"
+      },
+      {
+        "argv": [
+          "g++",
+          "-std=c++20",
+          "-O1",
+          "-DVL_TIME_CONTEXT",
+          "-Ieventobj",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
+          "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb___024root__DepSet_hb075dba5__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb___024root__DepSet_hb075dba5__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb___024root__DepSet_hd6e7485e__0.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb___024root__DepSet_hd6e7485e__0__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb___024root__Slow.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb__main.cpp",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\eventobj\\Vqueued_event_tb__Syms.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
+          "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
+          "-lws2_32",
+          "-o",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued-event.exe"
+        ],
+        "exit_code": 0,
+        "log": "event-build.log"
+      },
+      {
+        "argv": [
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued-event.exe"
+        ],
+        "exit_code": 0,
+        "log": "event-simulate.log"
+      }
+    ],
+    "source_sha256": {
+      "src/protocol_core.v": "061700f347da78ccc70cb8fb9cb4bb69b5db9e96fbfbb2b5a91b19243e953199",
+      "src/queued_transfer.v": "544ab9f3c14d4db1f0e6377df8478a8ed8838137b5d64559db5abe7811f8268e",
+      "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+      "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+      "experiments/full_duplex_isa/queued_rtl_tb.sv": "94dd943825a4284a39719ce7fdbcd9c000678954098bf5401e77ab7e45ae3f83",
+      "runs/queued-rtl-wxyq29kg/baseline.v": "29b5b34f5b304409ff7ab9b5b7b0f764010704df89559edb67fe84f9014a6721",
+      "src/protocol_emulator.v": "4026d24ae9c7cfa36b6b9cd9c1e5fa5c826590e60be138b1d80ca2abd9258e78",
+      "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+      "experiments/full_duplex_isa/queued_spi_tb.sv": "1c3ae24f413385b532d11db41d646466449340c9f456aa090481ffe3ea0edada",
+      "experiments/full_duplex_isa/queued_event_tb.sv": "1c102f4d5963fd5eb332186992f0d5b7cdd40eaba3abbd47f275789d6210393c",
+      "experiments/full_duplex_isa/rtl_vectors.py": "593ddc47abf80cef1981c7fcaa17e2ca2371a64c539679a2d1f8d1c3cfd95a81",
+      "experiments/full_duplex_isa/model.py": "3b41b64aae0014589426085fd05b865bb4ee5ea361d9783ba67744e87b699f08",
+      "experiments/full_duplex_isa/run_rtl.py": "74acdc41221fffe4b043947e823a1bda9e6f265dea03dd33f3a24406203f4af2",
+      "experiments/full_duplex_isa/verify.py": "17272e85cba6eb2f979ded1d14a2392953b1406eb24159f16f3190469dd83404",
+      "tools/assembler.py": "6e0a7aa95bd7de9e9f9e5cdd84affd16d4807a1c5a53b6e28837cd3a86f8f642",
+      "tools/queued_ops.py": "0f81ea01ec055ac0dbf1907e964a8807590cc0dfb205609dcf2f4c0a41408dc1"
+    },
+    "vector_source_sha256": {
+      "experiments\\full_duplex_isa\\rtl_vectors.py": "593ddc47abf80cef1981c7fcaa17e2ca2371a64c539679a2d1f8d1c3cfd95a81",
+      "experiments\\full_duplex_isa\\model.py": "3b41b64aae0014589426085fd05b865bb4ee5ea361d9783ba67744e87b699f08",
+      "experiments\\full_duplex_isa\\verify.py": "17272e85cba6eb2f979ded1d14a2392953b1406eb24159f16f3190469dd83404",
+      "tools\\assembler.py": "6e0a7aa95bd7de9e9f9e5cdd84affd16d4807a1c5a53b6e28837cd3a86f8f642",
+      "tools\\queued_ops.py": "0f81ea01ec055ac0dbf1907e964a8807590cc0dfb205609dcf2f4c0a41408dc1"
+    },
+    "negative_control": {
+      "exit_code": 3221226505,
+      "result": "PASS deliberate expected output mutation rejected"
+    },
+    "feature_off_frozen_core": "28e0ccd:src/protocol_core.v"
+  },
+  "supplement": {
+    "result": "PASS",
+    "command": [
+      "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\queued-rtl-wxyq29kg\\queued.exe",
+      "+VECTORS=supplement.txt"
+    ],
+    "exit_code": 0,
+    "cycles": 15002,
+    "cases": [
+      {
+        "name": "counted_snapshots_mode0",
+        "cycles": 1318
+      },
+      {
+        "name": "counted_snapshots_mode0",
+        "cycles": 184
+      },
+      {
+        "name": "counted_snapshots_mode1",
+        "cycles": 1334
+      },
+      {
+        "name": "counted_snapshots_mode1",
+        "cycles": 186
+      },
+      {
+        "name": "counted_snapshots_mode2",
+        "cycles": 1318
+      },
+      {
+        "name": "counted_snapshots_mode2",
+        "cycles": 184
+      },
+      {
+        "name": "counted_snapshots_mode3",
+        "cycles": 1334
+      },
+      {
+        "name": "counted_snapshots_mode3",
+        "cycles": 186
+      },
+      {
+        "name": "16bit_profile_timeout_endian",
+        "cycles": 4811
+      },
+      {
+        "name": "16bit_profile_half_period_endian",
+        "cycles": 4147
+      }
+    ],
+    "source_sha256": "08d572d1f6f4a6c3f2f5f64d6a561cb6ba13ffee3769534c393ef35f6817808a",
+    "base_result_sha256": "ed27d70202bb71ba69fce5cc015ce1579aec9bcb5df4352823aced07902fe8aa"
+  },
+  "total_compared_cycles": 437444,
+  "pin_regression": {
+    "run": "runs\\questa-engine-m3z9015j",
+    "result": "PASS",
+    "reference_cycles": 3995056,
+    "legacy_crc_bytes": 383,
+    "autonomous_crc_bytes": 1055,
+    "commands": [
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-version"
+        ],
+        "log": "vlog-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-version"
+        ],
+        "log": "vsim-version.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlib.exe",
+          "work"
+        ],
+        "log": "vlib.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
+          "-sv",
+          "+define+QUESTA_STANDALONE",
+          "+define+ENGINE_ONLY_EQUIV",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\test",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\experiments\\variable_packet",
+          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\experiments\\autonomous_tx",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\protocol_core.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\autonomous_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\queued_transfer.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\timed_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\runs\\questa-engine-m3z9015j\\reference_top.v",
+          "C:\\Users\\Lester\\.codex\\worktrees\\full-duplex-rtl\\protocol-emulator-asic\\test\\tb.v"
+        ],
+        "log": "compile.log",
+        "exit_code": 0
+      },
+      {
+        "argv": [
+          "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vsim.exe",
+          "-c",
+          "-onfinish",
+          "stop",
+          "work.tb",
+          "-do",
+          "onerror {quit -code 1}; run 240 ms; quit -code 0"
+        ],
+        "log": "simulate.log",
+        "exit_code": 0
+      }
+    ],
+    "tools": {
+      "vlog": "Questa Intel Starter FPGA Edition-64 vlog 2023.3 Compiler 2023.07 Jul 17 2023",
+      "vsim": "Questa Intel Starter FPGA Edition-64 vsim 2023.3 Simulator 2023.07 Jul 17 2023"
+    }
+  },
+  "program": {
+    "words": 53,
+    "bytes": 159,
+    "free_words": 11,
+    "image_sha256": "388a2844504f7a250e294142dc34f2f292b4377ebaebdd1c4d76d0fd3e9f1a65",
+    "reply_bytes": 78,
+    "spi_peer_bytes": 8
+  },
+  "software": {
+    "command": "python -B scripts/workflow.py test-model",
+    "exit_code": 0,
+    "tests": 182
+  },
+  "lint": {
+    "command": [
+      "C:/msys64/ucrt64/share/verilator/bin/verilator_bin.exe",
+      "--lint-only",
+      "--timing",
+      "-Wno-DECLFILENAME",
+      "-Werror-LATCH",
+      "-Werror-MULTIDRIVEN",
+      "--top-module",
+      "tt_um_davis_lester_protocol_emulator",
+      "-GENABLE_QUEUED_TRANSFER=1",
+      "src/protocol_emulator.v",
+      "src/protocol_spi.v",
+      "src/protocol_core.v",
+      "src/queued_transfer.v",
+      "src/autonomous_tx.v",
+      "src/timed_rx.v"
+    ],
+    "exit_code": 0
+  },
+  "infrastructure": {
+    "command": "python -B scripts/workflow.py check",
+    "exit_code": 0,
+    "scope": "infrastructure only"
+  },
+  "tools": {
+    "verilator": "Verilator 5.026 2024-06-15 rev UNKNOWN.REV",
+    "compiler": "g++ (Rev2, Built by MSYS2 project) 14.2.0"
+  },
+  "limits": [
+    "Feature is explicitly opt-in and default off; no automatic physical/board promotion",
+    "Changed source is not covered by earlier GDS hash; area/timing/Fmax unmeasured",
+    "Core phase vectors represent deselection as conditioned reset; enabled top wire test covers actual ena release",
+    "Generated simulation C++ path escape and testbench timescale/width warnings remain in logs; enabled production RTL lint is clean",
+    "No synthesis, GDS, mapped GL, FPGA, KV260, push or merge performed"
+  ],
+  "evidence_sha256": {
+    "runs\\queued-rtl-wxyq29kg\\result.json": "ed27d70202bb71ba69fce5cc015ce1579aec9bcb5df4352823aced07902fe8aa",
+    "runs\\queued-rtl-wxyq29kg\\simulate.log": "a4b6a1db331656b2fd6a820815fd29037f0d0635420e1055cae5d304518b3364",
+    "runs\\queued-rtl-wxyq29kg\\spi-simulate.log": "7a820a33929c48594305ed510348a4b9081cdef4a7fad9adf17f0fc3c3960a88",
+    "runs\\queued-rtl-wxyq29kg\\event-simulate.log": "9816c0a9e1c3d5c51360fe25b9319751be0c733ea9cacb6cda9fe0ae0c4d7543",
+    "runs\\queued-rtl-wxyq29kg\\negative.log": "0cb370a2f1aa4462db41553c8df21700b68606b18c5ef3fc5fb090b47c4a6e4d",
+    "runs\\queued-rtl-wxyq29kg\\supplement.log": "d58cadf36983af6042171b57e3b781c629e3cb72cc2438f8a9a8fe56b0782bff",
+    "runs\\queued-rtl-wxyq29kg\\supplement.json": "6b790dd0f181d39e11ae911215b6652b8be28752ef739599bb8bff5cd7537e28",
+    "runs\\questa-engine-m3z9015j\\result.json": "5fde00a0ac4f15e0d3fafe6f7bb1301b269dbb6992d2c0e16c8c18e803b46de8",
+    "runs\\questa-engine-m3z9015j\\compile.log": "8d819ea2bea52f8e2ea223b1db41590d283a6183f964480d6183395a5ffb77ed",
+    "runs\\questa-engine-m3z9015j\\simulate.log": "a9a34e056a5238369d7d638039a0c816b1fba8609185b32159b2882b496c8c71",
+    "runs\\queued-software.log": "79a1259a94262fcbd78205817c6efbf457f1a785665bf33a4fa536572ce77cdb",
+    "runs\\queued-lint.log": "571628c61f815b19a41065f3d93e19fad247377de889ae6848b181b19163c71a",
+    "runs\\queued-infrastructure.log": "582711bd021104ca31c7536e78230179a4f3c7cad07e64f795f69280fa51d00c"
+  }
+}

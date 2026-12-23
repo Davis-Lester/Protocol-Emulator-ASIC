@@ -20,14 +20,21 @@ def main():
     parser.add_argument("--shard", type=int, choices=[*range(11),*range(20,26),*range(30,38)],
                         help="Run one gate-interface shard against behavioral RTL (not gate-level verification)")
     parser.add_argument("--compare-reference", action="store_true", help="Compare engine pins with frozen full top in mode zero")
+    parser.add_argument('--queued-gl', type=Path, metavar='NETLIST')
+    parser.add_argument('--models', type=Path, help='CMOS5L simulation models')
     args = parser.parse_args()
+    if bool(args.queued_gl) != bool(args.models):
+        parser.error('specify both --queued-gl and --models')
     runs = ROOT / "runs"
     runs.mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="questa-engine-", dir=runs))
     print(f"Run directory: {directory}", flush=True)
     rtl = [ROOT / "src" / name for name in (
-        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "autonomous_tx.v", "timed_rx.v",
+        "protocol_emulator.v", "protocol_spi.v", "protocol_core.v", "autonomous_tx.v", "queued_transfer.v", "timed_rx.v",
     )]
+    if args.queued_gl:
+        rtl = [(args.models / ('sg13cmos5l_' + suffix + '.v')).resolve()
+               for suffix in ['udp', 'stdcell']] + [args.queued_gl.resolve()]
     inputs = rtl + [ROOT / name for name in ("test/tb.v", "test/engine_checks.vh",
                     "test/pulse_reference.py", "programs/pulse.asm", "programs/uart_tx.asm",
                     "programs/uart_fifo_tx.asm", "programs/uart_rx.asm", "programs/autonomous_uart_reply.asm", "model/engine.py",
@@ -48,7 +55,7 @@ def main():
                                             "verification/test_usb_hid_control.py", "verification/test_usb_low_speed.py"))
     record = {"commit": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip(),
               "git_status": subprocess.check_output(["git", "status", "--short"], cwd=ROOT, text=True),
-              "input_sha256": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+              "input_sha256": {(str(p) if args.queued_gl else p.relative_to(ROOT).as_posix()): hashlib.sha256(p.read_bytes()).hexdigest()
                                for p in inputs},
               "pdk": "RTL behavioral simulation", "commands": [], "result": "FAIL"}
 
@@ -85,6 +92,11 @@ def main():
             (build / "usb_hid_trace.txt").write_text("".join(groups[args.shard-12]))
         record["shard"] = args.shard
         definitions = [] if args.shard is None else ["+define+GL_TEST",f"+define+GL_SHARD={args.shard}"]
+        if args.queued_gl:
+            if args.shard is None or args.compare_reference:
+                raise ValueError('queued GL requires a shard without RTL reference')
+            definitions.extend(['+define+QUEUED_GL', '+define+FUNCTIONAL', '+define+SIM'])
+            record["pdk"] = "CMOS5L functional gate simulation"
         for tool in ("vlog", "vsim"):
             record[tool] = run(tool, ["-version"], tool + "-version.log").strip()
         run("vlib", ["work"], "vlib.log")
@@ -105,7 +117,10 @@ def main():
         elif args.shard == 3: compare(build, expected, ("jtag",))
         elif args.shard == 6: compare(build, expected, ("swd",))
         record["result"] = "PASS"
-        print("PASS: full RTL pin regression" if args.shard is None else f"PASS: behavioral RTL gate-interface shard {args.shard}")
+        if args.queued_gl:
+            print(f"PASS: queued gate shard {args.shard}")
+        else:
+            print("PASS: full RTL pin regression" if args.shard is None else f"PASS: behavioral RTL gate-interface shard {args.shard}")
     except (OSError, RuntimeError, ValueError, AssertionError) as exc:
         record["error"] = str(exc)
         print(f"FAIL: {exc}", file=sys.stderr)

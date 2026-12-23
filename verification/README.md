@@ -25,3 +25,10 @@ The pulse RTL uses the pin driver and cycle comparison in [test/](../test/README
 Its first Questa run is recorded in [the handoff](../docs/HANDOFF.md).
 Independent UART/SPI-controller/I2C program checks, physical CDC review and
 engine synthesis remain open.
+
+## Same-instance programmable-policy RTL regression
+
+Run `python -B scripts/questa_reprogram.py` with Questa on PATH (or use
+`--bin`). See [the maintained contract](../docs/REPROGRAM_REGRESSION.md).
+This is a separate simulator regression; software unittest discovery does not
+run it. No physical, GDS or board execution is implied.

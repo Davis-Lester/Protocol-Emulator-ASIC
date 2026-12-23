@@ -1,0 +1,254 @@
+{
+  "result": "PASS encoded software model only",
+  "command": "python -B -m experiments.full_duplex_isa.run",
+  "exit_code": 0,
+  "source_commit": "fc3f6b5b4bd3caa78331b54088fdba3971aec70f",
+  "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "programs": {
+    "spi_uart_bridge": {
+      "words": 14,
+      "bytes": 42,
+      "free_words": 50,
+      "image_sha256": "4ca46157e6d432981cedac78ce835f692426d10ed2b77a768514da0aa92d1bfc",
+      "image_hex": [
+        "e8007a",
+        "600008",
+        "e2a57a",
+        "700002",
+        "600008",
+        "e6097a",
+        "e20d8a",
+        "e3007a",
+        "e1006a",
+        "700005",
+        "e5007a",
+        "e3006a",
+        "000000",
+        "f00001"
+      ],
+      "source": "EVENT_TIMEOUT 0\nLOOP 8\nsubmit:\nXFER_IMM 165\nDJNZ submit\nLOOP 8\nreceive:\nEVENT_WAIT 9\nBR_EVENT 8, fail\nXFER_POP\nTX_RX\nDJNZ receive\nXFER_DRAIN\nTX_DRAIN\nHALT\nfail:\nTRAP 1\n"
+    },
+    "uart_event_relay": {
+      "words": 6,
+      "bytes": 18,
+      "free_words": 58,
+      "image_sha256": "6298b7fbc3ebf49e9640d977a5ee5906c125d7226a62f8cc967c9b40345b0162",
+      "image_hex": [
+        "e6307a",
+        "e4058a",
+        "e00002",
+        "e1006a",
+        "500000",
+        "f00002"
+      ],
+      "source": "EVENT_WAIT 48\nBR_EVENT 16, fail\nGET_TIMED_RX 0\nTX_RX\nJMP 0\nfail:\nTRAP 2\n"
+    },
+    "counted_spi": {
+      "words": 13,
+      "bytes": 39,
+      "free_words": 51,
+      "image_sha256": "ffed0c1eac76cbad54e08c5ae28ebf926ff0be9593b302e16ccc5fc63b45e2b1",
+      "image_hex": [
+        "600008",
+        "e2967a",
+        "700001",
+        "e6097a",
+        "e20c8a",
+        "e3007a",
+        "e4017a",
+        "e0004c",
+        "500003",
+        "e10b8a",
+        "500003",
+        "000000",
+        "f00003"
+      ],
+      "source": "LOOP 8\nsubmit:\nXFER_IMM 150\nDJNZ submit\nread:\nEVENT_WAIT 9\nBR_EVENT 8, fail\nXFER_POP\nXFER_COUNT 1\nBRRX 0, check\nJMP read\ncheck:\nBR_EVENT 4, done\nJMP read\ndone:\nHALT\nfail:\nTRAP 3\n"
+    },
+    "crc16_and_spi": {
+      "words": 53,
+      "bytes": 159,
+      "free_words": 11,
+      "image_sha256": "388a2844504f7a250e294142dc34f2f292b4377ebaebdd1c4d76d0fd3e9f1a65"
+    }
+  },
+  "crc_spi": {
+    "words": 53,
+    "free_words": 11,
+    "cycles": 180740,
+    "uart_reply_bytes": 78,
+    "spi_bytes": 8,
+    "host_operations": 0
+  },
+  "assigned_primary_words": 587,
+  "rejected_reserved_primary_words": 3509,
+  "assigned_branch_words": 4032,
+  "production_rejects_all_assigned": true,
+  "profile_record_hex": "0123350c0a0000000808",
+  "limits": [
+    "Private model only: production encoders/RTL/capability unchanged",
+    "No RTL/GDS/FPGA/KV260 run",
+    "Clocked byte-per-CS protocol only; no continuous-CS block transfer or DMA",
+    "Independent peers verify model pin behavior; no RTL equivalence or silicon timing claim"
+  ],
+  "source_sha256": {
+    "experiments\\full_duplex_isa\\model.py": "e218095a338a96e01509886d6938f8b991435ca403142fff1d40b15f1b961f96",
+    "experiments\\full_duplex_isa\\run.py": "af76fc621c488d0ac2dd38c5f5b733dca9b61de02ea03fbb2d1affc1cf1a60f0",
+    "experiments\\full_duplex_isa\\verify.py": "79beeafc713c07a7c7cc6a60892c4cf50efb67445b66888ab4d59fda225290e0",
+    "verification\\test_full_duplex_isa.py": "b84613683e7a7d319bda68b71e1461314d23bc2ac30dd9bfc0190b4853b41fed",
+    "experiments\\autonomous_tx\\model.py": "fd4790a1515ed5bffa8529b0af5904afed96934b6c536a7a18b761a624995658",
+    "experiments\\autonomous_tx\\crc16_reply.asm": "0d32e65abca13f0e3eaa27388ca0ee0fe7009032bf4d5e3c2cd2c6e25c6863e5",
+    "experiments\\variable_packet\\byte_isa.py": "10724ec0d7fbac3a665ebf68dbdbc41fade8308e864d5dbc0077193d0539f175",
+    "experiments\\programmable_serial\\engine.py": "bee849ba55032aa9e929cf3965035a93359daf91c6665f2948e8c08e7bb2cea0",
+    "model\\engine.py": "fcc70a02b96be23140367d2672acdd7060da3de958875880602dd10f7aefb553"
+  },
+  "spi_cases": [
+    {
+      "mode": 0,
+      "msb": false,
+      "half_period": 3,
+      "cycles": 440,
+      "retired": 62
+    },
+    {
+      "mode": 0,
+      "msb": false,
+      "half_period": 10,
+      "cycles": 1336,
+      "retired": 62
+    },
+    {
+      "mode": 0,
+      "msb": true,
+      "half_period": 3,
+      "cycles": 440,
+      "retired": 62
+    },
+    {
+      "mode": 0,
+      "msb": true,
+      "half_period": 10,
+      "cycles": 1336,
+      "retired": 62
+    },
+    {
+      "mode": 1,
+      "msb": false,
+      "half_period": 3,
+      "cycles": 456,
+      "retired": 62
+    },
+    {
+      "mode": 1,
+      "msb": false,
+      "half_period": 10,
+      "cycles": 1352,
+      "retired": 62
+    },
+    {
+      "mode": 1,
+      "msb": true,
+      "half_period": 3,
+      "cycles": 456,
+      "retired": 62
+    },
+    {
+      "mode": 1,
+      "msb": true,
+      "half_period": 10,
+      "cycles": 1352,
+      "retired": 62
+    },
+    {
+      "mode": 2,
+      "msb": false,
+      "half_period": 3,
+      "cycles": 440,
+      "retired": 62
+    },
+    {
+      "mode": 2,
+      "msb": false,
+      "half_period": 10,
+      "cycles": 1336,
+      "retired": 62
+    },
+    {
+      "mode": 2,
+      "msb": true,
+      "half_period": 3,
+      "cycles": 440,
+      "retired": 62
+    },
+    {
+      "mode": 2,
+      "msb": true,
+      "half_period": 10,
+      "cycles": 1336,
+      "retired": 62
+    },
+    {
+      "mode": 3,
+      "msb": false,
+      "half_period": 3,
+      "cycles": 456,
+      "retired": 62
+    },
+    {
+      "mode": 3,
+      "msb": false,
+      "half_period": 10,
+      "cycles": 1352,
+      "retired": 62
+    },
+    {
+      "mode": 3,
+      "msb": true,
+      "half_period": 3,
+      "cycles": 456,
+      "retired": 62
+    },
+    {
+      "mode": 3,
+      "msb": true,
+      "half_period": 10,
+      "cycles": 1352,
+      "retired": 62
+    }
+  ],
+  "verification": {
+    "full_suite": {
+      "command": "python -B scripts/workflow.py test-model",
+      "exit_code": 0,
+      "tests": 176,
+      "new_isa_tests": 25
+    },
+    "lifecycle_cases": 537,
+    "simultaneous_spi_uart_cancel_cases": 3,
+    "random_host_bytes": 200,
+    "independent_spi_uart_cases": 16,
+    "negative_control": "PASS deliberate first RX byte corruption rejected by independent SPI/UART oracle",
+    "infrastructure": {
+      "command": "python -B scripts/workflow.py check",
+      "exit_code": 0,
+      "scope": "infrastructure, not design verification"
+    },
+    "production_source_identity": {
+      "command": "git diff --exit-code 4ef8613 -- src info.yaml tools model fpga .github",
+      "exit_code": 0
+    }
+  },
+  "evidence_sha256": {
+    "runs\\full-duplex-isa\\software.log": "6db45ad6fdb9237c1ff56e1845f04fbae190b763765e36cfdd0ef3d03d90b5dc",
+    "runs\\full-duplex-isa\\run.log": "4844f9d7893e472e07db8343557120d5879406002f7918b65dbb45fc04707c63",
+    "runs\\full-duplex-isa\\infrastructure.log": "582711bd021104ca31c7536e78230179a4f3c7cad07e64f795f69280fa51d00c",
+    "runs\\full-duplex-isa\\results.json": "9ee4e1dca685a18da31d18673a012f09c4cc4e66856b4573927dc9a4288d290f"
+  },
+  "review_notes": [
+    "Initial test setup had a missing Config import and an overly strict unclaimed-pin expectation; corrected before accepted run.",
+    "Readiness events are levels; ERROR includes inherited UART flags requiring RX_DISCARD, not only EVENT_ACK.",
+    "SPI uses byte-per-CS reserved-slot admission, more conservative than the previous scheduling abstraction.",
+    "Execution checked at committed fc3f6b5; subsequent changes are evidence/documentation only."
+  ]
+}

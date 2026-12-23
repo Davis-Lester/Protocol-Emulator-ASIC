@@ -2492,3 +2492,458 @@ CI remains pending push; existing GDS/25-GL/precheck qualification is retained
 by exact physical input identity. No new GDS, mapped GL, FPGA or board run,
 push or merge was performed. Main/manual physical CI stays enabled, this
 integration branch skips duplicate GDS, and KV260 remains on hold.
+
+## Programmable full-duplex software study
+
+Local Codex owns isolated codex/full-duplex-study from merged main 4ef8613.
+Production RTL/tools/model/FPGA/constraints/CI inputs remain unchanged. This
+advances reusable programmability by measuring overlap, events, queue bounds
+and host demand before selecting ISA additions. Server EDA ownership remains
+unchanged. No RTL, synthesis, GDS, FPGA, KV260, push or merge occurred.
+
+FULL_DUPLEX_STUDY.md and FULL_DUPLEX_STUDY_RESULTS.json document 275 scheduling
+cases, 30 blackout cases, 12 long-stream cases and ten coupled UART relay
+cases, plus twelve existing packed-SERIAL timing probes across all SPI modes.
+The current 45-word UART model passes six mixed packets /78 reply bytes with
+zero execution-time host commands. Proposed paths use byte scheduling with
+synthetic processing costs, not a new encoded or pin-accurate ISA model.
+
+At 20 MHz and synthetic PROCESS=64, 1 MHz SPI scheduling throughput is
+88495.6 B/s blocking versus 124792.8 queued; event dispatch uses 512 cycles
+versus 24135 polling cycles across 256 bytes. Four-byte current host framing
+caps each direction at 29411.8 B/s at assumed 1 MHz host clock before polls.
+UART RX8/TX32 hides slower-egress imbalance for 512 bytes but loses 39/2048;
+no finite FIFO cures sustained overload. An initial 500 us UART blackout
+needs five slots for the tested phase; depth eight passes, current depth two
+loses three bytes. Queue data bit counts are not area/timing estimates.
+
+Recommend a nonblocking queued SPI transfer contract reusing SERIAL profiles,
+level EVENT_WAIT/BR_EVENT with sticky set-dominant errors, atomic counted queue
+access and exclusive ownership, then evaluate bounded RX storage. Preserve
+existing UART front ends. Avoid a second context until actual applications
+justify it; tested two-context allocation is fixed half-rate, not all possible
+schedulers. Proposed ownership, cancellation and timeout semantics still need
+encoding and cycle-level verification before RTL. Symbolic kernels are not
+program-fit evidence. Actual assembled SPI loops are 19 bit-bang /6 packed words.
+
+All 151 software tests including 14 new event-race/boundary/framing/pressure
+tests pass, plus repository infrastructure and production-source equality.
+Raw logs/full measurements remain ignored in runs/full-duplex. Reviewed
+summaries record commands, Python version, source/evidence hashes and exits.
+An early event idle-bit precedence mistake was caught/corrected before the
+accepted run. AI assistance implemented, checked and documented this study.
+KV260 stays on hold. No physical or board qualification is inferred.
+
+## Encoded queued-transfer/event ISA ownership
+
+Local Codex owns isolated codex/full-duplex-isa from 2e19368. This phase
+specifies and encodes one-byte queued SPI transfers, counted completions and
+local event waits/branches, retaining one CPU and existing independent UART
+front ends. Production RTL/tools/model/constraints/CI are unchanged. Private
+code is under experiments/full_duplex_isa; no hardware capability is advertised.
+Server EDA ownership is unchanged. No RTL, synthesis, GDS, FPGA, KV260, push
+or merge is authorized or performed. AI spec/model verification is documented
+in FULL_DUPLEX_ISA.md and its reviewed results. KV260 remains on hold.
+
+## Queued-transfer/event encoding and model verified
+
+Implementation fc3f6b5 on codex/full-duplex-isa assigns primary E-op-arg-7A
+and BR_EVENT E-mask6-target6-8A private words. All 4619 assigned words reject
+in the unchanged current model; 3509 primary combinations remain reserved.
+Private ten-byte SPI profiles are stopped-only/canonical and choose exclusive
+host or engine ownership. Eight pending bytes and eight counted completions
+are separate from existing queues; completion capacity is reserved before
+wire launch. Submission snapshots bytes, and never blocks the CPU on wire
+completion unless admission itself lacks space. Only byte-per-CS is defined.
+
+EVENT_WAIT/BR_EVENT use level readiness and sticky timeout/error events.
+Same-edge set beats ACK and completion beats timeout expiry. Four wait reasons
+soft-timeout without consuming data; recovery may branch/ACK/retry or STOP.
+Inherited UART errors need RX_DISCARD. STOP/HALT/fault/reset/deselection cancel
+new queues/worker/events and release pins; STOP retains program/profile,
+reset invalidates them. Existing autonomous UART RX/TX are reused.
+
+Encoded programs are 14-word SPI/UART bridge, 6-word UART relay, 13-word counted
+SPI, and 53-word CRC16 plus eight nonblocking SPI submissions (11 words free).
+The latter passes six UART packets /78 reply bytes and eight SPI exchanges
+concurrently with zero execution-time host operations. This is bounded work,
+not a continuous SPI streaming or bulk-DMA claim. Sixteen independent pin-peer
+cases cover all SPI modes/orders at H=3/10 and decode UART output. Counts,
+all-or-nothing host bursts and randomized 200-byte contention pass. Lifecycle
+sweeps cover 537 phase/action cases plus both units active cancellation.
+
+All 176 software tests including 25 new ISA tests pass, with deliberate RX-byte
+corruption rejected, exact completion-timeout priority checked, and all count
+selectors verified. Infrastructure and production input identity checks pass.
+FULL_DUPLEX_ISA.md specifies encodings, timing, ownership, recovery and limits;
+FULL_DUPLEX_ISA_RESULTS.json records reviewed commands/exits/source/image/log
+hashes. Full logs/images remain ignored in runs/full-duplex-isa. Production
+RTL/tools/model/FPGA/constraints/CI inputs are unchanged from 4ef8613. No RTL,
+EDA, GDS, FPGA/KV260 run, push or merge occurred. Local Codex owns model/spec;
+server EDA ownership is unchanged. AI contributions are documented.
+
+## Queued-transfer RTL implementation ownership
+
+The user authorized local RTL implementation/verification on isolated
+codex/full-duplex-rtl from 28e0ccd. Local Codex owns this work, including
+staged host configuration, capability-aware tools and model/RTL comparison;
+server physical EDA ownership is unchanged. No synthesis, GDS, FPGA or KV260
+run is part of this task. KV260 remains on hold. The extension defaults off
+in the core and ASIC top, with explicit enabled benches and source manifests.
+QUEUED_TRANSFER_RTL.md specifies transport and reviewed verification scope.
+
+## Queued-transfer/event RTL verified
+
+Implementation a47c467 adds the opt-in module, core/top parameter and capability
+bit 5, production assembler/disassembler support and stopped-only staged host
+commands 0x18..0x1E. Queue ownership, pin conflicts, atomic put/pop, counted
+completions, RX reservation, event waits/branches, soft timeouts and cancellation
+match the private cycle contract. A finite-width infinite-wait age saturates
+at 65535 in RTL/model; timeout reasons are retained in status diagnostics.
+The feature defaults off. Default source manifests include the extra module.
+
+Main differential simulation passes 422442 edges; source-guarded supplements
+pass 15002 more, totaling 437444. Every edge also compares feature-off RTL to
+frozen 28e0ccd. All primary op/argument combinations and branch-mask boundary
+targets are exercised, plus modes/orders, host ownership/atomicity/rejections,
+RX pressure, timing byte order, timeout boundary, malformed UART stop, count
+snapshots, 537 reset/STOP phase actions and infinite waits. Reservation checks
+pass. Expected-output corruption fails at row zero as required. Direct RTL
+set/ACK race, level readiness, timeout and abort checks pass.
+
+Enabled top-level host-SPI regression loads the 53-word CRC16/SPI image and
+independently checks 78 UART reply bytes and eight SPI frames, STOP, invalid
+profile rejection and asynchronous deselection/reset. The image is 159 bytes,
+11 words free, and agrees with the public assembler. The full default pin
+suite passes 383/1055 CRC bytes and 3995056 frozen reference cycles. All 182
+software tests, infrastructure checks and enabled-top latch/multiple-driver
+lint pass; production lint has no warnings. Simulation testbench/generated
+C++ notices are retained. Initial branch fault-priority and parameter-width
+issues were corrected before accepted checks.
+
+QUEUED_TRANSFER_RTL.md specifies transport, scope and reproduction commands;
+QUEUED_TRANSFER_RTL_RESULTS.json binds source, tools, commands/exits and parsed
+criteria to the implementation. Raw output stays ignored in runs/. No new
+physical qualification, area or timing is claimed. No synthesis, GDS, mapped
+GL, Vivado, KV260, push or merge was performed. Server EDA ownership remains
+unchanged, local Codex owns RTL/review, and KV260 stays on hold. AI contributions
+are documented. This is an isolated verified RTL candidate, not a main change.
+
+## Maintained same-instance STOP/reprogram regression
+
+Local Codex owns isolated codex/reprogram-regression based on queued RTL
+2ec5b6708d47329208803b32b72630b7b5c99056. Server physical EDA ownership is
+unchanged. Programs crc16_reply_only.asm (45 words) and crc16_forward_spi.asm
+(47 words) retain the verified images. scripts/questa_reprogram.py runs the
+maintained single-instance host/pin regression without scratch dependencies.
+See REPROGRAM_REGRESSION.md for scope and reproduction. Independent CRC,
+timing,overlap,drain,ownership,reset,host-window and stale-output checks remain;
+UART-bit/SPI-edge/reset trace mutations must fail. No production RTL or
+constraints changed. One-byte RTL evidence does not establish physical timing
+or arbitrary-length buffering. Main fallback unchanged; no GDS,KV260,
+publication or remote CI. AI-assisted promotion and review recorded here.
+
+Validation: maintained Questa runner PASS on nominal 20ns RTL, both 45/47-word
+phases, same START-to-ingress phase338 cycles, no-reset STOP/reload, consumed
+loopback, 8 overlapping sampling edges and 4 early UART bytes. Actual UART-bit,
+SPI-edge and reset-sample negative traces are rejected. Full software suite:
+182 tests PASS. workflow.py check PASS is infrastructure only. Exact commands,
+source/image hashes, tool versions and parsed results are in ignored
+runs/questa-reprogram-h4eg3_ut/report.json and its verified SHA256SUMS.json.
+An initial sandbox DLL-loading failure is retained in a separate failed run;
+outside-sandbox Questa passed. No design/source workaround was needed.
+
+## Isolated queued timing investigation after regression commit
+
+Regression committed5c09c64 on codex/reprogram-regression. Separate branch
+codex/queued-admission-timing preserves identical RTL while investigating
+mapped shared control. QUEUED_TIMING_INVESTIGATION.md records a verified
+19673-cell JSON/Verilog correspondence and broad support of the routed
+witness. No source-predicate equivalence or timing gain is claimed; no new
+candidate RTL or EDA run. Prior rejected variants remain rejected. Physical
+qualification is still blocked; no speculative GDS. KV260 remains on hold.
+Local source/review ownership only; server EDA ownership unchanged.
+
+Queued control-function proof attempt: pinned formal tools executed; process
+exits0 but no proof PASS. Original FSM recoding and three unproved unnamed
+state mappings prevent accepting24 provisional SAT comparisons. See
+QUEUED_TIMING_INVESTIGATION.md and ignored runs/control-predicate-proof/.
+No RTL optimization,timing improvement or cycle-equivalence claimed; no
+GDS/KV260. Local formal work only; server physical ownership unchanged.
+
+Selected queued-state correspondence now PASS:16 reset-base/next-state
+relations,legal-stage preservation,and rejecting wrong-mapping control with
+pinned formal tools. Scope is compositional selected-state mapping,not whole
+chip sequential equivalence or four-state X/Z behavior. Seven newly exposed
+unnamed bits are complemented packet_timeout reset3000 bits. Corrected
+control-predicate retry still has24 counterexamples and no accepted identity.
+No timing fix or gain claimed; no source/constraint,STA,GDS or KV260 change.
+See QUEUED_TIMING_INVESTIGATION.md and ignored
+runs/state-correspondence-proof/{REVIEW.md,result.json,commands.json}.
+AI-assisted formal work remains locally owned; server physical ownership and
+qualified main fallback unchanged.
+
+Actual mapped composite predicate now PROVED with rejecting omitted-term
+control and both-polarity witnesses. QUEUED_CONTROL_COMPOSITE.md records the
+exact expression. A direct scalar fault-presence candidate passed actual-core
+SAT,50784 abstract four-state cases,422442 model/RTL cycles,537 lifecycle
+cases,53-word pin/event tests and maintained45/47 STOP/reload regression.
+Matched pinned three-corner ideal STA gives slow PC gain0.299496ns with
+mapped area+0.4331%,no added flops. This fails the predefined1ns useful-gain
+screen. Candidate is REJECTED for physical follow-up and retained only in
+ignored runs/fault-presence-check/candidate_core.v. Production RTL restored.
+No GDS,KV260 or physical work; no extracted timing improvement claimed.
+Exact logs/commands/results/hashes remain in runs/composite-timing-review/.
+Local formal/mapping ownership only; server physical ownership unchanged.
+
+Next proved-composite experiment: queued-word local fault specialization.
+Actual-core SAT proves equivalence and queued exclusion of the ten-term tail;
+omitted q_bad guard is rejected.65536 actual-core X/Z probes,422442 model/RTL
+cycles,537 cancellation cases,53-word pin/event and maintained45/47 no-reset
+reprogram regression PASS. Fresh matched ideal PC slack regresses0.161074ns
+slow,0.084997ns typical,0.058649ns fast despite mapped area-0.5247%. No added
+flops. REJECTED; candidate retained ignored and production RTL restored.
+QUEUED_LOCAL_FAULT_REVIEW.md records scope and exact evidence paths. No GDS,
+physical closure or KV260. Local formal/mapping ownership only; server
+physical ownership and qualified main fallback unchanged.
+
+Timing-path review and new8x8 banked read: preceding logic rewrites retained
+PC->fetch/control->queue worst witnesses and redistributed fanout/buffering.
+New banked read passes arbitrary-memory SAT,wrong-bank negative,11520 actual
+four-state cases,422442 model/RTL cycles,537 cancel cases,53-word pin/event
+and maintained45/47 STOP/reload regression. Matched ideal PC gains only
+0.083255ns slow,0.078474ns typical,0.049059ns fast; mapped area-0.4787%,no new
+flops. Below1ns screen; REJECTED for physical follow-up. Core restored; source
+retained ignored. QUEUED_BANKED_FETCH_REVIEW.md and runs/banked-fetch-review/
+record full proof,measurements and path attribution limits. No GDS or KV260.
+
+Placement/buffering review: routed queue/PC witness buffers account for about
+62% of summed data-path cell arcs. Critical composite net has69.2469fF
+extracted wire/coupling versus71.537fF reported load (96.8%),one receiver,
+185.294um separation and504.3752ohm series path. Strong evidence for material
+load/buffering contribution,not proof of sole cause or recoverable slack.
+Existing post-GRT repair is already enabled at200um/40% slew/10% cap.
+Supported next experiment: matched cloned pre-repair checkpoint replay,
+max-wire200um vs100um ONLY,through post-GRT timing repair;no detailed route
+or GDS in that pilot.10 initial-state views verified; actual pinned Tcl/CLI
+support inspected. QUEUED_PLACEMENT_BUFFERING.md records exact guards,limits,
+source/settings and explicitly UNEXECUTED command plan. No new timing result,
+physical edit,RTL change or KV260. Unsupported limited detailed ECO stays
+closed; fresh extracted qualification remains necessary after any pilot.
+
+Matched wire-length pilot EXECUTED locally under user authorization: same
+verified checkpoint/config,200um vs100um only,through post-GRT timing repair.
+Stopped before detailed routing/RCX/GDS;no KV260. Fresh control slow WNS
++3.424878ns vs100um+2.461512ns (0.963366ns worse). Area496474.27->529926.36um2
+(+6.73793%). Fast hold0.171539->0.154750ns,passes0.15ns but marginal. All2995
+register D/CLK/reset functions and top outputs proved equivalent to common
+reference;wrong-D mutation rejected. Final annotations25known/0partial,
+electrical/placement checks clear,GRT overflow0 both.100um lowers local
+composite-driver load but adds a3-buffer chain and worsens full paths.
+REJECT100um;retain200um baseline. QUEUED_WIRE_LENGTH_PAIR.md and ignored
+runs/repair-wirelength-pair/ record complete evidence. Estimates are not new
+extracted closure;old-1.276192ns remains. Server signoff ownership unchanged.
+
+Targeted buffer pilot complete on codex/queued-admission-timing, starting
+be10ad9, with exact queued source 2ec5b67 unchanged. One legal candidate:
+wire15632 BUF1->BUF8 moved next to _23928_, separation185.294->6.583um;
+all other cells,net endpoints,pins,footprint and normalized SDC unchanged.
+Matched full GRT on control and candidate,then fresh3-corner STA,not detailed
+route/RCX/GDS. Slow WNS3.427182->3.717583ns (+0.290401ns);target-through
+gain0.539032ns but PC[2]->queue bypass now limits. Fast hold0.171497ns,
+area+16.3296um2 (+0.003289%),cell/flop counts unchanged33357/2995. All-corner
+TNS0,known25/0 annotations,electrical/placement checks clear,GRT overflow0.
+All2995 matched-state D/CLK/reset functions and24top outputs SAT PASS for
+both netlists;wrong-D negative rejected. Prior270 evidence files,10 common
+views and33 staged inputs hash-verified. REJECT promotion:shared/global
+gain below0.5ns screen;retain200um reference. QUEUED_BUFFER_PILOT.md and
+ignored runs/buffer-local-pilot/ preserve commands,exits,hashes and limits.
+Local authorized checkpoint ownership only;server signoff unchanged. No RTL,
+main,remote CI,detailed route,GDS,ECE or KV260 changes. Old extracted queue
+-1.276192ns remains;qualified main fallback unchanged. AI-assisted review.
+
+New limiting-path investigation at09c04fe:read-only fresh slow/fast diagnostic
+STA on both saved pilot checkpoints,geometry and library screening only.
+PC[2]->pq[7][0] was already3.731833ns in200um,now3.717583ns after buffer pilot.
+All79 monitored queue/PC/RX worst paths now traverse NOR4 _23555_/Y rather than
+the previous _23928_ target.40 buffers contribute9.187717ns (58.54%cell arcs);
+NOR4 is largest logic arc0.701558ns,slew0.682733ns. Recommend ONE new bounded
+checkpoint candidate:NOR4_1->NOR4_2 plus3.780um move into screened ROW_144 gap,
+on the retained buffer-only arm;compare matched buffer-only and200um controls.
+Same named function;pin ORDER differs,so explicit named-net preservation and
+full2995-state miter are mandatory if implemented. Local table screen includes
+extra upstream input load and suggests~0.258ns nominal3-arc gain,not candidate
+STA;additional global gain needed0.209599ns,so headroom is narrow. No candidate
+implemented/proved and no new closure claimed. QUEUED_LIMITING_PATH.md and
+ignored runs/limiting-path-review/ retain exact reports,commands,checks and
+next gates.76 prior artifact hashes verified. Production unchanged;no synth,
+optimization,route,GDS,KV260 or ECE run. Prior rejects and-1.276192ns extracted
+status remain. Local diagnostic ownership only;server signoff unchanged.
+
+NOR4 pilot executed from32d3d31 under user authorization:one new NOR4_2 plus
+one-row move on buffer-only image;fresh matched200um/buffer-only controls.
+All2995 matched-state D/CLK/reset functions+24outputs SAT PASS for3netlists;
+wrong-D negative rejected. Named power/signal pins preserved despite master
+pin-order difference;only intended2instances versus200um changed. Placement,
+electrical,annotation25/0 and GRT overflow0 checks pass. Fast hold0.171538ns,
+area496501.488um2 (+0.005482%vs200um),33357cells/2995flops,TNS0 all corners.
+REJECT:slow WNS3.304331ns vsbuffer3.717583 and200um3.427182;typical9.456326ns
+also regresses. Both controls reproduce all prior metrics exactly. NOR-through
+path gains0.276667ns,but unchanged _13925_ gets a long global-guide detour,
+driver load18.066->48.874fF,causing PC[3] composite path to limit again. Same130
+path pins;largest arc increases _23899_0.447412ns,_23926_0.171183ns. Read-only
+detour review only;no further candidate. QUEUED_NOR4_PILOT.md and ignored
+runs/nor4-strength-pilot/ retain commands,exits,hashes and full evidence.
+Retain200um baseline;production unchanged. No detailed route,RCX,GDS,KV260,
+ECE,remote CI or publication. Old extracted-1.276192ns/no final DRC/LVS status
+and qualified main fallback remain. Local bounded execution ownership only;
+server signoff unchanged. AI-assisted experiment/review.
+
+_13925_ detour remedy tested frombda4aca:one routing-only trial of supported
+global_route -critical_nets_percentage1 versus default ordering on identical
+NOR ODB,plus fresh200um control. Cells/placement/named nets/ports/SDC unchanged
+between NOR control/remedy; final netlists byte-identical to prior NOR proof.
+Fresh2995-register D/CLK/reset+24output SAT PASS;wrong-D control rejected.
+REJECT:guide detour unchanged;slow WNS3.304274ns vsdefault3.304331ns and200um
+3.427182ns. Fast hold0.171538ns;area496501.488um2 identical to NOR control
+(+0.005482%vs200um). TNS0 all corners,annotations25/0,electrical/placement
+clear,GRT overflow0. Both controls reproduce previous metrics exactly. Flag
+application verified;actual net-priority membership is not exported,so this
+does not prove every routing approach fails. No sweep or further candidate.
+QUEUED_DETOUR_REMEDY.md and ignored runs/detour-remedy/ retain full inputs,
+script delta,commands,exits,hashes,proof/STA and guides. Retain200um baseline;
+production/main unchanged. No detailed route,RCX,GDS,KV260,ECE or remote CI.
+Old extracted queue-1.276192ns/incomplete final DRC/LVS status and qualified
+main fallback remain. Local authorized pilot only;server signoff ownership
+unchanged. AI-assisted investigation and verification.
+
+Priority diagnosis atcc87430 found two corrections:installed FastRoute core
+default is10% (binary constructor/setter confirmed),so previous1% narrowed
+configured priority,not an enabling test. Previous script estimated RC only
+AFTER GRT. Read-only pre-route replay has33370 unannotated drivers,+12.63ns
+typical WNS;fresh placement RC gives2141 unannotated,+10.00ns WNS,target
+slack13.19->10.07ns. Actual _13925_ selected membership and unique detour
+cause remain unproven;do not use historical upstream bugs as pinned proof.
+Next ONE proposed experiment:explicit10% in both NOR arms,unseeded control
+versus fresh placement-RC seed before GRT,all other assumptions unchanged.
+First reproduce default control and classify unannotated critical drivers;
+fail fast if inadequate. No routing experiment executed this turn.
+QUEUED_PRIORITY_DIAGNOSIS.md and ignored runs/priority-diagnosis/ retain
+binary identity,actual Tcl,diagnostic command/exit and next acceptance gates.
+No design/cycle/RTL/placement/constraint change,synth,GDS,KV260,ECE or CI.
+Prior rejected candidates and200um baseline statuses unchanged;old extracted
+-1.276192ns remains. Local diagnostics only;server signoff unchanged.
+
+## Queued timing and local GDS continuation
+
+Local Codex measured the 2ec5b67 queue in ignored runs/seed10 on the
+isolated timing branch. Server signoff ownership is unchanged. Placement
+RC seeding did not correct the detour. Incremental global routing through
+the NOR change recovered the short _13925_ guide. Slow-corner sizing,
+legalization and a complete global reroute retained it. Relative to the
+200 um control, estimated slow setup improved 1.186234 ns to +4.613416 ns.
+Fast hold was +0.171515 ns and area grew 0.050%. Fast global setup lost
+0.011265 ns on reset to output and retained +12.643630 ns. That exception
+to strict nonregression was accepted for measurement. All monitored
+PC/queue/RX groups improved. SAT passed and the inverted-D control failed.
+
+The AI-assisted local LibreLane continuation queued-gds-full entered
+detailed routing on Dec 22 UTC. See runs/seed10/REVIEW.md, hashes.json
+and gds-full/console.log. Check exit.txt and fresh extracted reports before
+judging 50 MHz. This run stops at KLayout streamout. Final DRC/LVS, GL and
+precheck remain separate. No production RTL changes, remote CI or KV260.
+
+
+## Queued routed candidate verification complete
+
+Local AI-assisted verification of the isolated 2ec5b67-based timing candidate
+completed on Dec 22 UTC. QUEUED_PHYSICAL_VERIFICATION.md records source,
+physical identities, commands, warnings and limits. Main remains untouched.
+The routed candidate now has extracted slow setup +0.750632 ns and fast hold
++0.1909 ns, with no setup/hold, cap or slew violations. Magic DRC and the
+separate KLayout DRC both have zero raw/parsed violations. Illegal overlaps
+and antenna violations are zero. Official cell-level Netgen LVS matches
+uniquely with zero differences or unmatched devices/nets/pins. Standard
+cells are black boxes in this LVS setup.
+
+All 25 mapped gate regression shards passed. Scratch test copies expect
+0x3f capabilities for queue-enabled hardware instead of the older 0x1f.
+All other protocol/byte checks were retained. The mapped 45/47-word same
+instance STOP/reload replay also passed, including independent pin/lifecycle
+oracles and negative trace controls. It observed eight SPI sampling edges
+overlapping UART, four UART bytes before SPI drained, correct loopback and
+no reset during reprogramming. Optimized-away internal flag assertions
+remain covered by the RTL suite, not directly by this mapped replay.
+Functional gate simulation used no SDF delay annotation.
+
+Raw evidence remains ignored under runs/seed10 and
+runs/gl-reprogram-l57v5cxs. verify_signoff.py checks the saved report criteria
+and physical input hashes. Separate DRC continuations emit missing-other-
+checker metric warnings, resolved by inspecting both raw reports directly.
+These results qualify this saved local checkpoint. The ECO/placement recipes
+have not yet been integrated into a clean source-to-layout release flow.
+Official submission precheck and remote CI have not been run for this image.
+Local execution was authorized by Davis, server signoff ownership remains
+unchanged, and KV260 stays on hold. No publication or merge occurred.
+
+## Clean queue rebuild and permanent regressions
+
+Local Codex reproduced the 20 ns 8Ã—4 candidate from tracked sources and the
+official DEF template. See [the commands](QUEUED_CLEAN_BUILD.md). The isolated
+verification worktree queued-clean-verify contains ignored runs/clean evidence.
+Baseline staging began at 002cbd3, routing and gate tests used be7e5d7, and
+the finalized scripts at 5e8c7fe regenerated the same 12 input hashes from
+a fresh tt-support-tools installation. No previous layout or ODB was loaded.
+
+The clean raw GDS SHA256 is
+e5220cd0341bd539983b8543377c801136baa4e6ea45744ef3b13441e73e60a8.
+Only GDS date fields differ from the prior layout. Both streams normalize to
+7b764133f9fb37e0086a1cb33b4bec854944bab6b6f1f5c59cde209a0888fa68.
+Routed DEF, powered and functional netlists match exactly. Extracted setup
++0.750632 ns and hold +0.190940 ns reproduce the earlier pass. Zero TNS,
+router errors, final antenna, slew, capacitance and critical disconnect errors.
+The prior cell-level LVS and Magic checks were not rerun.
+
+Questa passed all 25 functional gate shards and same-instance STOP/reload
+on the fresh fill-insertion netlist. The negative trace controls passed and
+eight SPI sampling edges overlapped UART. Default RTL replay and shards
+7, 20 and 30 passed separately. See gates.json and physical.json.
+
+The local official precheck at a329b99 passed all ten cases with explicit
+KLayout top, deep mode, two threads and batch mode. No rule was excluded.
+See precheck-explicit/results.xml and precheck.json in that directory.
+The default invocation remained in connectivity setup at two hours and was
+stopped (143). A library-isolation retry was also stopped. Both default and
+successful launches used identical input hashes. The wrapper now bounds
+termination with a 30 second kill grace. The exact cause remains unknown.
+This is a local opt-in recipe. GitHub Actions still uses the ordinary design
+and default precheck. No remote run, publication, merge or KV260 activity.
+Local execution authorized by Davis. Server signoff ownership unchanged.
+
+## Queued GitHub build candidate — 2026-12-23
+
+Davis authorized local preparation with AI assistance for the workflow,
+regression and verification. Server signoff ownership is unchanged.
+The isolated `queued-gds` branch starts at qualified main 4ef8613.
+See [clean build](QUEUED_CLEAN_BUILD.md) for the push trigger, physical
+identity gates and required checks. Only that push selects the new recipe.
+The standard manual GDS job would build the default engine.
+
+Local staging matched every reviewed physical input. The pinned Linux image
+resolved two OpenROAD threads and Verilator reported zero errors and the
+same seven warnings (six unused signals or bits and reset_pipe sync/async).
+The new report checks accepted the saved clean build and prior Magic/Netgen
+results, rejected a modified netlist and rejected missing or nonzero DRC/LVS
+counts. The prior extracted margins remain +0.750632/+0.190940 ns. This
+preparation did not rerun the entire physical flow.
+
+Actionlint 1.7.12, workflow infrastructure checks, 182 model tests and FIFO
+edges passed. Icarus 13 compiled all 25 GL shards against routed netlist
+1e95bd78294e66bc196a89f32917cd9433026028e987239749c8a9e147f46346.
+The earlier full 25-shard functional pass used Questa. Icarus also executed
+the 45-to-47-word STOP/reload test on that netlist, with identical replies
+5A 01 01 FB 96 E9, no first-phase SPI, then FB loopback with eight overlapping
+sample edges. UART, SPI and reset trace mutations were rejected. See local
+runs/ci-review and runs/questa-reprogram-pzs2u62m/report.json. The latter
+used a disposable container checkout, so use its file hashes for provenance.
+Remote reproduction and review are pending. No merge, publication or KV260.
