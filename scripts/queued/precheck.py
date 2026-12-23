@@ -8,17 +8,19 @@ import xml.etree.ElementTree as ET
 from build import IMAGE, PDK, ROOT, digest, pdk_mount
 
 
+TOP = 'tt_um_davis_lester_protocol_emulator'
+
+
 def package(out):
     layout = out / 'design/enabled/runs/LAYOUT'
     state = json.loads(next(layout.glob('*-magic-writelef/state_out.json')).read_text())
-    name = 'tt_um_davis_lester_protocol_emulator'
     sub = out / 'submission'
     sub.mkdir(exist_ok=True)
     if not (sub / 'info.yaml').exists() or digest(sub / 'info.yaml') != digest(ROOT / 'info.yaml'):
         shutil.copyfile(ROOT / 'info.yaml', sub / 'info.yaml')
     for key, ext in [('gds', 'gds'), ('lef', 'lef'), ('nl', 'v')]:
         src = out / Path(state[key]).relative_to('/out')
-        target = sub / (name + '.' + ext)
+        target = sub / (TOP + '.' + ext)
         if not target.exists() or digest(target) != digest(src):
             shutil.copyfile(src, target)
     verify_submission(sub)
@@ -26,7 +28,7 @@ def package(out):
 
 def verify_submission(sub):
     from verify import stream_identity, EXPECTED
-    base = sub / 'tt_um_davis_lester_protocol_emulator'
+    base = sub / TOP
     if (digest(base.with_suffix('.v')) != EXPECTED['nl']
             or stream_identity(base.with_suffix('.gds')) != EXPECTED['normalized_gds']
             or digest(base.with_suffix('.lef')) != EXPECTED['lef']
@@ -43,7 +45,7 @@ def check(out, tools):
     verify_submission(sub)
     reports = out / 'precheck-explicit'
     reports.mkdir()
-    command = r"""set -eu
+    command = rf"""set -eu
 mkdir -p /lib64
 ln -s $(find /nix/store -name ld-linux-x86-64.so.2 | head -1) /lib64/ld-linux-x86-64.so.2
 export LD_LIBRARY_PATH=$(find /nix/store -type d -name lib | paste -sd:)
@@ -55,7 +57,7 @@ for tool in klayout magic; do
     if [ "$tool" = klayout ]; then
         cat >> /tmp/$tool <<'END'
 case "$*" in
-    *ihp-sg13cmos5l.drc*) set -- "$@" -zz -rd topcell=tt_um_davis_lester_protocol_emulator -rd run_mode=deep -rd threads=2 ;;
+    *ihp-sg13cmos5l.drc*) set -- "$@" -zz -rd topcell={TOP} -rd run_mode=deep -rd threads=2 ;;
 esac
 END
     fi
@@ -64,7 +66,7 @@ END
 done
 export PATH=/tmp:/tools/env/bin:$PATH
 cd /tools/precheck
-python precheck.py --gds /submission/""" + name + '.gds --tech ihp-sg13cmos5l'
+python precheck.py --gds /submission/{TOP}.gds --tech ihp-sg13cmos5l"""
     cmd = ['docker', 'run', '--rm', '--network', 'none', '--cpus', '2', '--memory', '6g',
            '-e', 'PDK=ihp-sg13cmos5l', '-e', 'PDK_ROOT=' + PDK,
            '-v', pdk_mount(), '-v', f'{tools}:/tools:ro',
