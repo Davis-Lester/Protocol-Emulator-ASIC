@@ -2947,3 +2947,15 @@ sample edges. UART, SPI and reset trace mutations were rejected. See local
 runs/ci-review and runs/questa-reprogram-pzs2u62m/report.json. The latter
 used a disposable container checkout, so use its file hashes for provenance.
 Remote reproduction and review are pending. No merge, publication or KV260.
+
+## Queue integration candidate
+
+Davis authorized local AI-assisted integration, verification and PR preparation.
+Server signoff ownership is unchanged. See [release evidence](QUEUED_RELEASE.md)
+for the qualified 98a7b69 build, job 2438 and explicit workflow selection.
+The integration branch preserves the qualified RTL and physical recipe.
+Local checks matched the 12 staged inputs plus info.yaml, all 28 CI archives,
+GL and precheck results, the board archive and binary hashes. Infrastructure,
+183 software tests, pulse demo, actionlint and Questa STOP/reload passed.
+Review integration CI before merging. No new layout or board run during
+integration. No submission approval is implied.

@@ -69,8 +69,9 @@ See `precheck-explicit/results.xml` for all ten required checks.
 
 ## Isolated GitHub run
 
-A push to `queued-gds` selects `.github/workflows/queued-gds.yaml`.
-The ordinary GDS push workflow excludes this branch. Its manual dispatch
+A push to `main` or `queued-gds` selects `.github/workflows/queued-gds.yaml`.
+The ordinary GDS push workflow excludes both branches and `queue-integration`.
+Its manual dispatch
 still builds the default design. Do not dispatch it to validate the queue.
 No change to the production feature defaults or viewer deployment is needed.
 

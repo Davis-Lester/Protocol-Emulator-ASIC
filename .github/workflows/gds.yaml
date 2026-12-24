@@ -2,7 +2,7 @@ name: gds
 
 on:
   push:
-    branches-ignore: [queued-gds, codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
+    branches-ignore: [main, queue-integration, queued-gds, codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
   workflow_dispatch:
 
 jobs:
