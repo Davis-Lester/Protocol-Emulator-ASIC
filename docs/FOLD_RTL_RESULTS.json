@@ -1,0 +1,64 @@
+{
+  "rtl_commit": "4f60170c110f57f91c17cb63c03effc595be11c6",
+  "rtl_inputs": {
+    "protocol_emulator.v": "c7132242e4ed64d792ace695d13d693b11fa16b57581b6313499e2733c05219b",
+    "protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "protocol_core.v": "9e47dbb7af03fb77ef809f8ebeadaa13497980935563ad7613edd5ae53f77c4e",
+    "queued_transfer.v": "0fb5deff234fb2fdc7628c18a759a12dbe68c248f831dcd8322c816d495cf8f7",
+    "autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+    "timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869"
+  },
+  "model_sha256": "fc398a8b1e0f502323f970048bd251ea306191d115f68ee8d1510f09756a339a",
+  "vectors": "23f6892effe12eb3dbf1b90f706f293375e5c58e86d46a80d17241fe7aa15c65",
+  "simulator": "Questa Intel Starter FPGA Edition-64 vsim 2023.3 Simulator 2023.07 Jul 17 2023",
+  "cycles": 7661410,
+  "variants": {
+    "off": {
+      "area": 278471.2014,
+      "cells": 15337,
+      "flops": 2995,
+      "data_slack": -5.523498,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.rx_shift [3]"
+      ],
+      "slack": -11.925478,
+      "tns": -6176.677734
+    },
+    "on": {
+      "area": 279021.1536,
+      "cells": 15354,
+      "flops": 2995,
+      "data_slack": -5.329159,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.rx_shift [4]"
+      ],
+      "slack": -11.89096,
+      "tns": -6248.030273
+    }
+  },
+  "tools": {
+    "yosys": [
+      "88c0a12bb814a1a8716b1ae10b482e35d3005ed558e1f5f626b3dc983ea3abd0",
+      "Yosys 0.33 (git sha1 2584903a060)"
+    ],
+    "yosys-abc": [
+      "001a99fb8648794076dd238e42f3bd8c5112a4b8bd89660883325a7e0d006043",
+      "ABC command line: \"version\".\n\nUC Berkeley, ABC 1.01 (compiled Apr  1 2024 04:53:45)"
+    ],
+    "sta": [
+      "9630070fdbcfd2a92a9d0dc6b6e5480f7be8e216b720f1fb32f447fb4cedc2ff",
+      "2.0.17"
+    ]
+  },
+  "artifacts": {
+    "engine_io.sdc": "300230fd12db5f0beb4ac143b08953a84bae215d1b9e3c145ba18d880ff41d08",
+    "off-sta.log": "54c328f673d6f78648836807df28c85ce483abe488f26f9255e119f2f160f1af",
+    "off.v": "eb5c8307f7cc6208ce029da6001b451b83598b57fc7a0a2e63eed082b5c2376e",
+    "on-sta.log": "9fdb87b3efd27fa264344452ad138b978fdb4655ff01ce0ac35a45aa4824d73d",
+    "on.v": "647d8ffc6feaff4d81aec670518115331dbf2e8c1acda750fb5017e46c321049",
+    "target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+    "techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d"
+  }
+}

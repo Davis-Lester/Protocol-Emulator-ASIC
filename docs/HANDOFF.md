@@ -3006,3 +3006,14 @@ reversals. 1028 SENT and 256 NEC frames matched RC1 pin timing, with
 identical SENT FIFO reads. All 201 model tests passed. RX is clobbered,
 and real host transport and hardware costs remain open. Preserve RC1.
 No RTL, GDS or board work.
+
+## Optional FOLD RTL and matched synthesis
+
+Local Codex owns this isolated RTL and synthesis study on study/fold-rtl.
+See [FOLD results and reproduction](FOLD_RTL.md). Production release
+selection remains unchanged. RTL 4f60170 defaults off. Questa passed
+7661410 compared clocks including 59-word SENT and 29-word NEC.
+201 model tests passed. Queue-on paired maps cost +0.1975% area and
+no new flops. Both miss ideal 20 ns timing. Reset dominates, with
+worse aggregate slack but slightly better PC-to-RX slack. Keep RC1
+qualified and separate. No physical run, server or KV260 work.
