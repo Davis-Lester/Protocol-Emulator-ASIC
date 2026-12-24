@@ -21,6 +21,7 @@ project:
     - "protocol_spi.v"
     - "protocol_core.v"
     - "autonomous_tx.v"
+    - "queued_transfer.v"
     - "timed_rx.v"
 
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.

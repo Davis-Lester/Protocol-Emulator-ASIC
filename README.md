@@ -5,15 +5,18 @@ and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,
 drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
 
-This isolated engine-only branch preserves all programmable ISA features,
-including autonomous RX/TX and the 45-word CRC16 program. Dedicated USB and
-Ethernet RTL/tests are retained as references at e907eeb; they are absent from
-the production top and manifest. Former mode straps are ignored. This new
-profile passed official GDS, all 25 retained GL shards and precheck at 37d02fb;
-board qualification remains pending. See [the physical review](docs/ENGINE_ONLY_GDS_REVIEW.md)
-and [the engine-only architecture review](docs/ENGINE_ONLY.md).
-The isolated [GDS handoff](docs/ENGINE_ONLY_GDS.md) records setup checks and
-the push command; KV260 remains on hold.
+The [queue-enabled release](docs/QUEUED_RELEASE.md) uses the pinned
+8×4 CMOS5L build on pushes to main. Its wrapper enables counted SPI
+transfers and event waits while UART continues running. Job 2438 exercised
+two policies on one KV260 instance using STOP and reload without reset.
+
+The reusable RTL parameter defaults to off for compatibility. The ordinary
+manual GDS workflow builds that fallback. See the [queued build
+instructions](docs/QUEUED_CLEAN_BUILD.md) and [ISA review](docs/QUEUED_TRANSFER_RTL.md).
+USB and Ethernet remain historical references at e907eeb.
+
+The [same-instance STOP/reprogram regression](docs/REPROGRAM_REGRESSION.md)
+checks retained 45/47-word policies on one queue-enabled RTL instance.
 
 ## Run the pin tests
 

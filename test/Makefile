@@ -11,7 +11,7 @@ SIM ?= icarus
 FST ?= -fst # Use more efficient FST format
 TOPLEVEL_LANG ?= verilog
 SRC_DIR = $(PWD)/../src
-PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v autonomous_tx.v timed_rx.v
+PROJECT_SOURCES = protocol_emulator.v protocol_spi.v protocol_core.v autonomous_tx.v queued_transfer.v timed_rx.v
 
 ifneq ($(GATES),yes)
 
@@ -23,6 +23,9 @@ else
 
 # Gate level simulation:
 SIM_BUILD = sim_build/gl$(if $(SHARD),-$(SHARD))
+ifeq ($(QUEUED_GL),yes)
+COMPILE_ARGS    += -DQUEUED_GL
+endif
 COMPILE_ARGS    += -DGL_TEST
 COMPILE_ARGS    += -DFUNCTIONAL
 COMPILE_ARGS    += -DSIM

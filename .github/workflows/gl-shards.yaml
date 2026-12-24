@@ -8,6 +8,9 @@ on:
         type: string
   workflow_call:
     inputs:
+      queued:
+        type: boolean
+        default: false
       source_run_id:
         required: true
         type: string
@@ -29,11 +32,17 @@ jobs:
           fetch-depth: 0
       - uses: actions/download-artifact@v8
         with:
-          name: tt_submission
-          path: gds-artifact
+          name: ${{ inputs.queued && 'queued-submission' || 'tt_submission' }}
+          path: ${{ inputs.queued && 'gds-artifact/tt_submission' || 'gds-artifact' }}
           run-id: ${{ inputs.source_run_id }}
           github-token: ${{ github.token }}
+      - name: Verify queued submission and select its capability checks
+        if: inputs.queued
+        run: |
+          python3 scripts/queued/check_artifact.py gds-artifact/tt_submission
+          echo "QUEUED_GL=yes" >> "$GITHUB_ENV"
       - name: Verify physical input identity
+        if: ${{ !inputs.queued }}
         run: python3 scripts/check_gl_artifact.py gds-artifact
       - uses: actions/setup-python@v7
         with:
@@ -63,6 +72,11 @@ jobs:
           cd test
           GATES=yes make SHARD=${{ matrix.shard }} 2>&1 | tee gl.log
           python -m cocotb_tools.check_results results.xml
+      - name: Check same-instance STOP and reload once on the queued image
+        if: inputs.queued && matrix.shard == 7
+        run: |
+          python scripts/questa_reprogram.py --icarus --queued-gl test/gate_level_netlist.v \
+            --models "$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/verilog"
       - uses: actions/upload-artifact@v7
         if: always()
         with:
@@ -74,3 +88,8 @@ jobs:
             test/sim_build/*.csv
             test/sim_build/*replies.hex
             test/sim_build/swd_samples.hex
+            runs/questa-reprogram-*/report.json
+            runs/questa-reprogram-*/SHA256SUMS.json
+            runs/questa-reprogram-*/*.log
+            runs/questa-reprogram-*/*.txt
+            runs/questa-reprogram-*/*/trace.txt

@@ -4,7 +4,11 @@ task packed_caps;
     begin
         select_host;
         exchange(8'h0c,0); exchange(0,0);
+`ifdef QUEUED_GL
+        exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,63);
+`else
         exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,31);
+`endif
         release_host;
     end
 endtask

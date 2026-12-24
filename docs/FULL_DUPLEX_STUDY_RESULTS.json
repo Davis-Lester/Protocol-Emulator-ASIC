@@ -1,0 +1,507 @@
+{
+  "result": "PASS software scheduling/calibration only",
+  "model_only": true,
+  "source_commit": "4ef86139834e754ab8f5b9796c3df81aee0739d9",
+  "python": "3.12.7 (main, Nov 22 2024, 20:28:41)  [GCC UCRT 14.2.0 64 bit (AMD64)]",
+  "clock_hz": 20000000,
+  "calibration": [
+    {
+      "half_period": 3,
+      "mode": 0,
+      "admission_to_retirement_cycles": 48,
+      "instruction_ticks": 49,
+      "rx": 255
+    },
+    {
+      "half_period": 3,
+      "mode": 1,
+      "admission_to_retirement_cycles": 50,
+      "instruction_ticks": 51,
+      "rx": 255
+    },
+    {
+      "half_period": 3,
+      "mode": 2,
+      "admission_to_retirement_cycles": 48,
+      "instruction_ticks": 49,
+      "rx": 255
+    },
+    {
+      "half_period": 3,
+      "mode": 3,
+      "admission_to_retirement_cycles": 50,
+      "instruction_ticks": 51,
+      "rx": 255
+    },
+    {
+      "half_period": 10,
+      "mode": 0,
+      "admission_to_retirement_cycles": 160,
+      "instruction_ticks": 161,
+      "rx": 255
+    },
+    {
+      "half_period": 10,
+      "mode": 1,
+      "admission_to_retirement_cycles": 162,
+      "instruction_ticks": 163,
+      "rx": 255
+    },
+    {
+      "half_period": 10,
+      "mode": 2,
+      "admission_to_retirement_cycles": 160,
+      "instruction_ticks": 161,
+      "rx": 255
+    },
+    {
+      "half_period": 10,
+      "mode": 3,
+      "admission_to_retirement_cycles": 162,
+      "instruction_ticks": 163,
+      "rx": 255
+    },
+    {
+      "half_period": 50,
+      "mode": 0,
+      "admission_to_retirement_cycles": 800,
+      "instruction_ticks": 801,
+      "rx": 255
+    },
+    {
+      "half_period": 50,
+      "mode": 1,
+      "admission_to_retirement_cycles": 802,
+      "instruction_ticks": 803,
+      "rx": 255
+    },
+    {
+      "half_period": 50,
+      "mode": 2,
+      "admission_to_retirement_cycles": 800,
+      "instruction_ticks": 801,
+      "rx": 255
+    },
+    {
+      "half_period": 50,
+      "mode": 3,
+      "admission_to_retirement_cycles": 802,
+      "instruction_ticks": 803,
+      "rx": 255
+    }
+  ],
+  "programs": {
+    "current_bitbang_spi_words": 19,
+    "current_packed_spi_words": 6,
+    "current_autonomous_crc_words": 45,
+    "packed_source": "OUT 0x0b, 1\nOE 0x0b, 0x0b\nloop:\nOUT 1, 0\nSERIAL P3, P1, P2, 8, MSB, 0, FIFO, FIFO\nOUT 1, 1\nJMP loop",
+    "packed_image": [
+      "100b01",
+      "200b0b",
+      "100100",
+      "e65799",
+      "100101",
+      "500002"
+    ],
+    "proposed_symbolic_kernels": {
+      "queued_spi": [
+        "OUT idle",
+        "OE pins",
+        "XFER_SUBMIT profile,length",
+        "EVENT_WAIT RX_OR_ERROR",
+        "XFER_POP",
+        "PROCESS",
+        "BR_COUNT loop",
+        "XFER_DRAIN",
+        "HALT"
+      ],
+      "uart_relay": [
+        "EVENT_WAIT RX_OR_ERROR",
+        "GET_TIMED_RX",
+        "PROCESS",
+        "TX_RX",
+        "JMP loop"
+      ]
+    },
+    "note": "PROCESS is workload-dependent. Proposed mnemonics have no allocated encoding or implemented cycle model; symbolic kernel sizes are not encoded-program fit claims."
+  },
+  "current_host": [
+    {
+      "bytes_each_direction": 256,
+      "burst": 1,
+      "commands": 512,
+      "spi_wire_bytes": 2816,
+      "spi_clocks": 22528,
+      "wire_seconds": 0.022528,
+      "maximum_payload_bytes_per_second_each_direction": 11363.636363636364,
+      "excluded": "status polls, setup, USB/OS latency; lower bound on overhead"
+    },
+    {
+      "bytes_each_direction": 256,
+      "burst": 2,
+      "commands": 256,
+      "spi_wire_bytes": 1664,
+      "spi_clocks": 13312,
+      "wire_seconds": 0.013312,
+      "maximum_payload_bytes_per_second_each_direction": 19230.76923076923,
+      "excluded": "status polls, setup, USB/OS latency; lower bound on overhead"
+    },
+    {
+      "bytes_each_direction": 256,
+      "burst": 4,
+      "commands": 128,
+      "spi_wire_bytes": 1088,
+      "spi_clocks": 8704,
+      "wire_seconds": 0.008704,
+      "maximum_payload_bytes_per_second_each_direction": 29411.764705882353,
+      "excluded": "status polls, setup, USB/OS latency; lower bound on overhead"
+    }
+  ],
+  "proposed_bulk": {
+    "proposed": true,
+    "bytes_each_direction": 256,
+    "commands": 2,
+    "spi_wire_bytes": 521,
+    "host_hz_required_for_1MHz_spi": 2035156.25
+  },
+  "buffer_bits": [
+    {
+      "depth": 2,
+      "rx_data_bits": 16,
+      "paired_tx_rx_data_bits": 32,
+      "note": "excludes shift registers, pointers, counters, descriptors, flags and implementation overhead"
+    },
+    {
+      "depth": 4,
+      "rx_data_bits": 32,
+      "paired_tx_rx_data_bits": 64,
+      "note": "excludes shift registers, pointers, counters, descriptors, flags and implementation overhead"
+    },
+    {
+      "depth": 8,
+      "rx_data_bits": 64,
+      "paired_tx_rx_data_bits": 128,
+      "note": "excludes shift registers, pointers, counters, descriptors, flags and implementation overhead"
+    },
+    {
+      "depth": 16,
+      "rx_data_bits": 128,
+      "paired_tx_rx_data_bits": 256,
+      "note": "excludes shift registers, pointers, counters, descriptors, flags and implementation overhead"
+    },
+    {
+      "depth": 32,
+      "rx_data_bits": 256,
+      "paired_tx_rx_data_bits": 512,
+      "note": "excludes shift registers, pointers, counters, descriptors, flags and implementation overhead"
+    }
+  ],
+  "limits": [
+    "No RTL, synthesis, GDS or KV260 run",
+    "Scheduling model assumes prefetched TX and bounded PROCESS cost; no packet parser or physical timing is simulated in proposed paths",
+    "20 MHz is an analysis operating point, not a new Fmax claim",
+    "SPI is controller only; target mode/USB/RMII are outside this study"
+  ],
+  "command": "python -B -m experiments.full_duplex.study",
+  "source_sha256": {
+    "experiments\\full_duplex\\study.py": "10cf7ec36f6e29c5d85ecd57232a0918d3e88246e14c249645bd4d90151e9874",
+    "experiments\\programmable_serial\\engine.py": "bee849ba55032aa9e929cf3965035a93359daf91c6665f2948e8c08e7bb2cea0",
+    "tools\\isa_v2.py": "0d81b6323d4c476290d96272fccf5e381f3eda207c7904a7734a0705ba5a4f95",
+    "tools\\assembler.py": "153f68e932a3996c5e3a1bf983524e3c44bf5c8b9b2d82dbd63c46e9dd0d19a0"
+  },
+  "branch": "codex/full-duplex-study",
+  "exit_code": 0,
+  "counts": {
+    "rows": 275,
+    "blackouts": 30,
+    "long_streams": 12,
+    "relay": 10
+  },
+  "selected_scheduling_rows": [
+    {
+      "protocol": "spi",
+      "policy": "blocking",
+      "period": 160,
+      "cost": 64,
+      "depth": 4,
+      "offered": 256,
+      "completed": 256,
+      "lost": 0,
+      "cycles": 57856,
+      "queue_peak": 1,
+      "paused_cycles": 0,
+      "bytes_per_second": 88495.57522123893,
+      "wire_utilization": 0.7079646017699115,
+      "processing_cycles": 16896,
+      "dispatch_or_poll_cycles": 0,
+      "wakeups": 256,
+      "max_completion_latency_cycles": 66,
+      "sequence_exact": true,
+      "host_operations_during_execution": 0
+    },
+    {
+      "protocol": "spi",
+      "policy": "poll",
+      "period": 160,
+      "cost": 64,
+      "depth": 4,
+      "offered": 256,
+      "completed": 256,
+      "lost": 0,
+      "cycles": 41028,
+      "queue_peak": 1,
+      "paused_cycles": 0,
+      "bytes_per_second": 124792.82441259628,
+      "wire_utilization": 0.9983425953007702,
+      "processing_cycles": 16896,
+      "dispatch_or_poll_cycles": 24135,
+      "wakeups": 256,
+      "max_completion_latency_cycles": 68,
+      "sequence_exact": true,
+      "host_operations_during_execution": 0
+    },
+    {
+      "protocol": "spi",
+      "policy": "event",
+      "period": 160,
+      "cost": 64,
+      "depth": 4,
+      "offered": 256,
+      "completed": 256,
+      "lost": 0,
+      "cycles": 41028,
+      "queue_peak": 1,
+      "paused_cycles": 0,
+      "bytes_per_second": 124792.82441259628,
+      "wire_utilization": 0.9983425953007702,
+      "processing_cycles": 16896,
+      "dispatch_or_poll_cycles": 512,
+      "wakeups": 256,
+      "max_completion_latency_cycles": 68,
+      "sequence_exact": true,
+      "host_operations_during_execution": 0
+    },
+    {
+      "protocol": "spi",
+      "policy": "contexts",
+      "period": 160,
+      "cost": 64,
+      "depth": 4,
+      "offered": 256,
+      "completed": 256,
+      "lost": 0,
+      "cycles": 41094,
+      "queue_peak": 1,
+      "paused_cycles": 0,
+      "bytes_per_second": 124592.39791697085,
+      "wire_utilization": 0.9967391833357668,
+      "processing_cycles": 33792,
+      "dispatch_or_poll_cycles": 512,
+      "wakeups": 256,
+      "max_completion_latency_cycles": 134,
+      "sequence_exact": true,
+      "host_operations_during_execution": 0
+    },
+    {
+      "protocol": "uart",
+      "policy": "event",
+      "period": 1740,
+      "cost": 2000,
+      "depth": 4,
+      "offered": 256,
+      "completed": 226,
+      "lost": 30,
+      "cycles": 454644,
+      "queue_peak": 4,
+      "paused_cycles": 0,
+      "bytes_per_second": 9941.844608088966,
+      "wire_utilization": 0.8649404809037401,
+      "processing_cycles": 452452,
+      "dispatch_or_poll_cycles": 452,
+      "wakeups": 226,
+      "max_completion_latency_cycles": 10008,
+      "sequence_exact": false,
+      "host_operations_during_execution": 0
+    }
+  ],
+  "blackout_example": [
+    {
+      "protocol": "uart",
+      "policy": "event",
+      "period": 1740,
+      "cost": 64,
+      "depth": 2,
+      "offered": 256,
+      "completed": 253,
+      "lost": 3,
+      "cycles": 445508,
+      "queue_peak": 2,
+      "paused_cycles": 0,
+      "bytes_per_second": 11357.82073498119,
+      "wire_utilization": 0.9881304039433635,
+      "processing_cycles": 16698,
+      "dispatch_or_poll_cycles": 506,
+      "wakeups": 253,
+      "max_completion_latency_cycles": 8328,
+      "sequence_exact": false,
+      "host_operations_during_execution": 0,
+      "blackout_cycles": 10000
+    },
+    {
+      "protocol": "uart",
+      "policy": "event",
+      "period": 1740,
+      "cost": 64,
+      "depth": 4,
+      "offered": 256,
+      "completed": 255,
+      "lost": 1,
+      "cycles": 445508,
+      "queue_peak": 4,
+      "paused_cycles": 0,
+      "bytes_per_second": 11447.605879131239,
+      "wire_utilization": 0.9959417114844178,
+      "processing_cycles": 16830,
+      "dispatch_or_poll_cycles": 510,
+      "wakeups": 255,
+      "max_completion_latency_cycles": 8328,
+      "sequence_exact": false,
+      "host_operations_during_execution": 0,
+      "blackout_cycles": 10000
+    },
+    {
+      "protocol": "uart",
+      "policy": "event",
+      "period": 1740,
+      "cost": 64,
+      "depth": 8,
+      "offered": 256,
+      "completed": 256,
+      "lost": 0,
+      "cycles": 445508,
+      "queue_peak": 5,
+      "paused_cycles": 0,
+      "bytes_per_second": 11492.498451206264,
+      "wire_utilization": 0.9998473652549449,
+      "processing_cycles": 16896,
+      "dispatch_or_poll_cycles": 512,
+      "wakeups": 256,
+      "max_completion_latency_cycles": 8328,
+      "sequence_exact": true,
+      "host_operations_during_execution": 0,
+      "blackout_cycles": 10000
+    }
+  ],
+  "relay_skew_examples": [
+    {
+      "incoming": 1740,
+      "outgoing": 1810,
+      "rx_depth": 2,
+      "tx_depth": 4,
+      "offered": 512,
+      "replied": 499,
+      "lost": 13,
+      "rx_peak": 2,
+      "tx_peak": 4,
+      "enqueue_stall_cycles": 666565,
+      "cycles": 904998,
+      "max_end_to_end_latency_cycles": 14478,
+      "bytes_per_second": 11027.648679886586,
+      "host_operations_during_execution": 0
+    },
+    {
+      "incoming": 1740,
+      "outgoing": 1810,
+      "rx_depth": 2,
+      "tx_depth": 32,
+      "offered": 512,
+      "replied": 512,
+      "lost": 0,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 928528,
+      "max_end_to_end_latency_cycles": 37648,
+      "bytes_per_second": 11028.20808850137,
+      "host_operations_during_execution": 0
+    },
+    {
+      "incoming": 1740,
+      "outgoing": 1810,
+      "rx_depth": 8,
+      "tx_depth": 32,
+      "offered": 512,
+      "replied": 512,
+      "lost": 0,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 928528,
+      "max_end_to_end_latency_cycles": 37648,
+      "bytes_per_second": 11028.20808850137,
+      "host_operations_during_execution": 0
+    },
+    {
+      "incoming": 1740,
+      "outgoing": 1810,
+      "rx_depth": 8,
+      "tx_depth": 32,
+      "offered": 2048,
+      "replied": 2009,
+      "lost": 39,
+      "rx_peak": 8,
+      "tx_peak": 32,
+      "enqueue_stall_cycles": 2035777,
+      "cycles": 3638098,
+      "max_end_to_end_latency_cycles": 76018,
+      "bytes_per_second": 11044.232453331384,
+      "host_operations_during_execution": 0
+    }
+  ],
+  "existing_uart_program": {
+    "result": "PASS",
+    "program_words": 45,
+    "case": {
+      "requests_replied": 6,
+      "reply_bytes": 78,
+      "rx_peak": 1,
+      "tx_peak": 20,
+      "enqueue_stall_cycles": 0,
+      "cycles": 180740,
+      "first_reply_starts": [
+        8641
+      ],
+      "host_operations_during_run": 0
+    }
+  },
+  "existing_uart_command": "python -c \"from experiments.autonomous_tx.verify import episode; print(episode([0,16,8,0,16,8]))\"",
+  "checks": [
+    {
+      "command": "python -B -m unittest verification.test_full_duplex_study -v",
+      "exit_code": 0,
+      "tests": 14
+    },
+    {
+      "command": "python -B scripts/workflow.py test-model",
+      "exit_code": 0,
+      "tests": 151
+    },
+    {
+      "command": "python -B scripts/workflow.py check",
+      "exit_code": 0,
+      "scope": "infrastructure only"
+    },
+    {
+      "command": "git diff --exit-code 4ef8613 -- src info.yaml tools model fpga .github",
+      "exit_code": 0
+    }
+  ],
+  "evidence_sha256": {
+    "runs\\full-duplex\\results.json": "0bd6f225626ad32896c4d271604a26fabfbbccc8ed5aeed91ece3e4033062c00",
+    "runs\\full-duplex\\current-uart.json": "39952a51951e5ab369d36630af07c96f51010610b071dff86125dc64f8f63134",
+    "runs\\full-duplex\\software.log": "d0adf193a633bed3691d184ca892de90d41ebd13d96a770070f73439fa11bc32",
+    "runs\\full-duplex\\tests.log": "58fff66927a953110f79e62a15120c10e059d5421ee18070be2803625841af12",
+    "runs\\full-duplex\\infrastructure.log": "582711bd021104ca31c7536e78230179a4f3c7cad07e64f795f69280fa51d00c",
+    "verification\\test_full_duplex_study.py": "d5946e33b0f9ffd288af8aa72334e89d8b250060ab3701f917c0f5b04cdf6da6"
+  }
+}

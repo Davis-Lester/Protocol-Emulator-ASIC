@@ -1,0 +1,86 @@
+name: Queued GDS
+on:
+  push:
+    branches: [main, queued-gds]
+permissions:
+  contents: read
+  actions: read
+env:
+  QUEUED_PDK_ROOT: /home/runner/pdk
+  CMOS_REV: e73adb4045731ddec21634146d536380057f6a26
+jobs:
+  layout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: TinyTapeout/ciel-action@7ac3e42cf2e1a080f1fc6d7b56d732a2ad17d9f6
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.CMOS_REV }}
+          pdk_root: ${{ env.QUEUED_PDK_ROOT }}
+      - uses: actions/checkout@v6
+        with:
+          repository: TinyTapeout/tt-support-tools
+          ref: a329b99ef7e38e8c7953c06e2a02fb94bf67dbdd
+          path: runs/tt-tools
+          persist-credentials: false
+      - name: Build enabled 8x4 baseline at 20 ns
+        run: |
+          df -h .
+          python3 scripts/queued/build.py runs/ci runs/tt-tools/tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def
+      - name: Apply guarded timing edits and route
+        run: python3 scripts/queued/route.py runs/ci
+      - name: Verify extracted timing, identity, Magic DRC and Netgen LVS
+        run: |
+          python3 scripts/queued/signoff.py runs/ci
+          python3 scripts/check_fanout.py runs/ci/design/enabled/runs/SIGNOFF/final/metrics.csv
+      - uses: actions/upload-artifact@v7
+        with:
+          name: queued-submission
+          path: runs/ci/submission/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: queued-physical-reports
+          path: |
+            runs/ci/*.json
+            runs/ci/*.log
+            runs/ci/design/enabled/runs/*/*.log
+            runs/ci/design/enabled/runs/*/resolved.json
+            runs/ci/design/enabled/runs/*/final/metrics.*
+            runs/ci/design/enabled/runs/LAYOUT/*-openroad-stapostpnr/*/*.rpt
+            runs/ci/design/enabled/runs/SIGNOFF/*/reports/**
+  precheck:
+    needs: layout
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: queued-submission
+          path: runs/ci/submission
+      - uses: TinyTapeout/ciel-action@7ac3e42cf2e1a080f1fc6d7b56d732a2ad17d9f6
+        with:
+          pdk_name: ihp-sg13cmos5l
+          pdk_version: ${{ env.CMOS_REV }}
+          pdk_root: ${{ env.QUEUED_PDK_ROOT }}
+      - run: python3 scripts/queued/setup_precheck.py runs/tt-tools
+      - run: python3 scripts/queued/precheck.py runs/ci runs/tt-tools
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: queued-precheck
+          path: runs/ci/precheck-explicit/
+  gl:
+    needs: layout
+    uses: ./.github/workflows/gl-shards.yaml
+    with:
+      queued: true
+      source_run_id: ${{ format('{0}', github.run_id) }}
