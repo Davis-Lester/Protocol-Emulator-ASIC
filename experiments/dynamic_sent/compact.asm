@@ -1,0 +1,59 @@
+; P0 output, P1 TX readback. Two 12-bit samples with first channel
+; fixed to zero in the leading three data nibbles. FIFO holds value+CRC.
+frame:
+OUT 1,1
+OE 3,3
+DELAY 2847
+GET_TX 0
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 7648
+LOOP 3
+zero:
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1048
+DJNZ zero
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1048
+CALL nib
+DELAY 1
+CALL nib
+GET_TX 1
+CALL nib
+DELAY 1
+CALL nib
+DELAY 2
+OUT 1,0
+DELAY 748
+JMP frame
+nib:
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1030
+TXBIT P1,MSB
+DELAY 2
+BRPIN P1,0,b2
+DELAY 1200
+b2:
+TXBIT P1,MSB
+DELAY 2
+BRPIN P1,0,b1
+DELAY 600
+b1:
+TXBIT P1,MSB
+DELAY 2
+BRPIN P1,0,b0
+DELAY 300
+b0:
+TXBIT P1,MSB
+DELAY 2
+BRPIN P1,0,done
+DELAY 150
+done:
+RET

@@ -2973,3 +2973,14 @@ TX interoperates with the existing receiver. SENT data still require
 a new image and NEC needs external carrier modulation. No compliance,
 RTL, physical or board claims. Keep RC1 frozen. Next investigate changing
 SENT payloads under one program before proposing any ISA work.
+
+## Dynamic SENT software result
+
+Local AI-assisted study/dynamic-sent from cc50188. See [results and
+service limits](DYNAMIC_SENT.md). The 50-word image sends two changing
+12-bit readings from four preloaded bytes including host CRC. The
+63-word image calculates CRC4 and sent 356 changing 24-bit frames
+with one atomic three-byte burst per reading. The four-byte TX FIFO,
+scratch-pin readback, partial-write failure and single spare word are
+the main limits. All 190 model tests passed. Preserve RC1. No RTL,
+physical or board work performed. SPI transport timing remains untested.
