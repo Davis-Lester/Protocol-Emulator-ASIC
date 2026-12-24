@@ -1,0 +1,115 @@
+{
+  "images": {
+    "ws2812": {
+      "words": 23,
+      "sha256": "91699cf49642f2e0b16184f3cbf342546b86d7874cfb3baa1bc95956ccbfdf1d",
+      "cycles": 31514,
+      "retired": 181,
+      "preload": [
+        129,
+        85,
+        254
+      ],
+      "rx": [],
+      "trap": 0,
+      "us": 630.28,
+      "transitions": 50
+    },
+    "lin": {
+      "words": 26,
+      "sha256": "f036b8633adfee98abe5af102a99d8f08d665a6ac69ca23bc58e624975eac1b7",
+      "cycles": 169281,
+      "retired": 167,
+      "preload": [
+        146,
+        150,
+        105,
+        109
+      ],
+      "rx": [],
+      "trap": 0,
+      "us": 3385.62,
+      "transitions": 40
+    },
+    "nec": {
+      "words": 33,
+      "sha256": "a5a139117a86af799dbe88c60d5799232d35aeeafb854ce7d3a2b57e725484e1",
+      "cycles": 3453127,
+      "retired": 312,
+      "preload": [
+        52,
+        203,
+        150,
+        105
+      ],
+      "rx": [],
+      "trap": 0,
+      "us": 69062.54,
+      "transitions": 90
+    },
+    "dali": {
+      "words": 26,
+      "sha256": "da67c3b633d19bd2c2931e0448b59f158e1d3dfc27b460f96b77217e3042866f",
+      "cycles": 791663,
+      "retired": 146,
+      "preload": [
+        1,
+        127
+      ],
+      "rx": [],
+      "trap": 0,
+      "us": 15833.26,
+      "transitions": 32
+    },
+    "ps2": {
+      "words": 24,
+      "sha256": "4a47ac094bc3dc0e64a2c2ee4324c45cf1ac6c33e71c57dfb095f7c9b3237ade",
+      "cycles": 46538,
+      "retired": 105,
+      "preload": [
+        90,
+        1
+      ],
+      "rx": [],
+      "trap": 0,
+      "us": 930.76,
+      "transitions": 30
+    },
+    "onewire": {
+      "words": 31,
+      "sha256": "97411d23ec0f898c1bb227655820875c1a7b033e4202bd309f2fdfe11fc80c35",
+      "cycles": 109513,
+      "retired": 138,
+      "preload": [
+        204,
+        180
+      ],
+      "rx": [
+        1
+      ],
+      "trap": 0,
+      "us": 2190.26,
+      "transitions": 36
+    },
+    "sent": {
+      "words": 42,
+      "sha256": "a0d381a51bcef85463c8c56cef9cf1f4c78a7c23dd908f48ed31ecf06a90cced",
+      "cycles": 27004,
+      "retired": 42,
+      "preload": [],
+      "rx": [],
+      "trap": 0,
+      "us": 540.08,
+      "transitions": 20
+    }
+  },
+  "additional_cases": {
+    "ws2812": 256,
+    "dali": 256,
+    "nec": 256,
+    "lin": 256,
+    "sent": 256,
+    "ps2": 8,
+    "onewire": 2
+  }
+}

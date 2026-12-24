@@ -1,0 +1,29 @@
+; P0 LIN logical TX. Four FIFO bytes PID, data0, data1, checksum.
+OUT 1,1
+OE 1,1
+OUT 1,0
+DELAY 36455
+OUT 1,1
+DELAY 2601
+LOAD_TX 85
+CALL octet
+GET_TX 1
+CALL octet
+GET_TX 1
+CALL octet
+GET_TX 1
+CALL octet
+GET_TX 1
+CALL octet
+HALT
+octet:
+LOOP 8
+OUT 1,0
+DELAY 2603
+bit:
+TXBIT P0,LSB
+DELAY 2602
+DJNZ bit
+OUT 1,1
+DELAY 2603
+RET

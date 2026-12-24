@@ -1,0 +1,26 @@
+; WS2812B-2020, one GRB pixel. Seven looped bits and one byte boundary.
+OE 1,1
+DELAY 15000
+CALL octet
+CALL octet
+CALL octet
+DELAY 15000
+HALT
+octet:
+GET_TX 1
+LOOP 7
+bit:
+OUT 1,1
+DELAY 15
+TXBIT P0,MSB
+DELAY 29
+OUT 1,0
+DELAY 15
+DJNZ bit
+OUT 1,1
+DELAY 15
+TXBIT P0,MSB
+DELAY 29
+OUT 1,0
+DELAY 12
+RET

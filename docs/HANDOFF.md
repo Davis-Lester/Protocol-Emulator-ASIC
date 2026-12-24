@@ -2959,3 +2959,17 @@ GL and precheck results, the board archive and binary hashes. Infrastructure,
 183 software tests, pulse demo, actionlint and Questa STOP/reload passed.
 Review integration CI before merging. No new layout or board run during
 integration. No submission approval is implied.
+
+## Seven-protocol software stress test on frozen RC1
+
+Local AI-assisted study/seven-rc1 branches directly from f836a72.
+It does not include later FPGA or RX study branches. See
+[workloads, limits and reproduction](SEVEN_RC1.md) and
+[measurements and hashes](SEVEN_RC1_RESULTS.json). All seven bounded
+profiles fit 23 to 42 words, with 4,628,640 full-model ticks and
+1,290 additional cases. All 186 tests on this branch passed.
+The 1-Wire peer exercises presence and read turnaround. New PS/2 device
+TX interoperates with the existing receiver. SENT data still require
+a new image and NEC needs external carrier modulation. No compliance,
+RTL, physical or board claims. Keep RC1 frozen. Next investigate changing
+SENT payloads under one program before proposing any ISA work.

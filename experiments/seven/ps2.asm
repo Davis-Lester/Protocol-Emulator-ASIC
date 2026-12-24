@@ -1,0 +1,27 @@
+; PS/2 device. P2 clock P3 data, wired AND. FIFO byte then odd parity.
+OUT 12,12
+OE 12,12
+WAIT P2,1,10000
+WAIT P3,1,10000
+DELAY 2500
+OUT 8,0
+CALL strobe
+GET_TX 1
+LOOP 8
+bit:
+TXBIT P3,LSB
+CALL strobe
+DJNZ bit
+GET_TX 1
+TXBIT P3,LSB
+CALL strobe
+OUT 8,8
+CALL strobe
+HALT
+strobe:
+DELAY 1498
+OUT 4,0
+DELAY 1999
+OUT 4,4
+DELAY 500
+RET
