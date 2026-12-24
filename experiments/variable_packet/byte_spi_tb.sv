@@ -127,13 +127,13 @@ module byte_spi_tb;
 `ifdef QUEUED_GL
         host(12,0,0,4,64'h0002013f);
 `else
-        host(12,0,0,4,64'h0002011f);
+        host(12,0,0,4,64'h0002017f);
 `endif
         host(13,4,32'h000a0040,2,0);host(18,2,3000,2,0);
 `ifdef QUEUED_GL
         host(12,0,0,4,64'h0002023f);
 `else
-        host(12,0,0,4,64'h0002021f);
+        host(12,0,0,4,64'h0002027f);
 `endif
         host(2,1,59,2,0);
         for(i=0;i<59;i++)host(3,3,{8'd0,image[i]},2,0);
@@ -180,7 +180,7 @@ module byte_spi_tb;
 `ifdef QUEUED_GL
         host(12,0,0,4,64'h0002013f);host(6,0,0,2,64'h0300);
 `else
-        host(12,0,0,4,64'h0002011f);host(6,0,0,2,64'h0300);
+        host(12,0,0,4,64'h0002017f);host(6,0,0,2,64'h0300);
 `endif
 `ifdef GL_SHARD
         end

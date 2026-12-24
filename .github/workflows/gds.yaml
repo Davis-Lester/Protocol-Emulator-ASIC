@@ -14,6 +14,10 @@ jobs:
         with:
           submodules: recursive
 
+      - name: Verify isolated FOLD inputs
+        if: github.ref_name == 'fold-gds'
+        run: python3 scripts/check_fold_inputs.py
+
       - name: Build GDS
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
@@ -51,6 +55,7 @@ jobs:
       actions: read
 
   viewer:
+    if: github.ref_name != 'fold-gds'
     needs: gds
     runs-on: ubuntu-24.04
     permissions:

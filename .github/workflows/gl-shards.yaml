@@ -73,7 +73,7 @@ jobs:
           GATES=yes make SHARD=${{ matrix.shard }} 2>&1 | tee gl.log
           python -m cocotb_tools.check_results results.xml
       - name: Check same-instance STOP and reload once on the queued image
-        if: inputs.queued && matrix.shard == 7
+        if: (inputs.queued || github.ref_name == 'fold-gds') && matrix.shard == 7
         run: |
           python scripts/questa_reprogram.py --icarus --queued-gl test/gate_level_netlist.v \
             --models "$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/verilog"

@@ -7,7 +7,7 @@ task packed_caps;
 `ifdef QUEUED_GL
         exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,63);
 `else
-        exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,31);
+        exchange(0,0); exchange(0,2); exchange(0,version); exchange(0,127);
 `endif
         release_host;
     end
@@ -81,6 +81,48 @@ task packed_case;
     end
 endtask
 
+// SPI-loaded pin check. The first FOLD consumes a one, the next a zero.
+// The final high interval requires BRRX 2 to take the success path.
+`ifndef QUEUED_GL
+task fold_pin_case;
+    integer active;
+    begin
+        command(2,1,11,0);
+        command(3,3,24'hc00080,0); // LOAD_TX 128
+        command(3,3,24'h200101,0); // OE P0
+        command(3,3,24'h100101,0);
+        command(3,3,24'h940007,0);
+        command(3,3,24'h100100,0);
+        command(3,3,24'h940007,0);
+        command(3,3,24'h100101,0);
+        command(3,3,24'he0044c,0); // BRRX 2,9
+        command(3,3,0,0);
+        command(3,3,24'h300004,0);
+        command(3,3,0,0);
+        command(4,0,0,0);
+        active = 0;
+        fork
+            command(6,0,0,0);
+            begin
+                repeat (1000) begin
+                    @(negedge clk);
+                    if (uio_oe !== 0) begin
+                        if (uio_oe !== 8'h01 || uio_out !==
+                            ((active >= 1 && active <= 9) || active >= 12 ? 8'h01 : 8'h00))
+                            fail("FOLD pulse or ownership");
+                        active = active + 1;
+                    end else if (active > 0 && active < 18)
+                        fail("FOLD early release");
+                end
+            end
+        join
+        if (active != 18 || uio_oe !== 0 || uo_out[2:1] !== 0)
+            fail("FOLD duration, RX result or terminal state");
+        $display("FOLD PIN CHECK PASSED");
+    end
+endtask
+`endif
+
 task run_packed_serial;
     begin
         reset_chip;
@@ -88,6 +130,9 @@ task run_packed_serial;
         packed_config(2,64,4);
         packed_config(10,64,0);
         packed_caps(2);
+`ifndef QUEUED_GL
+        fold_pin_case;
+`endif
         packed_case(4'ha,8'h96,0);
         packed_case(4'h5,8'h69,0);
         packed_case(4'h0,8'h00,8'h31);

@@ -89,7 +89,7 @@ module queued_transfer #(parameter ENABLE=0)(
   leading=0;sample_phase=0;edge_due=0;done=0;result=shift_r;
   // Atomic host actions precede the worker, matching model boundary methods.
   if(cmd_ok && command==PUT)begin
-   for(k=0;k<4;k=k+1)if(k<count)pqn[(int'(pt)+k)%8]=aligned[31-k*8-:8];
+   for(k=0;k<4;k=k+1)if(k<count)pqn[({29'd0,pt}+k)%8]=aligned[31-k*8-:8];
    ptn=pt+count;pnn=pn+{1'b0,count};
   end
   if(cmd_ok && command==POP)begin rhn=rh+take;rnn=rn-{1'b0,take};end

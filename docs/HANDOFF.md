@@ -3017,3 +3017,11 @@ selection remains unchanged. RTL 4f60170 defaults off. Questa passed
 no new flops. Both miss ideal 20 ns timing. Reset dominates, with
 worse aggregate slack but slightly better PC-to-RX slack. Keep RC1
 qualified and separate. No physical run, server or KV260 work.
+
+## Isolated FOLD GDS preparation
+
+Local Codex prepared [fold-gds](FOLD_GDS.md) from da62d60 for Davis to
+push. The official 8x4, 20 ns CMOS5L path builds queue plus FOLD without
+replaying RC1-specific physical edits. Default elaboration, FOLD pin
+timing, full RTL pins, STOP/reload and 201 model tests passed. Awaiting
+the fresh layout, precheck and 25 GL shards. RC1 and KV260 remain untouched.
