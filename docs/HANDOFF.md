@@ -2996,3 +2996,13 @@ Compact SENT drops from 50 to 38 words. NEC can already use one RC1 pin
 with host inversion. WS2812B and DALI gains use separate output features.
 Preserve frozen RC1. Revisit just SHIFT/FOLD if single-pin local-CRC SENT
 is required. No production changes, RTL work, GDS or KV260 runs.
+
+## Minimal conditional delay study
+
+Local Codex implemented the [isolated model study](MINIMAL_DELAY.md)
+on study/minimal-delay from fc6d33c. One MSB FOLD mode yields 59 words
+for single-pin, engine-CRC4 SENT and 29 for NEC with four host byte bit
+reversals. 1028 SENT and 256 NEC frames matched RC1 pin timing, with
+identical SENT FIFO reads. All 201 model tests passed. RX is clobbered,
+and real host transport and hardware costs remain open. Preserve RC1.
+No RTL, GDS or board work.

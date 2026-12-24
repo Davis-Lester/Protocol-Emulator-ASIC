@@ -21,9 +21,12 @@ def program(k,arm):
     return compile_image((ROOT/(k+'.asm')).read_text())
 
 
-def run(k,arm,values,fast=True,feedback=True):
+def run(k,arm,values,fast=True,feedback=True,*,custom=None):
     engine=Proposed() if arm=='proposed' else QueuedEngine()
-    words=program(k,arm)
+    if custom is None:
+        words=program(k,arm)
+    else:
+        engine,words,transform=custom
     engine.load_program(words)
     writes={}
     bridge=k in ('sent','compact')
@@ -38,7 +41,7 @@ def run(k,arm,values,fast=True,feedback=True):
     else:
         invert=k=='dali' or (k=='nec' and arm=='software')
         preload=bytes(v^255 if invert else v for v in values)
-    engine.write_tx_burst(preload)
+    engine.write_tx_burst(transform(preload) if custom else preload)
     engine.start()
     t=retired=mask=0
     prev=255

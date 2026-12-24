@@ -1,0 +1,40 @@
+{
+  "sent": {
+    "words": 59,
+    "sha256": "c05c937ce9d6ebafac515ec0288845431f5f3ebdf5ff5d42e7828058250e41f6",
+    "cycles": 139947,
+    "retired": 1167,
+    "oe": 1,
+    "reads": [
+      2846,
+      17047,
+      21697,
+      32696,
+      50947,
+      59047,
+      74096,
+      87847,
+      91447,
+      101246,
+      118147,
+      125497
+    ]
+  },
+  "nec": {
+    "words": 29,
+    "sha256": "794751ef1f79c163ca4f8fd66320bfdacac75534e2b4242d271bb86fbdaeb411",
+    "cycles": 3453127,
+    "retired": 248,
+    "oe": 1,
+    "reads": [
+      675001,
+      1293752,
+      2025001,
+      2700001
+    ]
+  },
+  "sent_frames": 1028,
+  "nec_frames": 256,
+  "crc_values": 16,
+  "min_refill_margin_clocks": 1753
+}
