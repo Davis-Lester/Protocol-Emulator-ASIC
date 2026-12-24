@@ -1,0 +1,44 @@
+; Host inverts the four TX bytes. Read P0 back during the mark.
+OE 1,1
+OUT 1,1
+LOOP 9
+lead:
+DELAY 49998
+DJNZ lead
+DELAY 8
+OUT 1,0
+LOOP 5
+space:
+DELAY 44998
+DJNZ space
+DELAY 4
+OUT 1,1
+DELAY 5
+CALL octet
+CALL octet
+CALL octet
+CALL octet
+DELAY 28119
+OUT 1,0
+DELAY 50000
+HALT
+octet:
+GET_TX 1
+LOOP 8
+DELAY 1
+mark:
+DELAY 28115
+OUT 1,0
+DELAY 28124
+TXBIT P0,LSB
+DELAY 2
+BRPIN P0,1,short
+DELAY 56245
+OUT 1,1
+DELAY 3
+short:
+DJNZ again
+RET
+again:
+DELAY 4
+JMP mark

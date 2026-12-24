@@ -1,0 +1,207 @@
+{
+  "frozen": "f836a7217ee1b686746a577735406d408b306f35",
+  "profiles": {
+    "sent": {
+      "rc1": {
+        "words": 63,
+        "sha256": "c43ed55a806ae53c73bc035f9980b25eb3886b0763eb1ee1b46be5759eb4bf61",
+        "cycles": 139947,
+        "retired": 1585,
+        "oe": 15,
+        "reads": [
+          2846,
+          17047,
+          21697,
+          32696,
+          50947,
+          59047,
+          74096,
+          87847,
+          91447,
+          101246,
+          118147,
+          125497
+        ]
+      },
+      "proposed": {
+        "words": 63,
+        "sha256": "62011c8ed47870653e20bfd3ee7ffe1c2200e8c1bd407dde9c942ba08ec4ef8e",
+        "cycles": 139947,
+        "retired": 899,
+        "oe": 1,
+        "reads": [
+          2846,
+          17060,
+          21710,
+          32696,
+          50960,
+          59060,
+          74096,
+          87860,
+          91460,
+          101246,
+          118160,
+          125510
+        ],
+        "max_edge_delta": 0
+      }
+    },
+    "compact": {
+      "rc1": {
+        "words": 50,
+        "sha256": "4996e538f6ab36e0add55fe1fd03a348388a2063f8ab9f4a0e783a74536a821a",
+        "cycles": 65250,
+        "retired": 233,
+        "oe": 3,
+        "reads": [
+          2849,
+          22498,
+          31949,
+          54298
+        ]
+      },
+      "proposed": {
+        "words": 38,
+        "sha256": "36bb8bc73c920e6e2bd54ac0ff2820da78a4debaa0de3d144371c749184c2b8d",
+        "cycles": 65250,
+        "retired": 153,
+        "oe": 1,
+        "reads": [
+          2849,
+          22498,
+          31949,
+          54298
+        ],
+        "max_edge_delta": 0
+      }
+    },
+    "ws2812": {
+      "rc1": {
+        "words": 23,
+        "sha256": "91699cf49642f2e0b16184f3cbf342546b86d7874cfb3baa1bc95956ccbfdf1d",
+        "cycles": 31514,
+        "retired": 181,
+        "oe": 1,
+        "reads": [
+          15002,
+          15506,
+          16010
+        ]
+      },
+      "proposed": {
+        "words": 21,
+        "sha256": "a4bc803c15764fa34dcc565595a38894616df669300ca5d5a635a55ddca8c6a4",
+        "cycles": 31514,
+        "retired": 157,
+        "oe": 1,
+        "reads": [
+          15002,
+          15506,
+          16010
+        ],
+        "max_edge_delta": 0
+      }
+    },
+    "nec": {
+      "rc1": {
+        "words": 33,
+        "sha256": "a5a139117a86af799dbe88c60d5799232d35aeeafb854ce7d3a2b57e725484e1",
+        "cycles": 3453127,
+        "retired": 312,
+        "oe": 3,
+        "reads": [
+          675001,
+          1293752,
+          2025001,
+          2700001
+        ]
+      },
+      "proposed": {
+        "words": 29,
+        "sha256": "e7c17857bcd8839b309e01db6d6b432fe7ab30a1a794e6cd3de7d2461b27a2ad",
+        "cycles": 3453127,
+        "retired": 248,
+        "oe": 1,
+        "reads": [
+          675001,
+          1293752,
+          2025001,
+          2700001
+        ],
+        "max_edge_delta": 0
+      },
+      "software": {
+        "words": 37,
+        "sha256": "aed2be7f67eafbcd6a6664e0c4c5cc3f56e306304879e7e1b5eb1607b0391caf",
+        "cycles": 3453114,
+        "retired": 389,
+        "oe": 1,
+        "reads": [
+          675010,
+          1293757,
+          2025002,
+          2699998
+        ],
+        "max_edge_delta": 13
+      },
+      "short": {
+        "words": 31,
+        "sha256": "46ee85d8ce15220638223a9f00d937f206c8f0a244c957b3532f6f7539273488",
+        "cycles": 3453127,
+        "retired": 296,
+        "oe": 3,
+        "reads": [
+          675001,
+          1293752,
+          2025001,
+          2700001
+        ],
+        "max_edge_delta": 0
+      }
+    },
+    "dali": {
+      "rc1": {
+        "words": 26,
+        "sha256": "da67c3b633d19bd2c2931e0448b59f158e1d3dfc27b460f96b77217e3042866f",
+        "cycles": 791663,
+        "retired": 146,
+        "oe": 1,
+        "reads": [
+          41666,
+          374998
+        ]
+      },
+      "proposed": {
+        "words": 20,
+        "sha256": "7a68be943bc6cb08744fb99ada7fd25538b5805124a39a7479b935ee81a69566",
+        "cycles": 791663,
+        "retired": 98,
+        "oe": 1,
+        "reads": [
+          41666,
+          374998
+        ],
+        "max_edge_delta": 0
+      },
+      "software": {
+        "words": 24,
+        "sha256": "11c63247c17fd77ea914a53e91d929a2fecf375f928500ceeb746597057da054",
+        "cycles": 791663,
+        "retired": 130,
+        "oe": 1,
+        "reads": [
+          41666,
+          374998
+        ],
+        "max_edge_delta": 0
+      }
+    }
+  },
+  "frames": {
+    "sent": 356,
+    "compact": 32,
+    "ws2812": 256,
+    "nec": 256,
+    "dali": 256
+  }
+}

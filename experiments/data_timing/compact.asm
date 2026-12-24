@@ -1,0 +1,43 @@
+; P0 output, no scratch. Two 12-bit samples with first channel
+; fixed to zero in the leading three data nibbles. FIFO holds value+CRC.
+frame:
+OUT 1,1
+OE 1,1
+DELAY 2847
+GET_TX 0
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 7648
+LOOP 3
+zero:
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1048
+DJNZ zero
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1048
+CALL nib
+DELAY 1
+CALL nib
+GET_TX 1
+CALL nib
+DELAY 1
+CALL nib
+DELAY 2
+OUT 1,0
+DELAY 748
+JMP frame
+nib:
+OUT 1,0
+DELAY 749
+OUT 1,1
+DELAY 1042
+BITTIME MSB,SHIFT,1200
+BITTIME MSB,SHIFT,600
+BITTIME MSB,SHIFT,300
+BITTIME MSB,SHIFT,150
+RET

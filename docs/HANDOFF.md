@@ -2984,3 +2984,15 @@ with one atomic three-byte burst per reading. The four-byte TX FIFO,
 scratch-pin readback, partial-write failure and single spare word are
 the main limits. All 190 model tests passed. Preserve RC1. No RTL,
 physical or board work performed. SPI transport timing remains untested.
+
+## Data-dependent transmit timing study
+
+Local Codex implemented and checked the isolated software experiment on
+study/data-timing from af3147b. See [comparison](DATA_TIMING.md) and
+[image identities and measurements](DATA_TIMING_RESULTS.json). All 196
+model tests passed. Proposed P0 edges matched across 1156 paired frames.
+Dynamic SENT with local CRC drops from four pins to one at 63 words.
+Compact SENT drops from 50 to 38 words. NEC can already use one RC1 pin
+with host inversion. WS2812B and DALI gains use separate output features.
+Preserve frozen RC1. Revisit just SHIFT/FOLD if single-pin local-CRC SENT
+is required. No production changes, RTL work, GDS or KV260 runs.

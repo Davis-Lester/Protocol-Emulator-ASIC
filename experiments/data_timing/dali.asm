@@ -1,0 +1,23 @@
+; P0 DALI logical line. FIFO contains inverted address and inverted data.
+OUT 1,1
+OE 1,1
+OUT 1,0
+DELAY 20832
+OUT 1,1
+DELAY 20829
+CALL octet
+CALL octet
+OUT 1,1
+DELAY 41666
+DELAY 41666
+HALT
+octet:
+GET_TX 1
+LOOP 8
+bit:
+BITTIME MSB,KEEP,P0,POS,1
+DELAY 20832
+BITTIME MSB,DRIVE,P0,NEG,1
+DELAY 20831
+DJNZ bit
+RET
