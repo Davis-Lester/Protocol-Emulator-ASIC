@@ -7,7 +7,8 @@ module protocol_core #(
     parameter ENABLE_PACKET_OPS = 0,
     parameter ENABLE_BYTE_OPS = 0,
     parameter ENABLE_AUTONOMOUS_TX = 0,
-    parameter ENABLE_QUEUED_TRANSFER = 0
+    parameter ENABLE_QUEUED_TRANSFER = 0,
+    parameter ENABLE_FOLD = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -74,6 +75,7 @@ module protocol_core #(
     wire atx_drive=atx_configured && running;
     wire [7:0] legacy_pin_out = atx_drive ? ((out_latch & ~od_mask & ~atx_mask) | (atx_level ? atx_mask:8'd0)) : out_latch & ~od_mask;
     wire [7:0] legacy_pin_oe = (oe_latch & ~(out_latch & od_mask)) | (atx_drive ? atx_mask : 8'd0);
+    wire fold_available = ENABLE_FOLD != 0 && ENABLE_PACKED_SERIAL != 0;
     wire q_available=ENABLE_QUEUED_TRANSFER!=0 && ENABLE_PACKED_SERIAL!=0;
     wire q_host_command=command>=8'h18 && command<=8'h1e;
     wire [7:0] q_status,q_owned,q_drive,q_out,q_data;
@@ -214,7 +216,7 @@ module protocol_core #(
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 2'd0, q_available, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, 1'b0, fold_available, q_available, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -283,6 +285,7 @@ module protocol_core #(
 
     wire [23:0] word = memory[pc[5:0]];
     wire [3:0] opcode = word[23:20];
+    wire fold = serial_enabled && fold_available && word[23:16] == 8'h94;
     wire [7:0] mask = word[15:8];
     wire [7:0] value = word[7:0];
     wire serial_transfer = serial_enabled && opcode == 14 && word[0];
@@ -336,7 +339,7 @@ module protocol_core #(
     wire q_instruction=q_primary || q_branch;
     wire q_pin_conflict=q_configured &&
        (((opcode==1 || opcode==2) && |(mask&q_owned)) ||
-        (opcode==9 && q_owned[word[2:0]]) || serial_transfer);
+        (opcode==9 && !fold && q_owned[word[2:0]]) || serial_transfer);
     wire atx_escape=serial_enabled && atx_available && (word & 24'hf000ff)==24'he0006a;
     wire [3:0] atx_kind=word[19:16];
     wire atx_bad_word=atx_kind>3 || (atx_kind!=2 && word[15:8]!=0);
@@ -344,7 +347,7 @@ module protocol_core #(
     wire atx_deadline=atx_timeout!=0 && (atx_wait==1 || (atx_wait==0 && atx_timeout==1));
     wire atx_pin_conflict=atx_configured &&
         (((opcode==1 || opcode==2) && |(mask & atx_mask)) ||
-         (opcode==9 && word[2:0]==atx_pin) || opcode==8 ||
+         (opcode==9 && !fold && word[2:0]==atx_pin) || opcode==8 ||
          (serial_transfer && (serial_clock_pin==atx_pin || (serial_tx_on && serial_tx_pin==atx_pin))));
     reg illegal;
     always @* begin
@@ -373,7 +376,8 @@ module protocol_core #(
             6: illegal = (|word[19:8]) || value == 0;
             5, 7: illegal = |word[19:6];
             8, 11: illegal = |word[19:16];
-            9, 10: illegal = |word[19:4];
+            9: illegal = !fold && (|word[19:4]);
+            10: illegal = |word[19:4];
             12: illegal = |word[19:8];
             4: illegal = 0;
             13: illegal = |word[19:10];
@@ -677,7 +681,20 @@ module protocol_core #(
                         delay_left <= (delay_left == 0 ? word[15:0] : delay_left) - 1'b1;
                     end
                 end
-                9: begin // TXBIT, direction in bit 3
+                9: if (fold) begin
+                    // Consume once on issue. delay_left counts extra clocks only.
+                    if (delay_left == 0) begin
+                        rx_shift <= {rx_shift[6:0], tx_shift[7]};
+                        tx_shift <= {tx_shift[6:0], 1'b0};
+                        if (tx_shift[7] && word[15:0] != 0)
+                            delay_left <= word[15:0];
+                        else
+                            pc <= pc + 1'b1;
+                    end else begin
+                        delay_left <= delay_left - 1'b1;
+                        if (delay_left == 1) pc <= pc + 1'b1;
+                    end
+                end else begin // TXBIT, direction in bit 3
                     out_latch[word[2:0]] <= word[3] ? tx_shift[7] : tx_shift[0];
                     tx_shift <= word[3] ? {tx_shift[6:0], 1'b0} : {1'b0, tx_shift[7:1]};
                     pc <= pc + 1'b1;
