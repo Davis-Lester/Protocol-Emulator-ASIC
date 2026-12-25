@@ -35,12 +35,12 @@
   "//": "Rebuild synthesized buffer trees during placement repair for the USB fanout branch.",
   "DESIGN_REPAIR_REMOVE_BUFFERS": true,
 
-  "//": "The last routed candidate has 3.019 ns slew against a 2.507 ns limit.",
+  "//": "FOLD slow-corner slew failed on a 178 um span before wire repair at 200 um.",
   "//": "Reserve additional wire/slew headroom before detailed routing.",
   "RUN_POST_GRT_DESIGN_REPAIR": true,
   "//": "Repair routed-estimate timing after design repair and before detailed routing.",
   "RUN_POST_GRT_RESIZER_TIMING": true,
-  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 200,
+  "GRT_DESIGN_REPAIR_MAX_WIRE_LENGTH": 150,
   "GRT_DESIGN_REPAIR_MAX_SLEW_PCT": 40,
   "MAX_SLEW_VIOLATION_CORNERS": ["*"],
 
@@ -48,8 +48,8 @@
   "//": "Reserve 200 ps after CTS for routed USB transmit feedback paths.",
   "PL_RESIZER_HOLD_SLACK_MARGIN": 0.2,
   "GRT_RESIZER_HOLD_SLACK_MARGIN": 0.15,
-  "//": "Reserve setup slack before detailed-route parasitic and placement changes.",
-  "GRT_RESIZER_SETUP_SLACK_MARGIN": 2.5,
+  "//": "FOLD lost 4.887 ns between global-route estimates and extracted slow setup.",
+  "GRT_RESIZER_SETUP_SLACK_MARGIN": 5.5,
 
   "//": "RUN_LINTER, LINTER_INCLUDE_PDK_MODELS - Disabling the linter is not recommended!",
   "//": "Detail routing exhausted three antenna repair passes with one M2 violation.",

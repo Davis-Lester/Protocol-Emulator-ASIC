@@ -3025,3 +3025,13 @@ push. The official 8x4, 20 ns CMOS5L path builds queue plus FOLD without
 replaying RC1-specific physical edits. Default elaboration, FOLD pin
 timing, full RTL pins, STOP/reload and 201 model tests passed. Awaiting
 the fresh layout, precheck and 25 GL shards. RC1 and KV260 remain untouched.
+
+## FOLD timing repair after 51670499066
+
+Local Codex reviewed the failed slow setup and slew reports and prepared
+a config-only repair on fold-gds. See [controlled replay](FOLD_TIMING.md).
+The 150 um post-GRT wire threshold and 5.5 ns repair margin keep 20 ns
+and 8x4. Matched checkpoint setup improved by 2.718 ns with 2.28% more
+cell area. SAT equivalence passed. One global antenna violation in each
+arm still requires final route review. Davis controls the next GitHub run.
+Keep RC1, storage studies and KV260 separate.
