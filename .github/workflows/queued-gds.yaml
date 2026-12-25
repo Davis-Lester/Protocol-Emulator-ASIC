@@ -1,7 +1,7 @@
 name: Queued GDS
 on:
   push:
-    branches: [main, queued-gds]
+    branches: [queued-gds]
 permissions:
   contents: read
   actions: read
