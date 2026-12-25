@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -71,13 +72,11 @@ def negative_controls(directory):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--icarus', action='store_true', help='use Icarus 13 for the queued gate image')
+    parser.add_argument('--icarus', action='store_true', help='use Icarus 13 for RTL or the queued gate image')
     parser.add_argument('--bin', type=Path, help='Questa executable directory; default PATH')
     parser.add_argument('--queued-gl', type=Path, metavar='NETLIST')
     parser.add_argument('--models', type=Path, help='CMOS5L simulation models')
     args = parser.parse_args()
-    if args.icarus and not args.queued_gl:
-        parser.error('--icarus requires the mapped image')
     if bool(args.queued_gl) != bool(args.models):
         parser.error('specify both --queued-gl and --models')
     if not __debug__:
@@ -122,7 +121,18 @@ def main():
                 'expected_reply': [0x5a, *body, crc >> 8, crc & 255]}
         (directory / 'inputs.json').write_text(json.dumps(case, indent=2))
         (directory / 'requests.hex').write_text(''.join(f'{b:02x}\n' for b in bad + valid))
-        shutil.copyfile(ROOT / 'test/reprogram/same_instance_tb.sv', directory / 'replay.sv')
+        replay = (ROOT / 'test/reprogram/same_instance_tb.sv').read_text()
+        if args.queued_gl:
+            # RC1 wraps the engine in candidate. FOLD synthesizes the top directly.
+            probes = set(re.findall(r'board\.\\candidate\.engine\.(\S+)', replay))
+            nets = set(args.queued_gl.read_text().split())
+            matches = [prefix for prefix in (r'\candidate.engine.', r'\engine.')
+                       if probes and all(prefix + name in nets for name in probes)]
+            if len(matches) != 1:
+                raise RuntimeError('expected one complete set of gate replay probes')
+            report['gate_probe_prefix'] = matches[0]
+            replay = replay.replace(r'board.\candidate.engine.', 'board.' + matches[0])
+        (directory / 'replay.sv').write_text(replay)
         defines = ['+define+QUEUED_GL', '+define+FUNCTIONAL', '+define+SIM'] if args.queued_gl else []
         if args.queued_gl:
             report['pdk'] = 'CMOS5L functional gate simulation'
@@ -130,7 +140,7 @@ def main():
                  ('vsim', ['-c', *([] if args.queued_gl else ['-voptargs=+acc']), '-onfinish', 'stop', 'replay', '-do',
                            'onerror {quit -code 1}; run -all; quit -code 0'])]
         if args.icarus:
-            steps = [('iverilog', ['-g2012', '-DQUEUED_GL', '-DFUNCTIONAL', '-DSIM',
+            steps = [('iverilog', ['-g2012', *(d.replace('+define+', '-D') for d in defines),
                                    '-s', 'replay', '-o', 'sim', *map(str, rtl), 'replay.sv']),
                      ('vvp', ['sim'])]
         for tool, arguments in steps:
