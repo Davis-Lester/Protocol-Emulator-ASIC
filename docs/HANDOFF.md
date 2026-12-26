@@ -3035,3 +3035,16 @@ and 8x4. Matched checkpoint setup improved by 2.718 ns with 2.28% more
 cell area. SAT equivalence passed. One global antenna violation in each
 arm still requires final route review. Davis controls the next GitHub run.
 Keep RC1, storage studies and KV260 separate.
+
+## Local optional host storage study on FOLD main
+
+Local Codex owns study/store-rtl on 920f5d6e. Source 4fd1a6d and
+[measurements and commands](STORE_RTL.md) cover stopped SPI writes to the
+existing 16 bytes and cyclic GET_TX. Serial and parallel pins match. The
+selected serialized path needs the protocol_spi three-clock tail contract.
+The 23-word pixel loop saves 11 words and the unchanged 59-word SENT
+program plays five values repeatedly without host refills. Area +1.323%
+versus main. Ideal reset slack worsened. Recommend one opt-in physical
+trial after review of main, with a new guarded manifest and GL checks.
+Keep the extension default-off and do not promote or push this study as a
+release. No qualification, branch changes to main or RC1, board or remote run.

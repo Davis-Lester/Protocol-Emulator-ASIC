@@ -1,0 +1,204 @@
+{
+  "source": "4fd1a6dfb5b8aa5407b4154195c191b27daf127e",
+  "base": "920f5d6e44e47705ceefca3bd82093b9e991c64c",
+  "images": {
+    "sent": [
+      59,
+      "c05c937ce9d6ebafac515ec0288845431f5f3ebdf5ff5d42e7828058250e41f6"
+    ],
+    "ws": [
+      23,
+      "9f5bb52b485f80ccf25a64cb7de8d571de6eeb6763d7e9f16afa929612eb0fb1"
+    ],
+    "staged": [
+      34,
+      "313f8263d3ec7e72d6906b88696315f17ce5edcec8cf17f76d16a8a3b01a25d5"
+    ]
+  },
+  "mapping": {
+    "main": {
+      "area": 279021.1536,
+      "cells": 15354,
+      "flops": 2995,
+      "data_slack": -5.329159,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.rx_shift [4]"
+      ],
+      "slack": -11.89096,
+      "tns": -6248.030273,
+      "paths_ns": {
+        "byte_storage_tx_shift": null,
+        "byte_cursor_byte_cursor": 15.017528,
+        "pc_tx_shift": -1.680837,
+        "previous_bytes_byte_storage": 14.309487,
+        "byte_cursor_tx_shift": 16.627762,
+        "pc_byte_cursor": -3.172831
+      },
+      "netlist_sha256": "647d8ffc6feaff4d81aec670518115331dbf2e8c1acda750fb5017e46c321049"
+    },
+    "off": {
+      "area": 278961.6564,
+      "cells": 15462,
+      "flops": 2995,
+      "data_slack": -4.082509,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.with_queued.queued.age [0]"
+      ],
+      "slack": -11.904371,
+      "tns": -5774.636719,
+      "paths_ns": {
+        "byte_storage_tx_shift": null,
+        "byte_cursor_byte_cursor": 14.554832,
+        "pc_tx_shift": -2.360611,
+        "previous_bytes_byte_storage": 15.132079,
+        "byte_cursor_tx_shift": 15.040119,
+        "pc_byte_cursor": -2.8459
+      },
+      "netlist_sha256": "fc7aed9ba25a8e2149a4ee2f17dc5c175c945b1b6ae29ccf018fca34f4e3c802"
+    },
+    "parallel": {
+      "area": 282746.5704,
+      "cells": 16059,
+      "flops": 3008,
+      "data_slack": -5.755784,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.with_queued.queued.pq[4] [0]"
+      ],
+      "slack": -12.340804,
+      "tns": -7129.788086,
+      "paths_ns": {
+        "byte_storage_tx_shift": 18.713877,
+        "byte_cursor_byte_cursor": 15.643285,
+        "pc_tx_shift": -3.126122,
+        "previous_bytes_byte_storage": 14.527505,
+        "byte_cursor_tx_shift": 15.805615,
+        "store_size_byte_cursor": 14.287588,
+        "store_owner_tx_shift": 14.490551,
+        "pc_byte_cursor": -3.236403,
+        "store_owner_host.tx_bits": 15.806686
+      },
+      "netlist_sha256": "ae09f266eb17a6d86669764101a1374be2e9514ad2c0d02bcdf2921364fd17ed"
+    },
+    "serial": {
+      "area": 282711.5676,
+      "cells": 15841,
+      "flops": 3008,
+      "data_slack": -3.562487,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.with_queued.queued.age [0]"
+      ],
+      "slack": -12.470074,
+      "tns": -5659.735352,
+      "paths_ns": {
+        "byte_storage_tx_shift": 18.708008,
+        "byte_cursor_byte_cursor": 15.625697,
+        "pc_tx_shift": -0.215696,
+        "previous_bytes_byte_storage": 11.852256,
+        "byte_cursor_tx_shift": 16.131123,
+        "store_size_byte_cursor": 11.306604,
+        "store_owner_tx_shift": 11.808696,
+        "pc_byte_cursor": -0.540972,
+        "store_owner_host.tx_bits": 15.965062
+      },
+      "netlist_sha256": "c7484d72af76535091b247d27554dcc568e0831052035397bb78fc253e9733e9"
+    },
+    "buffer": {
+      "area": 281558.1006,
+      "cells": 15935,
+      "flops": 3008,
+      "data_slack": -5.034626,
+      "data_path": [
+        "\\engine.pc [0]",
+        "\\engine.rx_shift [7]"
+      ],
+      "slack": -12.482621,
+      "tns": -6171.184082,
+      "paths_ns": {
+        "byte_storage_tx_shift": null,
+        "byte_cursor_byte_cursor": 15.172526,
+        "pc_tx_shift": -2.493579,
+        "previous_bytes_byte_storage": 13.600131,
+        "byte_cursor_tx_shift": 15.328628,
+        "store_size_byte_cursor": 12.030077,
+        "store_owner_tx_shift": 12.201007,
+        "pc_byte_cursor": -2.650516,
+        "store_owner_host.tx_bits": 15.657681
+      },
+      "netlist_sha256": "ce031316475e0a67c7e4784e9af45a54120233e87ce35b3f099367fd05093fc8"
+    }
+  },
+  "pins": {
+    "parallel": {
+      "rows_requests_writes_cycles": [
+        1192,
+        1019,
+        461,
+        3124702
+      ],
+      "half_tail_margin": [
+        [
+          25,
+          0,
+          1650
+        ],
+        [
+          10,
+          0,
+          660
+        ],
+        [
+          8,
+          0,
+          528
+        ]
+      ],
+      "windows": 28,
+      "edges": 6901,
+      "vector_sha256": "258e416513008c508afb5df0ab6195322759ecaecc35cbff4da5e9f32b0e0b93"
+    },
+    "serial": {
+      "rows_requests_writes_cycles": [
+        1192,
+        1019,
+        449,
+        3124702
+      ],
+      "half_tail_margin": [
+        [
+          25,
+          3,
+          1647
+        ],
+        [
+          10,
+          3,
+          657
+        ],
+        [
+          8,
+          3,
+          525
+        ]
+      ],
+      "windows": 28,
+      "edges": 6901,
+      "vector_sha256": "258e416513008c508afb5df0ab6195322759ecaecc35cbff4da5e9f32b0e0b93"
+    },
+    "off": {
+      "rows_requests_writes_cycles": [
+        145,
+        130,
+        0,
+        496958
+      ],
+      "half_tail_margin": [],
+      "windows": 2,
+      "edges": 681,
+      "vector_sha256": "c8e26e38a4136520deca09d32e507421910ea137cbc9eea385fb6b648c801f89"
+    }
+  }
+}
