@@ -1,5 +1,10 @@
 # Programmable protocol emulator ASIC
 
+The default ASIC top enables [host storage](docs/STORE_RTL.md), FOLD
+and queued transfers (SERIAL_CAPS 0xFF). While stopped, upload up to
+16 bytes independently of the program for one-shot or cyclic playback.
+See the [release handoff](docs/HANDOFF.md) for qualification and limits.
+
 This Tiny Tapeout project targets IHP CMOS5L and 8x4 tiles. The Python assembler
 and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
 memory over SPI. The example programs generate timed pulses, transmit or receive UART,

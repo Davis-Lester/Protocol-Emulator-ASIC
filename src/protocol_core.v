@@ -8,7 +8,8 @@ module protocol_core #(
     parameter ENABLE_BYTE_OPS = 0,
     parameter ENABLE_AUTONOMOUS_TX = 0,
     parameter ENABLE_QUEUED_TRANSFER = 0,
-    parameter ENABLE_FOLD = 0
+    parameter ENABLE_FOLD = 0,
+    parameter ENABLE_HOST_STORAGE = 0
 ) (
     input wire clk, input wire rst_n,
     input wire request, input wire [7:0] command, input wire [7:0] length,
@@ -70,7 +71,14 @@ module protocol_core #(
     wire atx_configured=atx_available && atx_selected;
     wire [5:0] atx_count,atx_free;
     wire atx_busy,atx_drain,atx_level;
-    assign tx_ready = atx_configured ? (running && !atx_owner && atx_free!=0) : tx_count < 4;
+    localparam STORE_BEGIN=8'h24, STORE_COMMIT=8'h25, STORE_PLAY=8'h26, STORE_STATE=8'h27;
+    localparam EMPTY=3'd0, UPLOAD=3'd1, READY=3'd2, BUFFER_RUN=3'd3, STREAM_RUN=3'd4;
+    reg [2:0] store_owner;
+    reg [4:0] store_size, store_filled;
+    wire store_claimed = ENABLE_HOST_STORAGE != 0 && store_owner != EMPTY;
+    wire stream_run = ENABLE_HOST_STORAGE != 0 && store_owner == STREAM_RUN;
+    wire buffer_run = ENABLE_HOST_STORAGE != 0 && store_owner == BUFFER_RUN;
+    assign tx_ready = store_claimed ? 1'b0 : atx_configured ? (running && !atx_owner && atx_free!=0) : tx_count < 4;
     wire [7:0] atx_mask=8'b1<<atx_pin;
     wire atx_drive=atx_configured && running;
     wire [7:0] legacy_pin_out = atx_drive ? ((out_latch & ~od_mask & ~atx_mask) | (atx_level ? atx_mask:8'd0)) : out_latch & ~od_mask;
@@ -105,6 +113,11 @@ module protocol_core #(
     wire packet_available = ENABLE_PACKET_OPS != 0 && ENABLE_PACKED_SERIAL != 0 && autonomous_available;
     wire byte_available = ENABLE_BYTE_OPS != 0 && packet_available;
     wire timed_take, packet_discard;
+    wire store_available = ENABLE_HOST_STORAGE != 0 && byte_available && fold_available;
+    wire store_block = command[7:2] == 6'h08;
+    wire [7:0] store_len = store_block ? 8'd4 :
+        (command == STORE_BEGIN || command == STORE_PLAY) ? 8'd1 : 8'd0;
+    wire [7:0] store_count = command == STORE_PLAY ? {1'b0,payload[6:0]} : payload[7:0];
     reg [7:0] status;
     always @* begin
         status = OK;
@@ -113,7 +126,7 @@ module protocol_core #(
             START, CLEAR, COMMIT_LOAD: begin
                 if (length != 0) status = BAD_LENGTH;
                 else if (running) status = BAD_STATE;
-                else if (command == START && (!valid || fault)) status = BAD_STATE;
+                else if (command == START && (!valid || fault || store_claimed)) status = BAD_STATE;
                 else if (command == COMMIT_LOAD && (!loading || write_index != word_count))
                     status = BAD_STATE;
             end
@@ -131,7 +144,7 @@ module protocol_core #(
             end
             WRITE_TX: begin
                 if (length != 1) status = BAD_LENGTH;
-                else if (atx_configured && (!running || atx_owner)) status=BAD_STATE;
+                else if (store_claimed || (atx_configured && (!running || atx_owner))) status=BAD_STATE;
                 else if (!tx_ready) status = FIFO_FULL;
             end
             READ_RX: begin
@@ -140,7 +153,7 @@ module protocol_core #(
             end
             WRITE_TX_BURST: begin
                 if (length == 0 || length > 4) status = BAD_LENGTH;
-                else if (atx_configured && (!running || atx_owner)) status=BAD_STATE;
+                else if (store_claimed || (atx_configured && (!running || atx_owner))) status=BAD_STATE;
                 else if ({3'd0,write_count} > (atx_configured ? atx_free : {3'd0,tx_free})) status = FIFO_FULL;
             end
             READ_RX_BURST: begin
@@ -188,6 +201,7 @@ module protocol_core #(
                 if(!atx_available) status=BAD_COMMAND;
                 else if(length!=(command==TX_CONFIG_COMMIT ? 2 : 4)) status=BAD_LENGTH;
                 else if(running) status=BAD_STATE;
+                else if(store_claimed) status=BAD_STATE;
                 else if(command==TX_CONFIG_TIMING && atx_stage!=1) status=BAD_STATE;
                 else if(command==TX_CONFIG_COMMIT && atx_stage!=2) status=BAD_STATE;
                 else if(command==TX_CONFIG_COMMIT && atx_config_bad) status=BAD_COUNT;
@@ -198,6 +212,23 @@ module protocol_core #(
                 else if(command==TX_DISABLE && running) status=BAD_STATE;
             end
             8'h18,8'h19,8'h1a,8'h1b,8'h1c,8'h1d,8'h1e:status=q_status;
+            8'h20,8'h21,8'h22,8'h23,STORE_BEGIN,STORE_COMMIT,STORE_PLAY,STORE_STATE: begin
+                if (!store_available) status = BAD_COMMAND;
+                else if (length != store_len) status = BAD_LENGTH;
+                else if (!serial_selected) status = BAD_STATE;
+                else if (command != STORE_STATE) begin
+                    if (running) status = BAD_STATE;
+                    else if ((command == STORE_BEGIN || command == STORE_PLAY) &&
+                             (store_count == 0 || store_count > 16)) status = BAD_COUNT;
+                    else if (!valid || fault || tx_count != 0 || atx_configured) status = BAD_STATE;
+                    else if (store_block && (store_owner != UPLOAD || store_filled >= store_size ||
+                             store_filled != {1'b0,command[1:0],2'b00})) status = BAD_STATE;
+                    else if (command == STORE_COMMIT &&
+                             (store_owner != UPLOAD || store_filled != store_size)) status = BAD_STATE;
+                    else if (command == STORE_PLAY &&
+                             (store_owner != READY || store_count[4:0] != store_size)) status = BAD_STATE;
+                end
+            end
             default: status = BAD_COMMAND;
         endcase
     end
@@ -215,8 +246,10 @@ module protocol_core #(
     assign response = q_host_command ? q_response : (command == STATUS && status == OK)
                     ? {OK, 8'd6, isa_version, flags, fault_code, 1'b0, pc,
                        5'b0, tx_count, 5'b0, rx_count}
+                    : (command == STORE_STATE && status == OK)
+                    ? {OK,8'd3,5'd0,store_owner,3'd0,store_size,3'd0,store_filled,24'd0}
                     : (command == SERIAL_CAPS && status == OK)
-                    ? {OK, 8'd2, isa_version, 1'b0, fold_available, q_available, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
+                    ? {OK, 8'd2, isa_version, store_available, fold_available, q_available, atx_available, byte_available, packet_available, autonomous_available, 1'b1, 32'd0}
                     : ((command == READ_RX || command == READ_RX_BURST) && status == OK)
                     ? {OK, 5'd0, read_count, rx_first, rx_second, rx_third, rx_fourth, 16'd0}
                     : (command == TIMED_RX_STATUS && status == OK)
@@ -227,6 +260,9 @@ module protocol_core #(
                     ? {OK,8'd4,4'd0,atx_count==32,atx_busy,atx_owner,atx_configured,2'd0,atx_count,8'd32,5'd0,atx_pin,16'd0}
                     : {status, 56'b0};
     wire accept = request && status == OK;
+    wire playing = store_available && accept && command == STORE_PLAY;
+    wire starting = (accept && command == START) || playing;
+    wire block_write = store_available && accept && store_block;
     wire serial_configuring = ENABLE_PACKED_SERIAL != 0 && accept && command == CONFIG_SERIAL;
     generate if (ENABLE_TIMED_RX) begin : independent_rx
         reg armed, idle_level, engine_owner;
@@ -434,6 +470,9 @@ module protocol_core #(
         else if (illegal || q_pin_conflict || atx_pin_conflict || (atx_escape && (!atx_configured || !atx_owner))) exec_fault = 1;                        // ILLEGAL_INSTRUCTION
         else if (q_branch && {1'b0,word[13:8]}>=word_count)exec_fault=2;
         else if(atx_escape && !atx_instruction_ready && atx_deadline) exec_fault=4;
+        else if ((buffer_run && (opcode==8 || (byte_op && byte_kind==0))) ||
+                 (stream_run && byte_op && (byte_kind==5 || byte_kind==6 || byte_kind==7)) ||
+                 ((buffer_run || stream_run) && byte_op && byte_kind==4)) exec_fault=8'h95;
         else if (byte_op && byte_kind==0 && rx_shift>16) exec_fault=8'h94;
         else if (byte_op && byte_kind==3 && byte_remaining==0) exec_fault=8'h91;
         else if (byte_op && ((byte_kind==4 && (byte_valid>=byte_length || byte_valid>=16)) ||
@@ -454,7 +493,7 @@ module protocol_core #(
         else if (opcode == 7 && loop_count == 0) exec_fault = 6; // LOOP_UNDERFLOW
         else if ((opcode == 5 || (opcode == 13 && branch_taken) || (opcode == 7 && loop_count > 1)) && target >= word_count)
             exec_fault = 2;
-        else if (opcode == 8 && !tx_available && last_check) exec_fault = 4; // TX_TIMEOUT
+        else if (opcode == 8 && !stream_run && !tx_available && last_check) exec_fault = 4; // TX_TIMEOUT
         else if (opcode == 4 && !pin_match && last_check) exec_fault = 3;
         else if (opcode == 11 && !rx_space && last_check) exec_fault = 5;
         else if (serial_transfer && !serial_active && serial_wait && serial_deadline)
@@ -469,7 +508,7 @@ module protocol_core #(
     queued_transfer #(.ENABLE(1)) queued (
       .clk(clk),.rst_n(rst_n),.running(running),
       .abort(stopping || (running && (exec_fault!=0 || opcode==0)) || (accept && command==CLEAR)),
-      .start(accept && command==START),.execute(execute && q_instruction),
+      .start(starting),.execute(execute && q_instruction),
       .request(request),.command(command),.length(length),.payload(payload),.word(word),
       .tx_latch(tx_shift),.rx_latch(rx_shift),.pins(pins),.od_mask(od_mask),
       .uart_mask((atx_configured ? atx_mask:8'd0)|(timed_rx_flags[2] ? 8'b1<<timed_rx_pin:8'd0)),
@@ -528,7 +567,7 @@ module protocol_core #(
         end
     end
     wire atx_abort=stopping || (running && (exec_fault!=0 || opcode==0)) ||
-        (accept && (command==START || command==CLEAR || command==TX_CONFIG_COMMIT || command==TX_DISABLE));
+        (accept && (command==START || command==STORE_PLAY || command==CLEAR || command==TX_CONFIG_COMMIT || command==TX_DISABLE));
     // Valid enqueue encodings exclude unrelated priority-decoder faults.
     wire atx_enqueue=running && !stopping && pc<word_count &&
         atx_escape && atx_kind<3 && !atx_bad_word &&
@@ -570,9 +609,46 @@ module protocol_core #(
         endcase
       end
     end
+    // Upload validity is independent of the instruction counters and cursor.
+    // No reset tree on the 128 payload flops. STOP aborts a partial upload.
+    // Optional core input contract with protocol_spi: on acceptance payload
+    // is b0:b1:b2:b3. On the next three clocks payload[31:8] is b1:b2:b3.
+    // No new command can arrive in those three clocks, even with a lost ACK.
+    wire draining = store_owner == UPLOAD && store_filled[1:0] != 0 && store_filled < store_size;
+    wire serial_write = (block_write || draining) && !stopping &&
+        !(accept && (command==CLEAR || command==STORE_BEGIN || command==BEGIN_LOAD || command==CONFIG_SERIAL));
+    wire [7:0] lane = !store_filled[1] ? payload[31:24] :
+                      store_filled[1:0]==2 ? payload[23:16] : payload[15:8];
+    wire store_fault = running && !stopping && exec_fault != 0;
+    always @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            store_owner <= EMPTY;
+            store_size <= 0;
+            store_filled <= 0;
+        end else if (store_fault || (stopping && store_owner == UPLOAD) ||
+                     (accept && (command == CLEAR || command == BEGIN_LOAD || command == CONFIG_SERIAL))) begin
+            store_owner <= EMPTY;
+            store_size <= 0;
+            store_filled <= 0;
+        end else if (store_available) begin
+            if (accept && command == STORE_BEGIN) begin
+                store_owner <= UPLOAD;
+                store_size <= payload[4:0];
+                store_filled <= 0;
+            end else if (serial_write)
+                store_filled <= store_filled + 5'd1;
+            else if (accept && command == STORE_COMMIT)
+                store_owner <= READY;
+            else if (playing)
+                store_owner <= payload[7] ? STREAM_RUN : BUFFER_RUN;
+            else if ((stopping || (running && opcode==0)) && (stream_run || buffer_run))
+                store_owner <= READY;
+        end
+    end
+
     // B_STORE's canonical encoding excludes every unrelated instruction fault.
     // Keep its write admission parallel to the general priority fault decoder.
-    wire byte_store_write = rst_n && running && !stopping &&
+    wire byte_store_write = rst_n && running && !stopping && !store_claimed &&
         serial_enabled && byte_available && word==24'he4005a &&
         pc<word_count && byte_valid<byte_length && byte_valid<16;
     genvar byte_bank;
@@ -580,7 +656,9 @@ module protocol_core #(
         localparam [3:0] INDEX=byte_bank;
         // Eight local write sinks per bank; payload storage has no bulk reset.
         always @(posedge clk)
-            if(byte_store_write && byte_valid[3:0]==INDEX)
+            if (serial_write && store_filled[3:0] == INDEX)
+                byte_storage[byte_bank] <= lane;
+            else if(byte_store_write && byte_valid[3:0]==INDEX)
                 byte_storage[byte_bank] <= rx_shift;
     end endgenerate
     wire byte_clear = stopping || (running && (exec_fault!=0 || opcode==0)) ||
@@ -589,12 +667,25 @@ module protocol_core #(
         if (!rst_n) begin
             byte_length<=0; byte_remaining<=0; byte_cursor<=0; byte_valid<=0;
             byte_crc<=0; byte_crc_left<=0; byte_return<=0; byte_return_valid<=0;
-        end else if (byte_clear) begin
-            byte_length<=0; byte_remaining<=0; byte_cursor<=0; byte_valid<=0;
+        end else if (byte_clear || playing) begin
+            byte_length <= playing ? store_size : 0;
+            byte_remaining <= playing ? store_size : 0;
+            byte_cursor <= 0;
+            byte_valid <= playing ? store_size : 0;
             byte_crc<=0; byte_crc_left<=0; byte_return<=0; byte_return_valid<=0;
+        end else if (execute && stream_run && opcode==8) begin
+            byte_cursor <= (byte_cursor + 5'd1 == store_size) ? 0 : byte_cursor + 5'd1;
         end else if (execute && byte_op) begin
             case(byte_kind)
-                0: begin byte_length<=rx_shift[4:0]; byte_remaining<=rx_shift[4:0];byte_cursor<=0;byte_valid<=0;end
+                0: begin
+                    byte_length <= rx_shift[4:0];
+                    byte_remaining <= rx_shift[4:0];
+                    // COUNT_RX can count fields independently of cyclic playback.
+                    if (!stream_run) begin
+                        byte_cursor <= 0;
+                        byte_valid <= 0;
+                    end
+                end
                 3: byte_remaining<=byte_remaining-1'b1;
                 4: byte_valid<=byte_valid+1'b1;
                 5: byte_cursor<=0;
@@ -671,10 +762,10 @@ module protocol_core #(
                     pc <= loop_count == 1 ? pc + 1'b1 : target;
                 end
                 4, 8, 11: begin // WAIT, GET_TX and PUT_RX share a timeout counter.
-                    if ((opcode == 4 && pin_match) || (opcode == 8 && tx_available) ||
+                    if ((opcode == 4 && pin_match) || (opcode == 8 && (stream_run || tx_available)) ||
                         (opcode == 11 && rx_space)) begin
                         if (opcode == 8)
-                            tx_shift <= next_tx;
+                            tx_shift <= stream_run ? byte_storage[byte_cursor[3:0]] : next_tx;
                         delay_left <= 0;
                         pc <= pc + 1'b1;
                     end else if (word[15:0] != 0) begin
@@ -843,7 +934,7 @@ module protocol_core #(
                     rx_shift <= 0;
                     rx_parity <= 0;
                 end
-                START: begin
+                START, STORE_PLAY: begin
                     loop_count <= 0;
                     rx_parity <= 0;
                     rx_shift <= 0;

@@ -1,5 +1,115 @@
 # Current handoff
 
+## Host storage integration on store-integration
+
+Local Codex prepared a direct descendant of FOLD main 920f5d6e and
+storage candidate 142a12e. No open PRs were found at review time.
+Davis controls the push and merge. The public top defaults to storage,
+FOLD and queued transfers enabled, FPGA_SYNC_RESET=0. The core takes the
+top parameter. Expect SERIAL_CAPS FF. The 16-byte bank can replay a
+changing data list without replacing the program. Stop before editing it.
+
+[Storage GDS 51892101097](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097)
+was built from 142a12e05a88319ba3536bac69b55c3e46dbbf98. GitHub confirms
+28 successful required jobs and the intentionally skipped viewer. All 25 GL
+shards passed, including both storage and FOLD markers and same-instance
+STOP/reload on shard 7. The antenna guard, three-corner fanout check and
+official precheck passed. Prior artifact review recorded 10/10 prechecks,
++2.321 ns setup, +0.169 ns hold and 43.196% utilization at 20 ns in 8x4
+CMOS5L. This integration rechecked the jobs and artifact metadata.
+
+[tt_submission ZIP 17893989347](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097/artifacts/17893989347)
+SHA-256 7fd2c9e95b8526bf3caa635f4f69a7def1ce05d9fa3f8c25ac378edbe4961ea0.
+The 11 guarded physical inputs and test directory are unchanged from
+that candidate. Preserve the FOLD-only fallback at 920f5d6e
+([run 51866173312](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51866173312)).
+
+The integration push skips duplicate layout. Push and PR checks use
+python scripts/check_fold_inputs.py --storage. After merge, main uses the
+storage guard before official layout and requires both pin markers and
+STOP/reload in GL. Review the merged main run before release. No tapeout
+submission or release tag is implied.
+
+Integration checks on the unchanged 142a12e design passed. Local logs
+are in runs/ in the kv260-2440-2441 worktree. Infrastructure, the pulse
+demo, 201 model tests, actionlint on three workflows and the 11-input
+guard passed. A disabled top was rejected. Questa 2023.3 passed the full
+pin suite, shard 7 with both markers and same-instance STOP/reload
+(check0.log through check2.log). python -m experiments.store_rtl.run
+passed 28 matched pin windows over 3,124,702 clocks per enabled variant,
+1,019 requests each, plus 130 feature-off requests. The serial tail
+canceled 12 lanes as expected across reset and deselection. See check3.log
+and store-pins-vemgfx90/result.json. These are behavioral checks.
+
+## KV260 release evidence for FOLD and host storage, 2026-12-26
+
+Davis ran both jobs. Local Codex reviewed the returned archives and headnode
+logs. Both pass the attended FPGA gate. Keep FOLD main and the storage
+candidate distinct pending integration. No change to the ASIC release selection.
+
+| Routed fixture | 2440 FOLD main | 2441 storage candidate |
+| --- | ---: | ---: |
+| Board | kv260-02 | kv260-03 |
+| Capability / signature | 0x7f / F1 | 0xff / F2 |
+| Measured clock | 19.986 MHz | 19.986 MHz |
+| Worst setup / hold (ns) | +37.686 / +0.031 | +38.042 / +0.012 |
+| CLB LUTs | 3,627 (3.10%) | 3,743 (3.20%) |
+| CLB registers | 2,650 (1.13%) | 2,663 (1.14%) |
+| Block RAM tiles / DSPs | 0 / 0 | 0 / 0 |
+
+The same 59-word program generated SENT waveforms for 0x123456 and
+0xabcdef. FOLD passed two 20-edge captures without reloading code.
+Storage passed two 64-edge captures across STOP and replay without
+reuploading the six bytes. Each checks A/B/A plus four edges of B.
+The repeated 123456 log label identifies the starting value. The driver
+checks edge times, CRC4, duplicate write and incomplete commit rejection,
+and playback rejection after CLEAR. Both jobs reported first edge 2851
+from running and zero faults. Internal P0 capture at the FPGA clock covers
+cycle behavior only. External electrical interoperability and ASIC 50 MHz
+timing require separate evidence.
+
+Vivado 2025.2.1 build 6403652, packet profile, FPGA synchronous reset,
+queue and FOLD enabled, storage enabled only for 2441. Both ece.sh builds
+used bash fpga/kv260/build.sh packet and recorded exit 0. Both board logs
+end in PASS after kv-submit -s ./protocol_demo -b ./protocol_demo.bin.
+Routed timing summaries agree with timing.rpt. Both have zero setup and
+hold total negative slack, +2.000 ns pulse-width slack, no unconstrained
+internal endpoints, no clockless registers and no routing errors. Routed
+DRC and methodology each report zero findings. Clock ancestry at 49.990 ns
+and MMCM_X0Y3 placement checks passed. No critical warnings or errors found.
+Ordinary warnings include generated IP connectivity, GPIO overrides,
+multiple clocks and reset switching assumptions for power estimation.
+Do not use this as measured power. Storage adds 116 LUTs and 13 registers
+across the full fixture. Its narrow 12 ps hold margin is inside AXI GPIO.
+Recheck hold on any rebuild.
+
+Each Downloads/kv260-job-<job> archive verified all 88 collection entries.
+The two submitted hashes per job match the archived binaries, build manifest
+and returned SHA256SUMS. Firmware also matches the routed wrapper binary.
+The embedded source manifests match the local kv260-fold-attended bundles.
+All six staged RTL sources match Git byte for byte, with queued_transfer.v
+staged as .sv. Each bundle includes the separate FPGA fixture and checker.
+
+Job 2440 at `920f5d6e44e47705ceefca3bd82093b9e991c64c`
+
+```text
+a5e7a54ddde39afd952ccc311e6366a6551d207ca4dce77aefb00f44619de79e  kv260-fold-src.tar.gz
+5a690c2b37bc32c43ceaceace55308168b3ede982ed638f564eb410aec8d20dd  kv260-job-2440-build.tar.gz
+9c81705111ba16ad24f1a48eefc36ad0d8658ba552891f3b9eeacf8bfcb9e73d  fold-job.log
+b9b0dc6e1d6e33740c59a53f2bcf13e9186cdf265c6834a44f9cce50a23c91da  protocol_demo
+be810c51f6c47a8e18bb2caa85fa216f3e74077ec1e830825b327b6443f18f8d  protocol_demo.bin
+```
+
+Job 2441 at `142a12e05a88319ba3536bac69b55c3e46dbbf98`
+
+```text
+b9b553e9797520c3a2bde748a951ebd0a04b660f2a7477e77f8702e4c36686b4  kv260-store-src.tar.gz
+a6138eb5ce7488da85de8341613cd52fab69b7106f26538cb28f6b6d0f41417f  kv260-job-2441-build.tar.gz
+d4c3c3b5fcaec68fcbd2b7c052c44537de624e77b9f5e5adb1e4b2ea346bafbf  store-job.log
+fb9ffa1c98bdf9dbfcf51befc874054b67dec107453630d05b2ebc1b65d0bde2  protocol_demo
+1da9dec2c3d7fe4fbbd2bdd0c6d0c3f718de043d9b5f24131830abc8b393d748  protocol_demo.bin
+```
+
 ## KV260 physical UART pass
 
 User-supplied output for job 1796 on kv260-19 reports PASS KV260 UART loopback. The corrected application programs the scheduler-staged firmware, observes FPGA Manager operating, and maps kv260-mmio at /dev/uio4. GPIO DATA2=A0640000 passes the fixture signature check. Measured clock is 20.022 MHz. All four bytes (96, 00, FF, 53 hex) match TX, independent peer capture and engine RX readback after loading the two UART programs into the same configured FPGA. Raw terminal output is preserved under runs/kv260-local/job-1796.txt.
@@ -3035,3 +3145,67 @@ and 8x4. Matched checkpoint setup improved by 2.718 ns with 2.28% more
 cell area. SAT equivalence passed. One global antenna violation in each
 arm still requires final route review. Davis controls the next GitHub run.
 Keep RC1, storage studies and KV260 separate.
+
+## Local optional host storage study on FOLD main
+
+Local Codex owns study/store-rtl on 920f5d6e. Source 4fd1a6d and
+[measurements and commands](STORE_RTL.md) cover stopped SPI writes to the
+existing 16 bytes and cyclic GET_TX. Serial and parallel pins match. The
+selected serialized path needs the protocol_spi three-clock tail contract.
+The 23-word pixel loop saves 11 words and the unchanged 59-word SENT
+program plays five values repeatedly without host refills. Area +1.323%
+versus main. Ideal reset slack worsened. Recommend one opt-in physical
+trial after review of main, with a new guarded manifest and GL checks.
+Keep the extension default-off and do not promote or push this study as a
+release. No qualification, branch changes to main or RC1, board or remote run.
+## Isolated host storage GDS candidate
+
+Local Codex prepared store-gds from 7e7cfca on qualified main 920f5d6e.
+[Main run 51866173312](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51866173312)
+was green. Its results apply to FOLD only. See [the storage study](STORE_RTL.md)
+for the serial write contract and matched area and timing risks. Davis
+controls publication. No new GDS, GL netlist, KV260 or board run here.
+
+The public ASIC top enables host storage, queue and FOLD. The core
+parameter still defaults off. The ordinary ttihp27a CMOS5L action runs
+on push to store-gds with viewer deployment skipped. Keep the qualified
+FOLD manifest separate. Only the top and core differ among its eleven
+physical inputs. Retain the 8x4 footprint, 20 ns clock, 150 um wire repair
+threshold, 5.5 ns setup repair margin, SDC, pins and asynchronous reset.
+
+Local preflight from the worktree root
+
+~~~text
+python scripts/check_fold_inputs.py --storage
+python scripts/workflow.py check
+python scripts/workflow.py test-model
+python scripts/questa_engine.py
+python scripts/questa_engine.py --shard 7
+python scripts/questa_engine.py --shard 20
+python scripts/questa_engine.py --shard 30
+python scripts/questa_reprogram.py
+~~~
+
+The guard passed and rejected temporary storage, FOLD, queue and clock
+mutations. Yosys 0.33 default elaboration with the six info.yaml sources
+in order confirmed both top and core feature bits and ASIC reset.
+check -assert reported zero problems and only expected register expansion
+warnings. See runs/elab.ys and elab.log. Actionlint passed both workflows.
+Infrastructure check and 201 model tests passed. Questa 2023.3 passed
+the full pin regression, the three RTL shard entry points and same-instance
+STOP/reload. The initial full run exposed stale 7F expectations in byte
+packet and autonomous TX benches. Both now check FF. Logs in runs/
+include questa-engine-ncpt43rp, questa-engine-65pgnwsd,
+questa-engine-wajw1qlr, questa-engine-ype41cpo and
+questa-reprogram-revfq0uv.
+
+Require fresh extracted setup and hold, slew, capacitance, fanout, antenna,
+DRC/LVS, official precheck and all 25 GL shards from the same submission.
+Shard 7 must emit STORAGE PIN CHECK PASSED and FOLD PIN CHECK PASSED
+and pass the existing STOP/reload replay. The new test uses SPI alone to
+load a 13-word raw byte loop, upload a padded five-byte list, reject an
+incomplete commit, duplicate write, FIFO conflict and wrong length, and
+check six bytes including wrap twice across STOP/replay. CLEAR must revoke
+the list. This short GL target complements the longer SENT and WS2812B
+RTL tests. Do not infer physical closure or change the release from these
+preflight results.

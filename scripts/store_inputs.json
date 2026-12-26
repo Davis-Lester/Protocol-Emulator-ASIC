@@ -1,0 +1,13 @@
+{
+  "info.yaml": "391319b117a52a06e26f827f61c4bdbb14e26f6fa14df92be9a77a1a7be16e5c",
+  "src/protocol_emulator.v": "22b6fc8b27b3767fac91b9a64b0fdfd0e0786633f100f60553ab55ff0fa3f972",
+  "src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+  "src/protocol_core.v": "db32b2bb6c38ebcf4f191bfde1342e01b0d9904074796070bf73c16fa2cf6b8c",
+  "src/autonomous_tx.v": "2837391005d463f466bc9b9193b009a70b5b514e907a7b7380752c862280b08b",
+  "src/queued_transfer.v": "41b7e6678e78ad79831dc908a9ffa2fc0b4ef8809d823faf687ae91a8bccd680",
+  "src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+  "src/config.json": "f25d3095181c03a355fb70d1c4a8e02289f62ab900558573939a1ffb487785fe",
+  "src/pnr.sdc": "06e904336fe2d6c5bee07693698416b47ba58ed639b56f3a04021d2399322c4f",
+  "src/signoff.sdc": "4494275370d86035f10d61345d559e4f34a2ecd835429cec6a6ce5f6c7c7dbdc",
+  "src/engine_io.sdc": "4d175b2ddfd646fa9b77d547193c96a494c7c17145200f343f434caabde4cb05"
+}
