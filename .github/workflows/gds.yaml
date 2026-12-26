@@ -18,6 +18,10 @@ jobs:
         if: github.ref_name == 'fold-gds' || github.ref_name == 'main'
         run: python3 scripts/check_fold_inputs.py
 
+      - name: Verify isolated storage inputs
+        if: github.ref_name == 'store-gds'
+        run: python3 scripts/check_fold_inputs.py --storage
+
       - name: Build GDS
         uses: TinyTapeout/tt-gds-action@ttihp27a
         with:
@@ -55,7 +59,7 @@ jobs:
       actions: read
 
   viewer:
-    if: github.ref_name != 'fold-gds' && github.ref_name != 'main'
+    if: github.ref_name != 'store-gds' && github.ref_name != 'fold-gds' && github.ref_name != 'main'
     needs: gds
     runs-on: ubuntu-24.04
     permissions:

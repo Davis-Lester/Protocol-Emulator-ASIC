@@ -3048,3 +3048,54 @@ versus main. Ideal reset slack worsened. Recommend one opt-in physical
 trial after review of main, with a new guarded manifest and GL checks.
 Keep the extension default-off and do not promote or push this study as a
 release. No qualification, branch changes to main or RC1, board or remote run.
+## Isolated host storage GDS candidate
+
+Local Codex prepared store-gds from 7e7cfca on qualified main 920f5d6e.
+[Main run 51866173312](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51866173312)
+was green. Its results apply to FOLD only. See [the storage study](STORE_RTL.md)
+for the serial write contract and matched area and timing risks. Davis
+controls publication. No new GDS, GL netlist, KV260 or board run here.
+
+The public ASIC top enables host storage, queue and FOLD. The core
+parameter still defaults off. The ordinary ttihp27a CMOS5L action runs
+on push to store-gds with viewer deployment skipped. Keep the qualified
+FOLD manifest separate. Only the top and core differ among its eleven
+physical inputs. Retain the 8x4 footprint, 20 ns clock, 150 um wire repair
+threshold, 5.5 ns setup repair margin, SDC, pins and asynchronous reset.
+
+Local preflight from the worktree root
+
+~~~text
+python scripts/check_fold_inputs.py --storage
+python scripts/workflow.py check
+python scripts/workflow.py test-model
+python scripts/questa_engine.py
+python scripts/questa_engine.py --shard 7
+python scripts/questa_engine.py --shard 20
+python scripts/questa_engine.py --shard 30
+python scripts/questa_reprogram.py
+~~~
+
+The guard passed and rejected temporary storage, FOLD, queue and clock
+mutations. Yosys 0.33 default elaboration with the six info.yaml sources
+in order confirmed both top and core feature bits and ASIC reset.
+check -assert reported zero problems and only expected register expansion
+warnings. See runs/elab.ys and elab.log. Actionlint passed both workflows.
+Infrastructure check and 201 model tests passed. Questa 2023.3 passed
+the full pin regression, the three RTL shard entry points and same-instance
+STOP/reload. The initial full run exposed stale 7F expectations in byte
+packet and autonomous TX benches. Both now check FF. Logs in runs/
+include questa-engine-ncpt43rp, questa-engine-65pgnwsd,
+questa-engine-wajw1qlr, questa-engine-ype41cpo and
+questa-reprogram-revfq0uv.
+
+Require fresh extracted setup and hold, slew, capacitance, fanout, antenna,
+DRC/LVS, official precheck and all 25 GL shards from the same submission.
+Shard 7 must emit STORAGE PIN CHECK PASSED and FOLD PIN CHECK PASSED
+and pass the existing STOP/reload replay. The new test uses SPI alone to
+load a 13-word raw byte loop, upload a padded five-byte list, reject an
+incomplete commit, duplicate write, FIFO conflict and wrong length, and
+check six bytes including wrap twice across STOP/replay. CLEAR must revoke
+the list. This short GL target complements the longer SENT and WS2812B
+RTL tests. Do not infer physical closure or change the release from these
+preflight results.

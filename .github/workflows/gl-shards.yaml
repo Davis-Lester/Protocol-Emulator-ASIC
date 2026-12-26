@@ -72,8 +72,13 @@ jobs:
           cd test
           GATES=yes make SHARD=${{ matrix.shard }} 2>&1 | tee gl.log
           python -m cocotb_tools.check_results results.xml
+      - name: Require storage and FOLD pin evidence
+        if: github.ref_name == 'store-gds' && matrix.shard == 7
+        run: |
+          grep -F 'STORAGE PIN CHECK PASSED' test/gl.log
+          grep -F 'FOLD PIN CHECK PASSED' test/gl.log
       - name: Check same-instance STOP and reload once on the qualified image
-        if: (inputs.queued || github.ref_name == 'fold-gds' || github.ref_name == 'main') && matrix.shard == 7
+        if: (inputs.queued || github.ref_name == 'store-gds' || github.ref_name == 'fold-gds' || github.ref_name == 'main') && matrix.shard == 7
         run: |
           python scripts/questa_reprogram.py --icarus --queued-gl test/gate_level_netlist.v \
             --models "$PDK_ROOT/$PDK/libs.ref/sg13cmos5l_stdcell/verilog"

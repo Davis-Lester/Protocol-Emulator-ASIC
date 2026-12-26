@@ -8,10 +8,10 @@ module tt_um_davis_lester_protocol_emulator #(
     parameter FPGA_SYNC_RESET = 0,
     parameter ENABLE_BYTE_OPS = 1,
     parameter ENABLE_AUTONOMOUS_TX = 1,
-    // Isolated fold-gds image. Enable both features at the actual ASIC top.
+    // Isolated store-gds build with the queued, FOLD and host storage features.
     parameter ENABLE_QUEUED_TRANSFER = 1,
     parameter ENABLE_FOLD = 1,
-    parameter ENABLE_HOST_STORAGE = 0
+    parameter ENABLE_HOST_STORAGE = 1
 ) (
     input wire [7:0] ui_in, output wire [7:0] uo_out,
     input wire [7:0] uio_in, output wire [7:0] uio_out, output wire [7:0] uio_oe,
