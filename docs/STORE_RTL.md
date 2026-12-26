@@ -3,10 +3,10 @@
 Local Codex study on study/store-rtl at 4fd1a6dfb5b8aa5407b4154195c191b27daf127e
 based on main 920f5d6e44e47705ceefca3bd82093b9e991c64c (FOLD 32a7db9).
 This implements the stopped-upload proposal from 220ad3d and the padded
-wire format from d355d6e. Hardware remains disabled by default. No changes
+wire format from d355d6e. The study initially disabled storage by default. The integrated ASIC top enables it. No changes
 were made to qualified branches, board builds, constraints or release hashes.
 
-**Decision.** Advance the serialized implementation with cyclic GET_TX to
+**Original study decision.** Advance the serialized implementation with cyclic GET_TX to
 one separately prepared opt-in physical trial after reviewing main. A host
 can replace a data list independently of program instructions. The same
 store supplies raw byte sequences, counted reads, and changing sensor
@@ -14,11 +14,19 @@ values with CRC generation. There is no protocol selector. This is useful
 for autonomous replay, with no increase in capacity beyond 16 bytes.
 There is no support for simultaneously editing a playing list.
 
+## Integration
+
+The ASIC top at 142a12e enables serialized writes, cyclic GET_TX, queue
+and FOLD. SERIAL_CAPS returns FF. The reusable core retains its opt-in
+parameter. See the [release handoff](HANDOFF.md) for the matched GDS,
+gate-level and KV260 checks. Use python scripts/check_fold_inputs.py
+--storage for this build. The unflagged guard targets the fallback.
+
 ## Interface
 
 Select ENABLE_HOST_STORAGE=1 on the ASIC top. SERIAL_CAPS flag 7 requires
 the byte and FOLD dependency chain (mask CF including the new bit). The
-default build returns 7F and rejects 20..27 hex. Select ISA v2, install a
+FOLD-only fallback returns 7F and rejects 20..27 hex. Select ISA v2, install a
 valid program, keep autonomous TX disabled and the TX FIFO empty. Use the
 [host codec](../experiments/store_wire/host.py) on an exclusive SPI session.
 All command numbers below are hex. Send opcode, length, payload, then
@@ -171,7 +179,7 @@ An earlier comparison checked vector row numbers across different probes
 and assumed identical write counts even on aborted transfers. Final checks
 compare actual traces across arms and enforce the exact cancellation delta.
 
-**Release boundary.** The current FOLD input guard remains pinned to the
+**Historical study boundary.** The original FOLD input guard remains pinned to the
 qualified sources. This study is not staged for a push. For a future trial
 prepare a separate top with this parameter enabled, check capability FF
 and real SPI transactions in GL, and pin a new input manifest. Keep the

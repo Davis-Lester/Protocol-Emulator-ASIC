@@ -2,7 +2,7 @@ name: gds
 
 on:
   push:
-    branches-ignore: [queue-integration, queued-gds, codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
+    branches-ignore: [store-integration, queue-integration, queued-gds, codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
   workflow_dispatch:
 
 jobs:
@@ -15,11 +15,11 @@ jobs:
           submodules: recursive
 
       - name: Verify qualified FOLD inputs
-        if: github.ref_name == 'fold-gds' || github.ref_name == 'main'
+        if: github.ref_name == 'fold-gds'
         run: python3 scripts/check_fold_inputs.py
 
-      - name: Verify isolated storage inputs
-        if: github.ref_name == 'store-gds'
+      - name: Verify qualified host storage and FOLD inputs
+        if: github.ref_name == 'store-gds' || github.ref_name == 'main' || github.ref_name == 'store-integration'
         run: python3 scripts/check_fold_inputs.py --storage
 
       - name: Build GDS
@@ -59,7 +59,7 @@ jobs:
       actions: read
 
   viewer:
-    if: github.ref_name != 'store-gds' && github.ref_name != 'fold-gds' && github.ref_name != 'main'
+    if: github.ref_name != 'store-integration' && github.ref_name != 'store-gds' && github.ref_name != 'fold-gds' && github.ref_name != 'main'
     needs: gds
     runs-on: ubuntu-24.04
     permissions:

@@ -19,6 +19,9 @@ jobs:
       - name: Match all queued physical inputs to run 51458209817
         if: github.ref_name == 'queue-integration' || github.head_ref == 'queue-integration'
         run: python scripts/queued/check_release.py runs/tt-tools
+      - name: Match storage physical inputs to run 51892101097
+        if: github.ref_name == 'store-integration' || github.head_ref == 'store-integration'
+        run: python scripts/check_fold_inputs.py --storage
       - name: Test assembler and Python reference model (not RTL)
         run: python scripts/workflow.py test-model
       - name: Run timed-pulse software demo
