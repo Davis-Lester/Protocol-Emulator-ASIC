@@ -1,5 +1,15 @@
 # Current handoff
 
+## Permanent full CRC-16 SENT checks and attended board package
+
+Local Codex prepared [regression and ECE commands](KV260_FULL_CRC.md)
+on study/full-crc-kv260. Model suite 204/204, full Questa and trace
+audit passed. Verilator passed the F3 board fixture and host driver for
+two rejection paths and four frames twice across STOP. The isolated
+bundle is runs/kv260-full-crc-src.tar.gz plus .sha256 in full-crc-kv260.
+Davis controls ECE and KV260 submission. Await Vivado reports and job
+evidence before claiming board validation. No ASIC changes or GDS run.
+
 ## Host storage integration on store-integration
 
 Local Codex prepared a direct descendant of FOLD main 920f5d6e and
