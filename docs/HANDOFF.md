@@ -1,5 +1,23 @@
 # Current handoff
 
+## Same-instance protocol switching passed on study/protocol-swap
+
+Local Codex verified [SENT to NEC to UART/SPI and back to SENT](PROTOCOL_SWAP.md)
+on the unchanged main a117d3c ASIC top, isolated from Task 1 at 7df8ed8.
+Questa 2023.3 ran 3,980,576 clocks at nominal 20 ns, 267 host commands
+and four image loads (64, 29, 47, 64 words). All 204 words matched in
+instruction memory. One initial reset, no deselection, no host request
+during autonomous operation before STOP and no driven pins while stopped.
+The RTL pin traces matched the per-program models. Six negative controls
+passed. All eight SPI sample edges overlapped UART transmission. The
+second SENT run used new data with the exact first image.
+
+STOP-to-launch gaps were 33,840, 57,296 and 71,120 clocks. This is
+controlled reload with downtime. No production edits, GDS or board run.
+Local evidence and checksums are in runs/protocol-swap-ny3cz1m5/report.json.
+The preliminary simulation finished before its Python audit was complete.
+The full rerun with memory checks passed and reproduced the trace exactly.
+
 ## CRC-16 SENT functional gate replay passed on study/full-crc-gl
 
 Local Codex verified merged main a117d3c against the archived storage
