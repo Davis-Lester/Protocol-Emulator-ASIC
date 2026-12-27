@@ -1,5 +1,30 @@
 # Current handoff
 
+## CRC-16 SENT integration on full-crc-integration
+
+Local Codex prepared this branch from main 38cb31e with the [64-word
+program, regression and FPGA demo](KV260_FULL_CRC.md). The program checks
+the uploaded list before enabling SENT output using existing instructions.
+All 11 qualified storage inputs match run 51892101097. The staged KV260
+sources match all 24 files in the job 2442 source archive.
+
+Integration rerun on 74480b5 with CI and handoff edits passed 204 model
+tests, all five Questa suites and four audit controls (runs/full-crc-3sjv86qp,
+runs/audit.log). Verilator reproduced the exact job 2442 source archive
+(runs/full-crc-fpga-ji81h289). Both workflows passed actionlint. Local
+path checks skipped the 16-file diff and selected each qualified input
+alone and mixed with the diff. No GitHub, layout or board run was launched.
+
+The GDS push filter covers info.yaml, src, config, macros, submodule and
+attribute settings, input manifests and physical guards. The existing
+branch exclusions still apply. This software and demo diff skips layout
+on branch push and merge to main. Push and PR software checks include
+the storage input comparison for this branch. Wait for normal CI.
+Use manual GDS dispatch to validate flow-only changes when needed.
+For gate-level test changes alone, dispatch gl-shards.yaml with a
+successful matching source_run_id. Extend the filter when adding
+physical inputs outside the listed paths.
+
 ## Full CRC-16 SENT passed KV260 job 2442
 
 Davis ran job 2442 on kv260-08. Local Codex reviewed [the build, hashes
