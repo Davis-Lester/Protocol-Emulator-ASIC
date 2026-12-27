@@ -1,5 +1,123 @@
 # Current handoff
 
+## Tasks 1 and 2 integration on protocol-swap-integration
+
+Local Codex prepared a direct descendant of main a117d3c with the
+[CRC-16 gate replay](KV260_FULL_CRC.md#functional-gate-replay-of-the-crc-16-sent-image),
+[protocol switching regression](PROTOCOL_SWAP.md) and
+[KV260 job 2443 evidence](KV260_SWAP.md#job-2443-review). No open PRs
+were found at review. Davis controls push and merge. The diff leaves
+the ASIC inputs and workflows unchanged and skips automatic GDS.
+
+Integration checks passed 206 software tests, the pulse demo, workflow
+structure and all 11 storage inputs. Gate drivers check the pinned
+manifest and source hashes without requiring historical branch refs.
+Three changed source hashes were rejected. Use Windows Questa and
+the original archive for the pinned swap trace (including CRLF bytes).
+
+Fresh RTL runs/protocol-swap-gyyusbp4 and gate runs/swap-gl-y_0ev_4q
+matched the original 240-record trace exactly. CRC smoke passed again
+in runs/gl-crc-ha0ngfvx. Both used the existing netlist and had only
+the documented clock-load optimizer warnings. Re-audited the full five
+CRC suites, earlier switch traces and job 2443 including regeneration
+of the source bundle (runs/crc.log, swap.log and board.log under runs).
+No new FPGA, layout or signoff run. Wait for ordinary GitHub checks.
+
+## KV260 F4 single-bitstream protocol swap passed job 2443
+
+Local Codex prepared [the single-bitstream replay](KV260_SWAP.md) on
+study/kv260-swap from 0d47d21. No production changes. Source archive
+runs/kv260-swap-src.tar.gz SHA-256
+960b9fbfa057c2d5ae1d009d3d15d7e6ea39629469c8e3aa84763fcd30be72f2.
+All 24 members checked. The build scripts, clocks, physical constraints
+and Linux transport match job 2442. Verilator 5.026 passed 3,980,576
+clocks, 14,304 reply bits and 228 changes. The injected MISO expectation
+error was detected at clock 774. No elaboration warnings. Compiler
+warnings in simulator support code. Local records in
+runs/swap-fpga-s8z7atpm/kv260-swap-src/runs/kv260-packet-29viuked.
+
+Davis ran [job 2443 on kv260-05](KV260_SWAP.md#job-2443-review).
+Local Codex verified both submitted hashes, 88 collected files and
+all 24 regenerated source members against fixture 772d59b. F4 passed
+at 20.003 MHz with all 228 changes, 14,304 SPI samples and four
+comparator controls. SENT, NEC, UART/SPI and a new SENT list ran
+on one FPGA image without a chip reset between workloads.
+Vivado 2025.2.1 setup +37.091 ns, hold +0.023 ns in AXI interconnect.
+4,189 LUTs, 2,774 registers, 15 BRAM tiles, zero DSPs. No critical
+warnings or routed DRC or methodology findings. Retain the narrow
+hold margin and noncritical device warning in the release record.
+Internal digital peer test only. The ASIC design is unchanged.
+
+## Same-instance gate replay passed on study/protocol-swap-gl
+
+Local Codex replayed f5865e9 on the archived 142a12e storage netlist
+from run 51892101097, attempt 1, artifact 17893989347. See the [driver
+and reproduction steps](PROTOCOL_SWAP.md#functional-gate-level-replay).
+All 11 design inputs and the Task 1 ZIP, Verilog and cell hashes match.
+Questa 2023.3 ran 3,980,576 clocks and 267 host commands on one instance
+at nominal 20 ns. No reset or deselection followed initial power-up.
+
+All 204 loaded words matched. The four images, SPI vectors and 240 trace
+records (225 driven-pin changes) matched the original RTL run byte for byte.
+Trace SHA-256 93094d6028e38ebd80db1a0433bca337626e31a82b20a0d353ba6c8624a80548.
+The per-program models, waveform checks and six negative controls passed.
+STOP-to-launch gaps were 33,840, 57,296 and 71,120 clocks with outputs
+released. SENT produced two frames, NEC sent 34 CB 96 69, the bad UART
+packet was silent and the valid reply overlapped all eight SPI samples
+with FB loopback. Reloaded SENT produced three frames with new data.
+
+Evidence in runs/swap-gl-h52uu_hw/report.json and runs/audit.log. The
+32 optimizer warnings were paired notices for the open outputs of 16
+clock-load buffers. Functional simulation without SDF. No new layout,
+board job or production changes. The original routed STA still applies.
+
+## Same-instance protocol switching passed on study/protocol-swap
+
+Local Codex verified [SENT to NEC to UART/SPI and back to SENT](PROTOCOL_SWAP.md)
+on the unchanged main a117d3c ASIC top, isolated from Task 1 at 7df8ed8.
+Questa 2023.3 ran 3,980,576 clocks at nominal 20 ns, 267 host commands
+and four image loads (64, 29, 47, 64 words). All 204 words matched in
+instruction memory. One initial reset, no deselection, no host request
+during autonomous operation before STOP and no driven pins while stopped.
+The RTL pin traces matched the per-program models. Six negative controls
+passed. All eight SPI sample edges overlapped UART transmission. The
+second SENT run used new data with the exact first image.
+
+STOP-to-launch gaps were 33,840, 57,296 and 71,120 clocks. This is
+controlled reload with downtime. No production edits, GDS or board run.
+Local evidence and checksums are in runs/protocol-swap-ny3cz1m5/report.json.
+The preliminary simulation finished before its Python audit was complete.
+The full rerun with memory checks passed and reproduced the trace exactly.
+
+## CRC-16 SENT functional gate replay passed on study/full-crc-gl
+
+Local Codex verified merged main a117d3c against the archived storage
+netlist from 142a12e, run 51892101097, attempt 1. ZIP hash matches the
+record below. Routed Verilog SHA-256 is
+d8eeb1d9c6d35fd0526058e84ee1f5c96575cbfa689964bfc5e0d799924ba23c.
+All 11 ASIC inputs match. See [reproduction and scope](KV260_FULL_CRC.md#functional-gate-replay-of-the-crc-16-sent-image).
+
+Questa 2023.3 with functional CMOS5L cells passed all five suites at
+nominal 20 ns. The 64-word image and vectors matched the audited RTL
+run at 74480b5 (full-crc-integration/runs/full-crc-3sjv86qp). All 16,443
+recorded events matched across 13,772,490 clocks, 13,649 SPI requests
+and 12,968 storage byte checks. The model and waveform oracle agreed
+on 69 frames, 1,380 edges and all 16 CRC4 values. Both fault paths
+released outputs on all 1,184 invalid trials. The eight-byte smoke cases
+gave 0x93/PC13 at 109 clocks and 0x02/PC64 at 108. All 22 interrupted
+admissions passed. A deliberate four-bit CRC collision was accepted.
+Five altered traces were rejected by the checker.
+
+Local evidence in runs/gl-crc-7mklpwj0/report.json, runs/gl-audit.log,
+runs/controls.log and runs/reference-audit.log. The 32 optimizer warnings
+cover only the open X outputs on 16 clkload buffers. An initial monitor
+misidentified the host phase and a log check missed the Questa prefix.
+Both were fixed before the full pass. The final driver excludes itself
+from the RTL source comparison so it also works after staging. Its smoke
+rerun passed (runs/gl-crc-o3k_l60t), and the generated bench is identical.
+No netlist edit, SDF, new physical
+flow, FPGA or board run. The previous routed STA remains authoritative.
+
 ## CRC-16 SENT integration on full-crc-integration
 
 Local Codex prepared this branch from main 38cb31e with the [64-word

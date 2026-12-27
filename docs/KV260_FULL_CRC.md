@@ -166,3 +166,39 @@ scp "davislester@linux.ece.ufl.edu:~/kv260-job-$j-build.tar.gz" $d.FullName
 scp davislester@ece-b312-recon2.ad.ufl.edu:~/kv260-full-crc-submit/full-crc-job.log davislester@ece-b312-recon2.ad.ufl.edu:~/kv260-full-crc-submit/SHA256SUMS $d.FullName
 Get-FileHash "$($d.FullName)\kv260-job-$j-build.tar.gz"
 ~~~
+
+## Functional gate replay of the CRC-16 SENT image
+
+This local check uses [GDS run 51892101097](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097),
+artifact 17893989347 from 142a12e. The 11 ASIC inputs are identical to
+merged main a117d3c. Only the routed Verilog from the tt_submission
+subdirectory is compiled alongside the CMOS5L functional models and the
+bench. No ASIC RTL files from the ZIP are compiled.
+
+To reproduce, use Python with assertions enabled and Questa on PATH.
+Use the exact archived ZIP and a directory containing sg13cmos5l_udp.v
+and sg13cmos5l_stdcell.v (hashes pinned in [the driver](../experiments/full_crc/gl.py)).
+Keep the cell models and archive outside version control. Set $rtl to the
+directory printed by the full RTL run. Supply $zip and $models as paths.
+
+~~~powershell
+python scripts/check_fold_inputs.py --storage
+python -m experiments.full_crc.rtl
+python -m experiments.full_crc.audit $rtl
+python -m experiments.full_crc.gl $zip $models $rtl
+~~~
+
+The last command regenerates all five suites, requires identical vectors
+and compares the ordered event logs to RTL. It scores the gate trace with
+the software model and SENT waveform checker. It also checks every SPI
+reply, storage write, fault, PC and output release in the bench. The
+mapped monitor observes entry into REPLY (all three retained phase bits
+low) and reads the registered response after the acceptance edge.
+It samples the payload before the shift. The original SPI acceptance
+cycle assertion is retained. These internal names and encodings are
+specific to this netlist. Do not reuse them on a different layout.
+
+Use report.json in the printed GL directory for exact source and model
+identities, command arguments, exit codes and group results. Require
+passed=true and all five groups. This is functional simulation at 20 ns
+without SDF. Physical timing remains covered by the original routed STA.
