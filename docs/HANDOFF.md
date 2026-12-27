@@ -1,5 +1,34 @@
 # Current handoff
 
+## CRC-16 SENT functional gate replay passed on study/full-crc-gl
+
+Local Codex verified merged main a117d3c against the archived storage
+netlist from 142a12e, run 51892101097, attempt 1. ZIP hash matches the
+record below. Routed Verilog SHA-256 is
+d8eeb1d9c6d35fd0526058e84ee1f5c96575cbfa689964bfc5e0d799924ba23c.
+All 11 ASIC inputs match. See [reproduction and scope](KV260_FULL_CRC.md#functional-gate-replay-of-the-crc-16-sent-image).
+
+Questa 2023.3 with functional CMOS5L cells passed all five suites at
+nominal 20 ns. The 64-word image and vectors matched the audited RTL
+run at 74480b5 (full-crc-integration/runs/full-crc-3sjv86qp). All 16,443
+recorded events matched across 13,772,490 clocks, 13,649 SPI requests
+and 12,968 storage byte checks. The model and waveform oracle agreed
+on 69 frames, 1,380 edges and all 16 CRC4 values. Both fault paths
+released outputs on all 1,184 invalid trials. The eight-byte smoke cases
+gave 0x93/PC13 at 109 clocks and 0x02/PC64 at 108. All 22 interrupted
+admissions passed. A deliberate four-bit CRC collision was accepted.
+Five altered traces were rejected by the checker.
+
+Local evidence in runs/gl-crc-7mklpwj0/report.json, runs/gl-audit.log,
+runs/controls.log and runs/reference-audit.log. The 32 optimizer warnings
+cover only the open X outputs on 16 clkload buffers. An initial monitor
+misidentified the host phase and a log check missed the Questa prefix.
+Both were fixed before the full pass. The final driver excludes itself
+from the RTL source comparison so it also works after staging. Its smoke
+rerun passed (runs/gl-crc-o3k_l60t), and the generated bench is identical.
+No netlist edit, SDF, new physical
+flow, FPGA or board run. The previous routed STA remains authoritative.
+
 ## CRC-16 SENT integration on full-crc-integration
 
 Local Codex prepared this branch from main 38cb31e with the [64-word
