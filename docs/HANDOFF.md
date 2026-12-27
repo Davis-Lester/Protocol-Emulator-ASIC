@@ -1,5 +1,20 @@
 # Current handoff
 
+## KV260 F4 protocol swap ready for attended ECE build
+
+Local Codex prepared [the single-bitstream replay](KV260_SWAP.md) on
+study/kv260-swap from 0d47d21. No production changes. Source archive
+runs/kv260-swap-src.tar.gz SHA-256
+960b9fbfa057c2d5ae1d009d3d15d7e6ea39629469c8e3aa84763fcd30be72f2.
+All 24 members checked. The build scripts, clocks, physical constraints
+and Linux transport match job 2442. Verilator 5.026 passed 3,980,576
+clocks, 14,304 reply bits and 228 changes. The injected MISO expectation
+error was detected at clock 774. No elaboration warnings. Compiler
+warnings in simulator support code. Local records in
+runs/swap-fpga-s8z7atpm/kv260-swap-src/runs/kv260-packet-29viuked.
+Davis runs Vivado and the scheduler. Timing, utilization, critical
+warnings and hardware results remain pending. No GDS required.
+
 ## Same-instance gate replay passed on study/protocol-swap-gl
 
 Local Codex replayed f5865e9 on the archived 142a12e storage netlist
