@@ -1,14 +1,20 @@
 # Current handoff
 
-## Permanent full CRC-16 SENT checks and attended board package
+## Full CRC-16 SENT passed KV260 job 2442
 
-Local Codex prepared [regression and ECE commands](KV260_FULL_CRC.md)
-on study/full-crc-kv260. Model suite 204/204, full Questa and trace
-audit passed. Verilator passed the F3 board fixture and host driver for
-two rejection paths and four frames twice across STOP. The isolated
-bundle is runs/kv260-full-crc-src.tar.gz plus .sha256 in full-crc-kv260.
-Davis controls ECE and KV260 submission. Await Vivado reports and job
-evidence before claiming board validation. No ASIC changes or GDS run.
+Davis ran job 2442 on kv260-08. Local Codex reviewed [the build, hashes
+and board evidence](KV260_FULL_CRC.md#job-2442-review) on study/full-crc-kv260.
+Both submitted hashes and all 88 collected files verified. Fixture ef5b5aa
+uses the unchanged ASIC sources from 38cb31e. The 64-word image rejected
+both corrupted lists without driving the output, then delivered four
+correct frames twice across STOP/replay. All 160 transitions matched
+at 19.986 MHz. Vivado setup +38.621 ns, hold +0.013 ns inside AXI GPIO,
+3,795 LUTs, 2,664 registers, no critical warnings or routed DRC findings.
+Keep the F3 sources and narrow hold margin with this evidence.
+
+The permanent regression passed 204 model tests, full Questa, trace audit
+and Verilator. This qualifies internal FPGA playback at the measured clock.
+No external SENT rate test, ASIC change or new GDS run.
 
 ## Host storage integration on store-integration
 

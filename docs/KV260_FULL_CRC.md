@@ -44,9 +44,51 @@ and runs/audit.log for commands, hashes, exit codes and scoreboard totals.
 
 The board driver and capture fixture passed Verilator 5.026 simulation
 in runs/full-crc-fpga-g9d1w1mf. The build emitted compiler warnings in
-Verilator headers and generated code. No Vivado or physical result yet.
+Verilator headers and generated code.
 This is internal P0 monitoring at about 20 MHz. The 50 MHz SENT clock
 counts are retained, so external SENT rate compliance is outside scope.
+
+## Job 2442 review
+
+Davis ran kv-submit on kv260-08 with the F3 fixture and capability FF.
+Local Codex checked Downloads/kv260-job-2442 against the prepared archive,
+the submitted hashes and the local driver simulation. The results from
+the capability line through PASS matched exactly. At 19.986 MHz, high
+residue fault 0x93 at PC 13 took 109 ticks. Low residue fault 0x02 at
+PC 64 took 108. Both reported zero edges and zero drive. After recovery
+and again after STOP, the driver checked 80 edges over four frames with
+correct CRC4 and first timestamp 2955. No reupload was needed for replay.
+
+Vivado 2025.2.1 build 6403652, xck26-sfvc784-2LV-c, packet profile,
+build exit 0. Both timing summaries and build log agreed. Setup slack
++38.621 ns and hold +0.013 ns across 7,115 endpoints, zero total negative
+slack, pulse-width slack +2.000 ns. No unconstrained internal endpoints
+or clockless registers. MMCM_X0Y3 and 49.990 ns clock ancestry passed.
+All 6,285 routable nets routed, zero routing errors, DRC or methodology
+findings. No critical warnings or errors found. Ordinary warnings included
+generated IP connectivity, multiple clocks, GPIO overrides, reset activity
+in power estimates and Tcl hook packaging. The physical hook ran and is
+in the verified source bundle. Retain the bundle for reproduction.
+Recheck the narrow 13 ps AXI GPIO hold path on any rebuild.
+
+The complete fixture used 3,795 CLB LUTs (3.24%) and 2,664 registers
+(1.14%), zero BRAM, URAM or DSP. The increase over job 2441 of 52 LUTs
+and one register includes a different capture fixture.
+
+All 88 collection hashes passed. The submitted manifest matches the build
+manifest, both archived binaries match those hashes and the firmware
+matches the routed wrapper BIN. All 23 source entries plus the manifest
+reproduced from fixture commit ef5b5aa9c30c8d7e77a8ebe1f237747b27deff94.
+The six staged RTL files match 38cb31e, with queued_transfer renamed .sv.
+The returned image matches the 64-word digest above. This verifies source
+and artifact identity without a separate Vivado rebuild.
+
+~~~text
+c33cae4bbb6246bd3d5f1cb831af0e0125538ff6ce4b946c9bb6268217de405b  protocol_demo
+96d7403bf1f0b6479b59dd62b342f75fb52f94923d0eba1d04c80e06f479c47c  protocol_demo.bin
+2897f1bdebe972f6d380fdfa7f9b9491f6af25393595f654f8acdcb931c6c56d  kv260-job-2442-build.tar.gz
+27cc67367c554f5992b669f530af4b202b17dc94474ec2f7a72c6ab215ccb0ef  full-crc-job.log
+~~~
 
 ## Attended steps
 
