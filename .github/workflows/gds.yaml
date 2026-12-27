@@ -3,6 +3,18 @@ name: gds
 on:
   push:
     branches-ignore: [store-integration, queue-integration, queued-gds, codex/gl-shards, codex/byte-crc-integration, codex/engine-only, codex/engine-only-integration]
+    # Rebuild for physical inputs and signoff guards. Dispatch manually for flow-only edits.
+    paths:
+      - 'info.yaml'
+      - 'src/**'
+      - 'config/**'
+      - 'macros/**'
+      - '.gitmodules'
+      - '.gitattributes'
+      - 'scripts/*inputs.json'
+      - 'scripts/check_fold_inputs.py'
+      - 'scripts/check_antenna.py'
+      - 'scripts/check_fanout.py'
   workflow_dispatch:
 
 jobs:
