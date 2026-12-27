@@ -1,6 +1,6 @@
 # Current handoff
 
-## KV260 F4 protocol swap ready for attended ECE build
+## KV260 F4 single-bitstream protocol swap passed job 2443
 
 Local Codex prepared [the single-bitstream replay](KV260_SWAP.md) on
 study/kv260-swap from 0d47d21. No production changes. Source archive
@@ -12,8 +12,18 @@ clocks, 14,304 reply bits and 228 changes. The injected MISO expectation
 error was detected at clock 774. No elaboration warnings. Compiler
 warnings in simulator support code. Local records in
 runs/swap-fpga-s8z7atpm/kv260-swap-src/runs/kv260-packet-29viuked.
-Davis runs Vivado and the scheduler. Timing, utilization, critical
-warnings and hardware results remain pending. No GDS required.
+
+Davis ran [job 2443 on kv260-05](KV260_SWAP.md#job-2443-review).
+Local Codex verified both submitted hashes, 88 collected files and
+all 24 regenerated source members against fixture 772d59b. F4 passed
+at 20.003 MHz with all 228 changes, 14,304 SPI samples and four
+comparator controls. SENT, NEC, UART/SPI and a new SENT list ran
+on one FPGA image without a chip reset between workloads.
+Vivado 2025.2.1 setup +37.091 ns, hold +0.023 ns in AXI interconnect.
+4,189 LUTs, 2,774 registers, 15 BRAM tiles, zero DSPs. No critical
+warnings or routed DRC or methodology findings. Retain the narrow
+hold margin and noncritical device warning in the release record.
+Internal digital peer test only. The ASIC design is unchanged.
 
 ## Same-instance gate replay passed on study/protocol-swap-gl
 
