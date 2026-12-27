@@ -1,5 +1,28 @@
 # Current handoff
 
+## Tasks 1 and 2 integration on protocol-swap-integration
+
+Local Codex prepared a direct descendant of main a117d3c with the
+[CRC-16 gate replay](KV260_FULL_CRC.md#functional-gate-replay-of-the-crc-16-sent-image),
+[protocol switching regression](PROTOCOL_SWAP.md) and
+[KV260 job 2443 evidence](KV260_SWAP.md#job-2443-review). No open PRs
+were found at review. Davis controls push and merge. The diff leaves
+the ASIC inputs and workflows unchanged and skips automatic GDS.
+
+Integration checks passed 206 software tests, the pulse demo, workflow
+structure and all 11 storage inputs. Gate drivers check the pinned
+manifest and source hashes without requiring historical branch refs.
+Three changed source hashes were rejected. Use Windows Questa and
+the original archive for the pinned swap trace (including CRLF bytes).
+
+Fresh RTL runs/protocol-swap-gyyusbp4 and gate runs/swap-gl-y_0ev_4q
+matched the original 240-record trace exactly. CRC smoke passed again
+in runs/gl-crc-ha0ngfvx. Both used the existing netlist and had only
+the documented clock-load optimizer warnings. Re-audited the full five
+CRC suites, earlier switch traces and job 2443 including regeneration
+of the source bundle (runs/crc.log, swap.log and board.log under runs).
+No new FPGA, layout or signoff run. Wait for ordinary GitHub checks.
+
 ## KV260 F4 single-bitstream protocol swap passed job 2443
 
 Local Codex prepared [the single-bitstream replay](KV260_SWAP.md) on

@@ -7,7 +7,7 @@ import tempfile
 import time
 import zipfile
 
-from experiments.full_crc.gl import CELLS, NET, TOP, ZIP
+from experiments.full_crc.gl import CELLS, NET, TOP, ZIP, verify_inputs
 from experiments.full_duplex_isa.model import encode
 from .replay import here, images, root, sha, vectors
 from .score import audit
@@ -69,12 +69,7 @@ def main(archive, models, reference):
     assert ref['passed'] and ref['evidence']['trace.txt']==TRACE
     for name,h in ref['evidence'].items():
         assert sha((reference/name).read_bytes())==h, name
-    for name in ref['sources']:
-        path = (root/'src' if name.endswith('.v') else here)/name
-        assert sha(path.read_bytes().replace(b'\r\n',b'\n')) == sha(
-            subprocess.check_output(['git','show',f"f5865e9:{path.relative_to(root).as_posix()}"]))
-    for name,h in json.loads((root/'scripts/store_inputs.json').read_text()).items():
-        assert sha((root/name).read_bytes().replace(b'\r\n',b'\n'))==h
+    verify_inputs(ref, here, ('swap_tb.sv','replay.py','score.py'))
     assert sha(archive.read_bytes()) == ZIP
     with zipfile.ZipFile(archive) as z:
         design = z.read('tt_submission/'+TOP)

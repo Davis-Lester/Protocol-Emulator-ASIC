@@ -9,6 +9,26 @@ NET = 'd8eeb1d9c6d35fd0526058e84ee1f5c96575cbfa689964bfc5e0d799924ba23c'
 CELLS = {'udp':'5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055',
          'stdcell':'485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735'}
 
+def verify_inputs(report, folder, harness):
+    """Bind both GL drivers to run 51892101097 without requiring branch history."""
+    manifest = rtl.root/'scripts/store_inputs.json'
+    raw = manifest.read_bytes().replace(b'\r\n', b'\n')
+    assert rtl.digest(raw) == '7e923eaa9b9b6164ddb777f5872eafa8de89ae6dc8b798a160dc17230ecae284'
+    for name, expected in json.loads(raw).items():
+        data = (rtl.root/name).read_bytes().replace(b'\r\n', b'\n')
+        assert rtl.digest(data) == expected, name
+        if name.endswith('.v'):
+            assert report['sources'][Path(name).name] == expected, name
+    for name in harness:
+        data = (folder/name).read_bytes()
+        recorded = report['sources'][name]
+        if recorded == rtl.digest(data):
+            continue
+        # Original Task 2 report hashed score.py before Git normalized two CRLFs.
+        assert name == 'score.py' and recorded == '99c821389717cb3d68a6a2e2bccb0d66575c12d59f164a177b7bbbf92d6917d0', name
+        assert rtl.digest(data.replace(b'\r\n', b'\n')) == 'bad718fb2b34d8b013823647df2932355268ec737fa180e6ddc4e854f44a0623'
+
+
 def adapt():
     s = Path(__file__).with_name('store_tb.sv').read_text()
     wires = []
@@ -56,9 +76,7 @@ def replay(archive, models, reference, *groups):
     assert base['pass'] and base['image']==rtl.digest(b''.join(w.to_bytes(3,'big') for w in rtl.code))
     def git(*args):
         return subprocess.check_output(['git',*args],text=True).strip()
-    assert not git('diff','142a12e','--','src','info.yaml')
-    assert not git('diff',base['commit'],'--','src','experiments/full_crc',
-                   ':(exclude)experiments/full_crc/gl.py')
+    verify_inputs(base, Path(__file__).parent, ('store_tb.sv','abort.py','audit.py','rtl.py','study.py'))
     report=dict(source=git('rev-parse','HEAD'), rtl=base['commit'], image=base['image'],
                 archive=ZIP,netlist=NET, pdk='CMOS5L functional', cells=CELLS, commands=[], results={},
                 invocation=sys.argv, driver=rtl.digest(Path(__file__).read_bytes()), passed=False)
