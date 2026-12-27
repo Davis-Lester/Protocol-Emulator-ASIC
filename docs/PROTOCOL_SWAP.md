@@ -60,6 +60,34 @@ Inspect report.json in the printed runs directory for commands, hashes,
 timestamps and pass status. The trace contains only changes on driven
 pins, plus acceptance, acknowledgement, packet input and completion
 markers. The fixture exercises an NEC envelope without an IR carrier,
-a SENT digital waveform and one-byte packet forwarding. The evidence
-covers nominal RTL behavior only. No new layout, gate simulation or
-board run was performed for this sequence.
+a SENT digital waveform and one-byte packet forwarding.
+
+## Functional gate-level replay
+
+The [gate driver](../experiments/protocol_swap/gl.py) uses the archived
+[storage submission from run 51892101097](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097)
+and the same pinned CMOS5L models as the [CRC-16 gate check](KV260_FULL_CRC.md#functional-gate-replay-of-the-crc-16-sent-image).
+It verifies the ZIP and netlist hashes and compiles only the routed Verilog,
+the two functional cell files and the adapted bench. No SDF is applied.
+
+Set $zip to the verified tt_submission.zip, $models to the directory with
+sg13cmos5l_udp.v and sg13cmos5l_stdcell.v, and $rtl to the passing
+protocol-swap RTL run directory. Run from the repository root in PowerShell.
+
+~~~powershell
+python scripts/check_fold_inputs.py --storage
+python -m experiments.protocol_swap.gl $zip $models $rtl
+~~~
+
+The gate bench observes the host entering REPLY and checks the registered
+status after the acceptance edge. It retains every pin-level SPI reply
+check and inspects all 204 loaded words through the mapped memory bits.
+The forwarding image has one XFER_POP at PC 43. Its retirement is observed
+at the transition to PC 44 with the byte in the mapped RX shift register.
+The drain check requires zero pending and completed entries, empty FIFOs
+and idle transmitters. These probes are specific to the pinned netlist.
+
+Require a passing report.json and an exact match to the saved RTL trace
+before accepting the model comparison. The scoreboard then repeats the
+protocol checks and six trace mutations. The physical timing evidence
+remains the original routed STA. No board timing is inferred.

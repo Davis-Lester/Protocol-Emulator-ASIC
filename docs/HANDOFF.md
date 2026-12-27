@@ -1,5 +1,28 @@
 # Current handoff
 
+## Same-instance gate replay passed on study/protocol-swap-gl
+
+Local Codex replayed f5865e9 on the archived 142a12e storage netlist
+from run 51892101097, attempt 1, artifact 17893989347. See the [driver
+and reproduction steps](PROTOCOL_SWAP.md#functional-gate-level-replay).
+All 11 design inputs and the Task 1 ZIP, Verilog and cell hashes match.
+Questa 2023.3 ran 3,980,576 clocks and 267 host commands on one instance
+at nominal 20 ns. No reset or deselection followed initial power-up.
+
+All 204 loaded words matched. The four images, SPI vectors and 240 trace
+records (225 driven-pin changes) matched the original RTL run byte for byte.
+Trace SHA-256 93094d6028e38ebd80db1a0433bca337626e31a82b20a0d353ba6c8624a80548.
+The per-program models, waveform checks and six negative controls passed.
+STOP-to-launch gaps were 33,840, 57,296 and 71,120 clocks with outputs
+released. SENT produced two frames, NEC sent 34 CB 96 69, the bad UART
+packet was silent and the valid reply overlapped all eight SPI samples
+with FB loopback. Reloaded SENT produced three frames with new data.
+
+Evidence in runs/swap-gl-h52uu_hw/report.json and runs/audit.log. The
+32 optimizer warnings were paired notices for the open outputs of 16
+clock-load buffers. Functional simulation without SDF. No new layout,
+board job or production changes. The original routed STA still applies.
+
 ## Same-instance protocol switching passed on study/protocol-swap
 
 Local Codex verified [SENT to NEC to UART/SPI and back to SENT](PROTOCOL_SWAP.md)
