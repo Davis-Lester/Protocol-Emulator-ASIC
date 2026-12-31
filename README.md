@@ -1,7 +1,4 @@
-# Protocol Emulator ASIC
-**Davis Lester**
-
-![Angled view of the routed protocol emulator, with iridescent wiring over a dark substrate](docs/images/renders/iridescent.png)
+![Protocol Emulator ASIC by Davis Lester — iridescent view of the routed layout](docs/images/renders/banner.png)
 
 What if a sensor changes its wire protocol after the chip that talks to it has already been designed?
 
