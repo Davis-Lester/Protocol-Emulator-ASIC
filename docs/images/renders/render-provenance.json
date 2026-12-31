@@ -1,0 +1,69 @@
+{
+  "physical_run": 51979229600,
+  "gds_sha256": "cdb28a23df468c9efab93416a127d10d6faa83256b951daf28bc0eb2b0ec974b",
+  "die_um": [
+    1724.16,
+    710.64
+  ],
+  "layers": {
+    "8": 2404796,
+    "10": 1014978,
+    "19": 183177,
+    "29": 193052,
+    "30": 1184024,
+    "49": 49675,
+    "50": 519739,
+    "125": 0,
+    "126": 0
+  },
+  "named_register_counts": {
+    "Instruction memory": 1536,
+    "Host data storage": 128,
+    "Queued SPI buffers": 128,
+    "Autonomous TX FIFO": 256,
+    "Host SPI registers": 93
+  },
+  "colors": {
+    "Instruction memory": [
+      76,
+      219,
+      238
+    ],
+    "Host data storage": [
+      246,
+      184,
+      85
+    ],
+    "Queued SPI buffers": [
+      255,
+      119,
+      136
+    ],
+    "Autonomous TX FIFO": [
+      170,
+      139,
+      243
+    ],
+    "Host SPI registers": [
+      137,
+      231,
+      153
+    ]
+  },
+  "memory_cell": {
+    "instance": "_34132_",
+    "cell_type": "sg13cmos5l_dfrbpq_1",
+    "orientation": "FS",
+    "loc_um": [
+      644.16,
+      264.6
+    ],
+    "crop_um": [
+      634.16,
+      257.6,
+      660.16,
+      273.6
+    ]
+  },
+  "render_note": "Exact orthogonal GDS polygons/Manhattan paths and transformed SREFs rasterized at pixel coverage; visual color and exploded spacing illustrative. Register markers from final DEF joined to routed netlist Q pins. TopMetal1 has no drawn shape in this macro."
+}

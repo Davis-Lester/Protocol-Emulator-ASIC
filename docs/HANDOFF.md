@@ -444,7 +444,7 @@ first clock, and a missing reply after ACK. On the final retry the keyboard
 delays its first clock by 14 ms. Faulted transactions release the pins, and
 CLEAR/START retries the loaded program. An idle receiver after ACK uses a
 host-side reply deadline. The normal sequence and fault codes are in the
-[Echo instructions](../README.md#send-a-ps2-keyboard-echo).
+[Echo instructions](guides/examples.md#send-a-ps2-keyboard-echo).
 
 The shared harness feeds the official RTL and gate-level jobs. Local
 behavioral simulation covers the frozen engine. Gate-level replay passed
@@ -576,7 +576,7 @@ program-only demonstration. The merged-main physical run passes the review below
 Local Codex implemented four-wire JTAG on `local/jtag-controller` at
 `c1aa491`. The controller image occupies 14 of the 64 available words.
 Host software selects the scan path, length and shifted value. See the
-[host instructions and wiring](../README.md#scan-a-jtag-target).
+[host instructions and wiring](guides/examples.md#scan-a-jtag-target).
 
 The behavioral RTL regression passed on that commit with Verilator 5.026
 and GCC 14.2.0. All 26 recorded commands returned zero, all recorded input

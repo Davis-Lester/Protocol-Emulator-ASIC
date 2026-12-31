@@ -1,6 +1,11 @@
 # Transaction retries on the existing ISA
 
-**Go for a bounded, ordered stop-and-wait demonstration.** The
+If an acknowledgment is lost, the sender cannot tell whether the write
+reached the peripheral. Sending the same request again can repeat the
+write. This program remembers the last accepted request while the
+engine keeps running.
+
+The
 [64-word program](../programs/crc16_transaction.asm) suppresses adjacent
 retries while the engine remains running. It cannot establish exactly-once
 delivery across resets, sequence reuse or arbitrary delays. Keep the

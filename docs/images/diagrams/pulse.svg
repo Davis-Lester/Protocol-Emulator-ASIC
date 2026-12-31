@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 315" width="1120" height="315" font-family="Arial,Helvetica,sans-serif">
+<title>What does DELAY 19 look like?</title>
+<desc>The high interval runs from clock 3 through the start of clock 23. At 50 MHz it lasts 400 ns.</desc>
+<rect width="1120" height="315" fill="#101923"/>
+<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">What does DELAY 19 look like?</text>
+<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">02   /   TIMING</text>
+<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="187" y="93" width="680" height="153" rx="0" fill="#15363b" stroke="none" stroke-width="1.5"/>
+<path d="M85 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M119 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M153 244v13" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M187 244v13" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M221 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M255 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M289 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M323 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M357 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M391 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M425 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M459 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M493 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M527 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M561 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M595 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M629 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M663 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M697 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M731 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M765 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M799 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M833 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M867 244v13" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M901 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M935 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M969 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M1003 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M1037 244v13" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<path d="M1071 244v6" stroke="#b3c3d5" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="153" y="282" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="middle">2</text>
+<text x="187" y="282" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="middle">3</text>
+<text x="867" y="282" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="middle">23</text>
+<text x="1037" y="282" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="middle">28</text>
+<text x="35" y="283" fill="#b3c3d5" font-size="17" font-weight="400" text-anchor="start">Clock</text>
+<text x="36" y="169" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="start">P0</text>
+<path d="M85 175H153M1037 175H1085" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
+<path d="M153 175V215H187V125H867V215H1037V175" stroke="#79e4d1" stroke-width="4" fill="none" stroke-linejoin="round"/>
+<text x="104" y="162" fill="#b9b3ff" font-size="18" font-weight="400" text-anchor="start">Z</text>
+<text x="1060" y="161" fill="#b9b3ff" font-size="18" font-weight="400" text-anchor="start">Z</text>
+<text x="527" y="169" fill="#79e4d1" font-size="25" font-weight="700" text-anchor="middle">20 clocks high</text>
+<text x="527" y="201" fill="#b3c3d5" font-size="20" font-weight="400" text-anchor="middle">400 ns at 50 MHz</text>
+<text x="947" y="145" fill="#ffce86" font-size="20" font-weight="700" text-anchor="middle">HALT</text>
+<text x="947" y="171" fill="#b3c3d5" font-size="17" font-weight="400" text-anchor="middle">Release pin</text>
+<text x="145" y="115" fill="#ffce86" font-size="19" font-weight="400" text-anchor="end">OE</text></svg>

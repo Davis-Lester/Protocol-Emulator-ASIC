@@ -1,6 +1,8 @@
 # One layout, three programs, four runs
 
-## Entry summary
+[Project](../README.md) · [Documentation](README.md) · [Layout gallery](guides/layout.md)
+
+## What changed between runs
 
 The Programmable Protocol Emulator lets a host change how eight pins
 behave after fabrication by loading up to 64 instructions over SPI. On a
@@ -74,7 +76,7 @@ this loader. STOP aborts work. Drain transfers first. See the
   the sender or protect the instruction memory.
 - Earlier programs include standalone SPI controller modes 0-3, UART,
   7-bit I2C controller, JTAG, SWD and PS/2. Their own pin maps, clock
-  budgets and test records apply. [Legacy examples](../README.md#run-the-pin-tests)
+  budgets and test records apply. [Legacy examples](guides/examples.md#run-the-pin-tests)
   commonly use 20 MHz. Recompute delays before changing the clock.
   I2C needs pull-ups and lacks multi-controller arbitration. NEC is an
   envelope without an optical carrier. USB and Ethernet are historical
@@ -150,5 +152,5 @@ of the newer 20 ns storage design. Physical keyboard testing remains open.
 
 ## Attribution
 
-Codex assisted with program design, testing, evidence verification and
-documentation. See the [project license](../LICENSE).
+Dot produced the layout renders. Codex assisted with program design,
+testing, evidence verification, diagrams and documentation. See the [project license](../LICENSE).

@@ -38,9 +38,12 @@ request frames. The model CLI reads hex, not binary images.
 Assembler and model tests run via `python scripts/workflow.py test-model`.
 The SPI pin driver in `test/engine_checks.vh` sends assembled words to the RTL.
 The UART and SPI programs use the same assembler and host loading format.
-See the [SPI mode and wiring guide](../README.md#talk-to-an-spi-peripheral).
+See the [SPI mode and wiring guide](../docs/guides/examples.md#talk-to-an-spi-peripheral).
 
 ## USB HID reports
+
+This section and the RMII example below cover historical hardware. The
+[current design](../docs/info.md) has no dedicated USB or Ethernet mode.
 
 Select USB mode at reset and supply the 24 MHz ASIC clock. Given an SPI
 adapter whose `exchange` callback sends and receives a complete frame with
@@ -54,7 +57,7 @@ write_report(exchange, bytes.fromhex("01 02 03 04 05 06 07 08"))
 
 The helper stages four bytes and commits the full report in the next frame.
 Use one writer on the SPI link. If a transfer fails, a fresh call stages and
-commits the entire report again. See the [USB pinout and status codes](../docs/info.md#low-speed-usb-hid-mode).
+commits the entire report again. See the [USB pinout and status codes](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/blob/9c8570a357e7b246a37beb599f310e0d6d40f286/docs/info.md#low-speed-usb-hid-mode).
 
 ## RMII packet slots
 

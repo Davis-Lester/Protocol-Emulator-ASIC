@@ -1,5 +1,18 @@
 # Three invented protocols on one unchanged layout
 
+Kite sends a byte using pulse widths. Rill waits for a challenge and
+must answer on time. Tern has to let another device finish driving two
+wires before it can respond. Each program exercises a different way to
+control the same pins.
+
+![Kite example for data byte 1B and check byte F0](images/diagrams/kite.svg)
+
+In this example the byte 1B splits into four pairs of bits, 00, 01,
+10 and 11. The program sends them as pulses lasting 25, 41, 57 and
+73 clocks. A longer delimiter separates the data from the check
+byte. XOR with EB gives F0, so the four check symbols are 3, 3, 0, 0.
+The drawing uses a permitted fixed gap to illustrate the encoding.
+
 **All three contracts passed** in the cycle model, ASIC RTL and functional
 simulation of the archived routed design. The [wire contracts](../experiments/invented/SPEC.md)
 were fixed before assembly. No wire rule

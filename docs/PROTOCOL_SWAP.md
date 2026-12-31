@@ -1,4 +1,15 @@
-# One RTL instance, three protocol programs
+# Three programs on a single engine
+
+The first and last runs use identical instructions. Only the sensor
+readings change. Between them the host loads two different programs
+without resetting the chip. The vertical markers in the bridge trace
+show where SPI sampled data during the UART reply.
+
+![Saved gate trace showing sensor frames, the remote envelope and overlapping serial transfers](images/diagrams/protocol-swap.svg)
+
+[Read the results](COMPETITION.md#follow-the-pins) · [FPGA validation](KV260_SWAP.md)
+
+## Reproduce the RTL experiment
 
 Run `python -m experiments.protocol_swap.replay` from the repository root
 with Python assertions enabled and Questa on PATH. No PDK is used.

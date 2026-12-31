@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1210" viewBox="0 0 1600 1210" role="img" aria-labelledby="title desc">
+<title id="title">One routed design, three programs, no reset between loads</title>
+<desc id="desc">SENT, NEC, UART with concurrent SPI, then the original SENT program with new data. Functional gate simulation matched RTL. All eight SPI samples occurred during the UART reply.</desc>
+<rect x="0" y="0" width="1600" height="1210" rx="0" fill="#eff4f7"/>
+<rect x="0" y="0" width="1600" height="160" rx="0" fill="#10283c"/>
+<text x="56" y="40" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#85e6d5">PROTOCOL EMULATOR ASIC     /     DAVIS LESTER</text>
+<text x="1544" y="40" font-family="Arial, sans-serif" font-size="17" font-weight="700" text-anchor="end" fill="#c5d7e6">IHP CMOS5L     /     8 x 4 TILES     /     50 MHz</text>
+<text x="54" y="97" font-family="Arial, sans-serif" font-size="49" font-weight="700" text-anchor="start" fill="#ffffff">One routed design. Three programs. No reset between loads.</text>
+<text x="56" y="135" font-family="Arial, sans-serif" font-size="23" font-weight="400" text-anchor="start" fill="#c5d7e6">A host changes the instructions over SPI. The same eight pins generate pulses, decode a packet and forward a byte.</text>
+<text x="56" y="202" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#10283c">01    PROGRAM SEQUENCE</text>
+<text x="1544" y="202" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#456079">Schematic order only   /   STOP to next launch includes loading and configuration</text>
+<rect x="56" y="221" width="360" height="145" rx="14" fill="#ffffff"/>
+<rect x="74" y="239" width="5" height="50" rx="2" fill="#007268"/>
+<text x="91" y="258" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#007268">SENT</text>
+<text x="91" y="286" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Image A   /   64 words</text>
+<text x="75" y="319" font-family="Consolas, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">123456   ABCDEF</text>
+<text x="75" y="349" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#456079">Launch cycle  68,697</text>
+<text x="236" y="396" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#10283c">33,840 clocks  /  676.80 us  →</text>
+<rect x="432" y="221" width="360" height="145" rx="14" fill="#ffffff"/>
+<rect x="450" y="239" width="5" height="50" rx="2" fill="#a8510c"/>
+<text x="467" y="258" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#a8510c">NEC</text>
+<text x="467" y="286" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Image B   /   29 words</text>
+<text x="451" y="319" font-family="Consolas, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">34   CB   96   69</text>
+<text x="451" y="349" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#456079">Launch cycle  173,992</text>
+<text x="612" y="396" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#10283c">57,296 clocks  /  1,145.92 us  →</text>
+<rect x="808" y="221" width="360" height="145" rx="14" fill="#ffffff"/>
+<rect x="826" y="239" width="5" height="50" rx="2" fill="#245bbb"/>
+<text x="843" y="258" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#245bbb">UART + SPI</text>
+<text x="843" y="286" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Image C   /   47 words</text>
+<text x="827" y="319" font-family="Consolas, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">Valid packet forwards FB</text>
+<text x="827" y="349" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#456079">Launch cycle  3,684,730</text>
+<text x="988" y="396" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#10283c">71,120 clocks  /  1,422.40 us  →</text>
+<rect x="1184" y="221" width="360" height="145" rx="14" fill="#ffffff"/>
+<rect x="1202" y="239" width="5" height="50" rx="2" fill="#007268"/>
+<text x="1219" y="258" font-family="Arial, sans-serif" font-size="25" font-weight="700" text-anchor="start" fill="#007268">SENT restored</text>
+<text x="1219" y="286" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Image A   /   64 words</text>
+<text x="1203" y="319" font-family="Consolas, monospace" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">000000   FFFFFF   801122</text>
+<text x="1203" y="349" font-family="Arial, sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#456079">Launch cycle  3,878,578</text>
+<text x="1364" y="396" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">Same instructions, new values</text>
+<text x="56" y="447" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#10283c">02    RECORDED OUTPUTS</text>
+<text x="1544" y="447" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="end" fill="#456079">Gate trace matched RTL   /   Absolute cycle numbers   /   Each panel has its own linear scale</text>
+<rect x="56" y="466" width="484" height="183" rx="14" fill="#ffffff"/>
+<text x="78" y="501" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#007268">SENT   /   P0</text>
+<text x="78" y="527" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Sync interval 8,400 clocks</text>
+<rect x="78" y="594" width="440" height="1" rx="0" fill="#e0e9ef"/>
+<path data-phase="1" data-pin="0" data-start="70000" data-end="100000" d="M78 551H102.229V594H113.229V551H225.429V594H236.429V551H251.829V594H262.829V551H280.429V594H291.429V551H311.229V594H322.229V551H344.229V594H355.229V551H379.429V594H390.429V551H416.829V594H427.829V551H456.429V594H467.429V551H487.229V594H498.229V551H518" stroke="#007268" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="78" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="start" fill="#456079">70,000</text>
+<text x="518" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="end" fill="#456079">100,000</text>
+<rect x="558" y="466" width="484" height="183" rx="14" fill="#ffffff"/>
+<text x="580" y="501" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#a8510c">NEC   /   P0</text>
+<text x="580" y="527" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Leader high 450,001 clocks</text>
+<rect x="580" y="594" width="440" height="1" rx="0" fill="#e0e9ef"/>
+<path data-phase="2" data-pin="0" data-start="173994" data-end="1149994" d="M580 551H782.869V594H884.304V551H896.983V594H909.663V551H922.342V594H935.021V551H947.701V594H985.738V551H998.417V594H1011.097V551H1020" stroke="#a8510c" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="580" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="start" fill="#456079">173,994</text>
+<text x="1020" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="end" fill="#456079">1,149,994</text>
+<rect x="1060" y="466" width="484" height="183" rx="14" fill="#ffffff"/>
+<text x="1082" y="501" font-family="Arial, sans-serif" font-size="23" font-weight="700" text-anchor="start" fill="#007268">SENT restored   /   P0</text>
+<text x="1082" y="527" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">New list starts with 000000</text>
+<rect x="1082" y="594" width="440" height="1" rx="0" fill="#e0e9ef"/>
+<path data-phase="4" data-pin="0" data-start="3880000" data-end="3910000" d="M1082 551H1105.247V594H1116.247V551H1228.447V594H1239.447V551H1254.847V594H1265.847V551H1281.247V594H1292.247V551H1307.647V594H1318.647V551H1334.047V594H1345.047V551H1360.447V594H1371.447V551H1386.847V594H1397.847V551H1413.247V594H1424.247V551H1450.647V594H1461.647V551H1503.447V594H1514.447V551H1522" stroke="#007268" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="1082" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="start" fill="#456079">3,880,000</text>
+<text x="1522" y="627" font-family="Consolas, monospace" font-size="17" font-weight="400" text-anchor="end" fill="#456079">3,910,000</text>
+<rect x="56" y="670" width="1488" height="353" rx="14" fill="#ffffff"/>
+<text x="82" y="712" font-family="Arial, sans-serif" font-size="29" font-weight="700" text-anchor="start" fill="#10283c">UART reply and SPI transfer overlap</text>
+<text x="1518" y="711" font-family="Arial, sans-serif" font-size="21" font-weight="700" text-anchor="end" fill="#245bbb">8 rising edges   /   MOSI = FB   /   loopback = FB</text>
+<rect x="295.032967032967" y="732" width="195.98901098901104" height="65" rx="0" fill="#f3f6fa"/>
+<text x="393.0274725274725" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">5A</text>
+<rect x="491.02197802197804" y="732" width="195.98901098901104" height="65" rx="0" fill="#e7eef9"/>
+<text x="589.0164835164835" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">01</text>
+<rect x="687.0109890109891" y="732" width="195.98901098901104" height="65" rx="0" fill="#f3f6fa"/>
+<text x="785.0054945054945" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">01</text>
+<rect x="883.0" y="732" width="195.98901098901104" height="65" rx="0" fill="#e7eef9"/>
+<text x="980.9945054945055" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">FB</text>
+<rect x="1078.9890109890111" y="732" width="195.98901098901104" height="65" rx="0" fill="#f3f6fa"/>
+<text x="1176.9835164835165" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">96</text>
+<rect x="1274.9780219780218" y="732" width="195.98901098901104" height="65" rx="0" fill="#e7eef9"/>
+<text x="1372.9725274725274" y="753" font-family="Consolas, monospace" font-size="17" font-weight="700" text-anchor="middle" fill="#10283c">E9</text>
+<rect x="352.01868131868133" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="353.01868131868133" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="467.35934065934066" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="468.35934065934066" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="582.7" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="583.7" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="698.0406593406593" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="699.0406593406593" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="813.3813186813187" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="814.3813186813187" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="928.721978021978" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="929.721978021978" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">0</text>
+<rect x="1044.0626373626374" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="1045.0626373626374" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<rect x="1159.4032967032967" y="805" width="2" height="148" rx="0" fill="#85c9bc"/>
+<text x="1160.4032967032967" y="974" font-family="Consolas, monospace" font-size="18" font-weight="700" text-anchor="middle" fill="#007268">1</text>
+<text x="82" y="786" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">P1   UART TX</text>
+<path data-phase="3" data-pin="1" data-start="3746397" data-end="3773697" d="M268 764H295.033V791H334.231V764H353.830V791H373.429V764H412.626V791H432.225V764H451.824V791H471.423V764H491.022V791H510.621V764H530.220V791H667.412V764H687.011V791H706.610V764H726.209V791H863.401V764H883.000V791H902.599V764H941.797V791H961.396V764H1078.989V791H1118.187V764H1157.385V791H1176.984V764H1196.582V791H1235.780V764H1274.978V791H1294.577V764H1314.176V791H1353.374V764H1372.973V791H1392.571V764H1498" stroke="#245bbb" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="82" y="838" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">P6   CS_N</text>
+<path data-phase="3" data-pin="6" data-start="3746397" data-end="3773697" d="M268 816H295.348V843H1218.074V816H1498" stroke="#007268" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="82" y="890" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">P3   SCK</text>
+<path data-phase="3" data-pin="3" data-start="3746397" data-end="3773697" d="M268 895H353.019V868H410.689V895H468.359V868H526.030V895H583.700V868H641.370V895H699.041V868H756.711V895H814.381V868H872.052V895H929.722V868H987.392V895H1045.063V868H1102.733V895H1160.403V868H1218.074V895H1498" stroke="#007268" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="82" y="942" font-family="Arial, sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#10283c">P4   MOSI</text>
+<path data-phase="3" data-pin="4" data-start="3746397" data-end="3773697" d="M268 947H295.348V920H872.052V947H987.392V920H1218.074V947H1498" stroke="#007268" fill="none" stroke-width="3.2" stroke-linejoin="round"/>
+<text x="268.0" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,746,397</text>
+<text x="430.332967032967" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,750,000</text>
+<text x="655.6076923076923" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,755,000</text>
+<text x="880.8824175824176" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,760,000</text>
+<text x="1106.1571428571428" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,765,000</text>
+<text x="1331.4318681318682" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,770,000</text>
+<text x="1498.0" y="1004" font-family="Consolas, monospace" font-size="16" font-weight="400" text-anchor="middle" fill="#456079">3,773,697</text>
+<text x="56" y="1062" font-family="Arial, sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#10283c">03    TEST BOUNDARY</text>
+<text x="56" y="1096" font-family="Arial, sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#10283c">One simulated instance per run. 3,980,576 clocks. 267 host commands. Only initial power-up used reset.</text>
+<text x="56" y="1130" font-family="Arial, sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#456079">UART 435 clocks/bit   •   SPI 1,280 clocks/half-cycle   •   One-byte payload   •   Bad CRC silent   •   Digital NEC envelope only</text>
+<text x="56" y="1160" font-family="Arial, sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#456079">Functional gates without SDF. The protocol peers were simulated. STOP interrupts service. External electrical performance remains untested.</text>
+<text x="56" y="1191" font-family="Consolas, monospace" font-size="16" font-weight="700" text-anchor="start" fill="#10283c">TRACE  93094d6028e3    /    REPLAY NETLIST  d8eeb1d9c6d3    /    CANDIDATE  51892101097    /    MAIN LAYOUT  51979229600</text>
+</svg>

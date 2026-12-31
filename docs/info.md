@@ -1,9 +1,12 @@
 ## How it works
 
-A host loads up to 64 volatile 24-bit instructions over SPI. The same
-engine can generate timed waveforms, receive serial data and overlap
-a UART reply with queued SPI transfers. It has 16 bytes of shared data
-storage and four-byte host TX and RX FIFOs. It runs one program at a time.
+A host can turn the same eight pins into a sensor output, a remote
+control signal or a serial bridge. The host uses a separate SPI port
+to load up to 64 volatile 24-bit instructions. Reset clears the loaded program.
+
+The engine runs one program at a time. Hardware handles the timing of
+individual bits, so a UART reply can overlap a queued SPI transfer.
+The program has 16 bytes of shared storage. Each host FIFO holds four bytes.
 
 On the routed storage design the host loaded SENT (64 words), NEC (29),
 UART/SPI (47), then the same SENT image with different sensor values.
@@ -29,6 +32,9 @@ The older standalone SPI examples instead use P0 CS, P1 MOSI, P2 MISO
 and P3 SCK. Check the loaded image before wiring.
 
 ## How to test
+
+The host sends one command per chip-select interval. Keep the protocol
+pins isolated from other drivers while changing programs.
 
 1. Assert ena, hold host CS high and SCK low, and clock rst_n low
    (six clocks in the demo). Release reset and allow synchronization.
