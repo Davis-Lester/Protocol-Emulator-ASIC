@@ -2,7 +2,7 @@
 
 [Project](../../README.md) / [Documentation](../README.md) / Layout
 
-The [main layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) occupies an 8 × 4 Tiny Tapeout macro on IHP CMOS5L. Its boundary measures 1,724.16 × 710.64 µm. The design fits 36,320 standard cells and about **1.56 meters of routed wiring** inside that footprint.
+The [main layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) contains **403,288 transistors** in an 8 × 4 Tiny Tapeout macro on IHP CMOS5L. Its boundary measures 1,724.16 × 710.64 µm. The design fits 36,320 standard cells and about **1.56 meters of routed wiring** inside that footprint.
 
 ![Overhead routing view of the protocol emulator](../images/renders/01-routed-chip.png)
 
@@ -104,6 +104,12 @@ The report accounts for clock arrival and register timing, which is why the requ
 
 The final layout used **521,885 µm² of standard cells**, or **43.196%** of the core area. The detailed router reported 1,556,597 µm of wire and 216,573 vias, the vertical connections between layers. Its routing total excludes the pre-existing shapes inside individual cells. That distinction explains why the Metal1 panel above shows dense cell wiring even though the detailed router reported its wire length on Metals 2 through 4.
 
+## How the transistors were counted
+
+The logic and storage cells contain **298,294 transistors**. Another **104,994** act as capacitors to stabilize the local power supply. Together they account for the 403,288 transistors in the macro.
+
+The cell counts in the GDS matched the extracted SPICE netlist. For each cell type, the count uses the number of MOS devices in the [CMOS5L cell schematics](https://github.com/IHP-GmbH/IHP-Open-PDK/blob/e73adb4045731ddec21634146d536380057f6a26/ihp-sg13cmos5l/libs.ref/sg13cmos5l_stdcell/cdl/sg13cmos5l_stdcell.cdl) multiplied by the number of placed instances. A transistor with several gate fingers counts once. The total excludes circuitry outside the macro.
+
 ## How to check the numbers
 
 In the main run’s `GDS_logs` archive, start in `runs/wokwi/`. The following paths identify the measurements for this specific build. Instance names can change on a rebuild.
@@ -116,6 +122,6 @@ In the main run’s `GDS_logs` archive, start in `runs/wokwi/`. The following pa
 | `58-openroad-stapostpnr/nom_fast_1p32V_m40C/min.rpt` | First hold path, `_33741_` back to itself |
 | `final/nl/tt_um_davis_lester_protocol_emulator.nl.v` | The Q connections that identify those three registers |
 
-Dot generated these views from the [main GDS and placement data](../images/renders/render-provenance.json). The angled view uses illustrative lighting and thickness. The colors and vertical separation make layers easier to read. They do not describe the materials' appearance under a microscope.
+ChatGPT 6.3 Astra generated these views from the [main GDS and placement data](../images/renders/render-provenance.json). The angled view uses illustrative lighting and thickness. The colors and vertical separation make layers easier to read. They do not describe the materials' appearance under a microscope.
 
 **Source** · Run 51979229600, attempt 1, commit `38cb31e6b459d493d30bfd337c1a469901118155`. The [evidence guide](../COMPETITION.md#evidence-by-revision) explains why the earlier gate replay and this build have the same routed Verilog.
