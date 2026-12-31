@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 433" width="1120" height="433" font-family="Arial,Helvetica,sans-serif">
+<title>Why byte 9 has to wait</title>
+<desc>Eight unread SPI results block the next transfer. XFER_POP reads result 1. Byte 9 can now launch and its result fills the free slot.</desc>
+<rect width="1120" height="433" fill="#101923"/>
+<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">Why byte 9 has to wait</text>
+<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">06   /   SPI FLOW</text>
+<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="35" y="108" fill="#b3c3d5" font-size="16" font-weight="700" text-anchor="start">PROGRAM ACTION</text>
+<text x="319" y="108" fill="#b3c3d5" font-size="16" font-weight="700" text-anchor="start">UNREAD RESULTS   /   OLDEST FIRST</text>
+<text x="820" y="108" fill="#b3c3d5" font-size="16" font-weight="700" text-anchor="start">SPI CONTROLLER</text>
+<text x="35" y="153" fill="#f4f7fd" font-size="23" font-weight="700" text-anchor="start">Queue byte 9</text>
+<text x="35" y="181" fill="#ffce86" font-size="18" font-weight="400" text-anchor="start">8 of 8 slots full</text>
+<rect x="319" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="344" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">1</text>
+<rect x="379" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="404" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">2</text>
+<rect x="439" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="464" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="499" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="524" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">4</text>
+<rect x="559" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="584" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">5</text>
+<rect x="619" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="644" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">6</text>
+<rect x="679" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="704" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">7</text>
+<rect x="739" y="132" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="764" y="164" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">8</text>
+<text x="820" y="152" fill="#ffce86" font-size="23" font-weight="700" text-anchor="start">Blocked</text>
+<text x="820" y="180" fill="#b3c3d5" font-size="18" font-weight="400" text-anchor="start">No room for its result</text>
+<path d="M35 201H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="35" y="244" fill="#f4f7fd" font-size="23" font-weight="700" text-anchor="start">Read result 1</text>
+<text x="35" y="272" fill="#79e4d1" font-size="18" font-weight="400" text-anchor="start">XFER_POP   ·   7 of 8</text>
+<rect x="319" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="344" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">2</text>
+<rect x="379" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="404" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="439" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="464" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">4</text>
+<rect x="499" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="524" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">5</text>
+<rect x="559" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="584" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">6</text>
+<rect x="619" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="644" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">7</text>
+<rect x="679" y="223" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="704" y="255" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">8</text>
+<rect x="739" y="223" width="50" height="50" rx="6" fill="#101923" stroke="#b3c3d5" stroke-width="1.5"/>
+<text x="764" y="255" fill="#b3c3d5" font-size="22" font-weight="700" text-anchor="middle">–</text>
+<text x="820" y="243" fill="#79e4d1" font-size="23" font-weight="700" text-anchor="start">Ready</text>
+<text x="820" y="271" fill="#b3c3d5" font-size="18" font-weight="400" text-anchor="start">One slot available</text>
+<path d="M35 292H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="35" y="335" fill="#f4f7fd" font-size="23" font-weight="700" text-anchor="start">Continue work</text>
+<text x="35" y="363" fill="#79e4d1" font-size="18" font-weight="400" text-anchor="start">8 of 8 slots full</text>
+<rect x="319" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="344" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">2</text>
+<rect x="379" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="404" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="439" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="464" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">4</text>
+<rect x="499" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="524" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">5</text>
+<rect x="559" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="584" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">6</text>
+<rect x="619" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="644" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">7</text>
+<rect x="679" y="314" width="50" height="50" rx="6" fill="#1b4249" stroke="#79e4d1" stroke-width="1.5"/>
+<text x="704" y="346" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">8</text>
+<rect x="739" y="314" width="50" height="50" rx="6" fill="#b9b3ff" stroke="#b9b3ff" stroke-width="1.5"/>
+<text x="764" y="346" fill="#101923" font-size="22" font-weight="700" text-anchor="middle">9</text>
+<text x="820" y="334" fill="#b9b3ff" font-size="23" font-weight="700" text-anchor="start">Complete</text>
+<text x="820" y="362" fill="#b3c3d5" font-size="18" font-weight="400" text-anchor="start">Result 9 fills the slot</text>
+<path d="M35 383H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="35" y="411" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Illustrative sequence   /   Each transfer produces one result. Read results as you go to keep the bus moving.</text></svg>

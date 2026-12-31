@@ -27,7 +27,15 @@ The same circuit behaves differently with manufacturing variation, voltage and t
 
 The slow corner set the setup limit. The fast corner set the hold limit. Total negative slack was zero for both checks. These are extracted static timing results at 50 MHz. Functional gate tests checked behavior without delay annotation. [FPGA measurements](../KV260_F5.md) cover a separate implementation.
 
-[Where the program lives](#where-the-program-lives) · [USB and Ethernet](#why-usb-and-ethernet-came-out) · [Timing repair](#how-a-passing-path-missed-its-deadline) · [Final critical path](#the-final-critical-path)
+[Area budget](#why-stop-at-43-percent-utilization) · [Where the program lives](#where-the-program-lives) · [USB and Ethernet](#why-usb-and-ethernet-came-out) · [Timing repair](#how-a-passing-path-missed-its-deadline) · [Final critical path](#the-final-critical-path)
+
+## Why stop at 43 percent utilization?
+
+The final design uses **521,885 µm² of standard cells**, or **43.196% of the core area**. The 8 × 4 tile allocation fixes the outer boundary. Inside that boundary, the placement tools can spread cells apart to give wiring and timing buffers room. The remaining percentage does not translate directly into space for another block.
+
+The design already meets the goals for this version. A host can replace a program, change its data independently and run two serial interfaces at once. The [three protocols written after layout](../INVENTED_PROTOCOLS.md) are the strongest test of that decision. They ran on the existing routed design without adding a single cell.
+
+Adding another dedicated interface would bring new routing, timing and verification work. I would revisit that tradeoff if a required protocol could not fit the instruction memory or meet a wire deadline with the current engine. For the demonstrated workloads, there is no reason to add logic just to raise utilization.
 
 ## Where the program lives
 
@@ -102,7 +110,7 @@ In the final storage build, the most timing-sensitive setup path ran from the en
 
 The report accounts for clock arrival and register timing, which is why the required time differs from the nominal 20 ns period. The tightest hold path was a separate feedback path on P3’s output-enable register. It passed with **0.168528 ns** at the fast corner.
 
-The final layout used **521,885 µm² of standard cells**, or **43.196%** of the core area. The detailed router reported 1,556,597 µm of wire and 216,573 vias, the vertical connections between layers. Its routing total excludes the pre-existing shapes inside individual cells. That distinction explains why the Metal1 panel above shows dense cell wiring even though the detailed router reported its wire length on Metals 2 through 4.
+The detailed router reported 1,556,597 µm of wire and 216,573 vias, the vertical connections between layers. Its routing total excludes the pre-existing shapes inside individual cells. That distinction explains why the Metal1 panel above shows dense cell wiring even though the detailed router reported its wire length on Metals 2 through 4.
 
 ## How the transistors were counted
 

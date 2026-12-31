@@ -6,7 +6,7 @@ This is a small processor for controlling **eight digital pins**. A host loads a
 
 To see how far that idea goes, I wrote three entirely new wire protocols **after the layout was complete**. All three ran successfully on the same gate-level design and on one FPGA bitstream.
 
-[Results](#what-passed) · [Architecture](#inside-the-engine) · [Protocol switching](#one-chip-four-runs) · [New protocols](#three-protocols-invented-after-layout) · [Layout](#physical-design) · [Limits](#limits) · [Try it](#try-it-in-software) · [Documentation](docs/README.md)
+[Results](#what-passed) · [Protocols](#protocol-support) · [Architecture](#inside-the-engine) · [Protocol switching](#one-chip-four-runs) · [New protocols](#three-protocols-invented-after-layout) · [Layout](#physical-design) · [Limits](#limits) · [Try it](#try-it-in-software) · [Documentation](docs/README.md)
 
 | Technology | Layout | Transistors | Clock target | Program memory | Data storage |
 | --- | --- | ---: | --- | --- | --- |
@@ -24,6 +24,32 @@ To see how far that idea goes, I wrote three entirely new wire protocols **after
 | [FPGA demonstration](docs/KV260_SWAP.md) | One bitstream switched from SENT to NEC to UART/SPI and back to SENT **without a chip reset**. A [second FPGA test](docs/KV260_F5.md) passed **28/28 batches** and caught all 56 deliberately introduced comparison errors. |
 
 The opening render shows the routed layout with illustrative lighting. The 50 MHz result comes from static timing analysis. The FPGA ran at about 20 MHz with internal digital peers. External electrical compatibility and fabricated silicon remain untested.
+
+## Protocol support
+
+The chip has a dedicated SPI port for loading programs. On the eight programmable pins, hardware can handle serial timing while a program decides what to send, when to reply and how to handle errors.
+
+### Direct hardware support
+
+| Interface | What the hardware does |
+| --- | --- |
+| [Host SPI](docs/info.md) | Acts as a mode 0 target on separate pins. The host loads code, writes data and reads status. |
+| [UART](docs/guides/engine.md#what-the-two-instructions-do) | Samples incoming bits and transmits queued bytes independently. The bridge uses 8N1 framing and can receive and transmit at the same time. |
+| [Peripheral SPI](docs/guides/engine.md#when-a-queue-fills) | Acts as a full-duplex controller in modes 0–3. Each queued byte gets its own chip-select interval. |
+
+### Protocols loaded as programs
+
+| Protocol | Demonstrated behavior |
+| --- | --- |
+| [SENT](docs/KV260_FULL_CRC.md) | Transmit sensor readings with a CRC-4 per frame. Verify the uploaded list with CRC-16. |
+| [NEC](docs/PROTOCOL_SWAP.md) | Generate the remote-control pulse envelope. An external circuit supplies the infrared carrier. |
+| [I²C](docs/guides/examples.md#talk-to-an-i2c-target) | Read and write 7-bit targets as a controller with clock stretching. Requires pull-ups. |
+| [PS/2](docs/guides/examples.md#receive-ps2-keyboard-scan-codes) | Receive keyboard scan codes and [send an Echo command](docs/guides/examples.md#send-a-ps2-keyboard-echo). |
+| [JTAG](docs/guides/examples.md#scan-a-jtag-target) and [SWD](docs/guides/examples.md#read-a-serial-wire-debug-port-id) | Scan JTAG instruction and data registers or read an SWD debug port ID with host assistance. |
+| [WS2812B](docs/STORE_RTL.md) | Generate LED data pulses from a stored byte list in RTL simulation. |
+| [Kite, Rill and Tern](#three-protocols-invented-after-layout) | Encode pulse widths, answer timed challenges and share bidirectional wires. |
+
+The [software model](docs/SEVEN_RC1.md) also demonstrated a 1-Wire power query, a LIN publisher frame and a DALI forward frame. Those three examples have model-level evidence only. The listed roles describe specific digital behaviors. They do not establish full standards compliance or electrical compatibility. [USB and Ethernet](docs/guides/layout.md#why-usb-and-ethernet-came-out) belong to an earlier design.
 
 ## Inside the engine
 

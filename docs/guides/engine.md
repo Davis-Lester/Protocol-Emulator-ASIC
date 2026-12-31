@@ -21,8 +21,6 @@ The eight protocol pins have separate output values and enables. A program can p
 
 ## What the two instructions do
 
-![A valid packet on P2 triggers a UART reply on P1 and a separate SPI exchange on P3 through P6](../images/diagrams/bridge.svg)
-
 After the checksum passes, both programs read the payload from storage and queue it for the UART reply. The two lines marked `+` are the entire change to the assembly source.
 
 ```diff
@@ -45,27 +43,51 @@ All eight SPI sampling edges fell inside the UART reply. That overlap came from 
 
 ## Where the hardware sets limits
 
-| Limit | What it means for a program |
-| --- | --- |
-| 64 instruction words | The bridge leaves 17 words free. The [retry-aware program](../../programs/crc16_transaction.asm) uses all 64. Adding another rule means reclaiming instructions or moving work to the host. |
-| 16 bytes of shared data | A program that needs to buffer an entire payload before acting can hold at most 16 payload bytes, fewer if other data shares that space. |
-| One clock for instruction timing | At 50 MHz, one clock is 20 ns. A timed loop must budget its branches and pin updates as well as its explicit delays. |
-| One active program | Reloading interrupts service. In the 45-to-47-word test, 58,020 clocks (1.1604 ms) elapsed from STOP to the next input. That interval includes the test host’s loading and setup time. |
+The key question for a new protocol is whether the program can service each wire before the next deadline. A queue buys time, and the serial hardware keeps bits moving while the program runs. Both have finite capacity.
+
+| Constraint | How the examples handle it | When it matters |
+| --- | --- | --- |
+| 64 instruction words | The 47-word bridge hands bit timing to hardware, leaving 17 words free. | The retry-aware program uses all 64. Another rule would require shorter code or more work on the host. |
+| 16 bytes of shared storage | The bridge buffers the payload while computing the CRC. It waits for a valid checksum before forwarding. | A larger payload needs chunking or a different buffering strategy if no output is allowed before validation. |
+| 20 ns per clock at 50 MHz | The UART and SPI units count clocks independently. All eight SPI samples fit inside the tested UART reply. | Direct pin control still has to budget time for branches, reads and writes. |
+| One active program | The host waits for a quiet interval, stops the engine and replaces the program without resetting the chip. | In the [45-to-47-word test](../REPROGRAM_REGRESSION.md), the pause from STOP to the next input was 1.1604 ms. A sender that cannot pause could lose data. |
 
 ## When a queue fills
 
-An SPI controller receives a bit every time it sends one. Even a program that only cares about the outgoing byte has to make room for the incoming result.
+Imagine sending 16 bytes to an SPI peripheral and waiting for all 16 to finish before reading any results. **The transfer stops after byte eight.** Each byte sent also brings one back. The controller has nowhere to put the ninth result, even if the program only cares about outgoing data.
 
-| Resource | Capacity | What it holds |
-| --- | ---: | --- |
-| Host TX and RX | 4 bytes each | Bytes exchanged with the host |
-| Autonomous TX | 32 bytes | Data waiting for the serial transmitter |
-| SPI requests | 8 bytes | Work waiting for the SPI shifter |
-| SPI completions | 8 bytes | Received bytes waiting for the program |
+![Eight unread SPI results block byte 9. Reading the oldest result frees a slot, so byte 9 can run and fill it again.](../images/diagrams/completions.svg)
 
-Once all eight completion slots are occupied, the controller cannot launch another byte until a result is consumed. Blindly waiting for more transmit space can leave a program stuck.
+### How the controller protects unread data
 
-Consider a 16-byte payload. If the program queues all the transfers before reading a single result, the first eight completions fill the queue. The remaining transfers cannot finish until the program starts reading. The [56-word forwarder](../../programs/crc16_forward_drain.asm) makes room as it goes.
+The [SPI controller](../../src/queued_transfer.v) has two separate queues. One holds up to eight requests waiting to start. The other holds up to eight completed bytes. Before starting a transfer, the controller checks that the completion queue has a free slot. If it is full, the controller leaves the request pending and keeps the previous results intact.
+
+That protects the data, but the program still has to make progress. Waiting only for the transmitter to become idle can leave both sides waiting on each other.
+
+### How the program keeps traffic moving
+
+The [56-word forwarder](../../programs/crc16_forward_drain.asm) checks for a completed byte before queuing the next one. These are the actual instructions in its reply loop.
+
+```asm
+reply:
+BR_EVENT 1, collect_tx
+next_tx:
+BR_BUF_END trailer
+BUF_READ_RX
+XFER_RX
+TX_RX
+JMP reply
+```
+
+If a result is ready, `collect_tx` runs `XFER_POP` before returning to `next_tx`. The order matters because the pop writes the receive register. The program discards that loopback result **before** loading the next payload byte into the same register. A program that needs the peripheral’s response would have to save or process it first.
+
+The forwarder also wakes for completions while waiting for a new UART packet. That lets it collect the last SPI results even when the sender goes silent. In the [16-byte test](../TRANSACTION_GATE.md), all 16 bytes reached SPI with only eight completion slots.
+
+### How much traffic can it absorb?
+
+The host has four bytes of buffering in each direction. The autonomous transmitter has a separate 32-byte queue. Those buffers absorb bursts. If incoming work consistently arrives faster than the output can carry it, the sender must slow down or risk losing data.
+
+The [transaction example](../TRANSACTIONS.md) uses stop-and-wait. The sender waits for an acknowledgment before sending the next request. That bounds the outstanding work to one request, at the cost of an acknowledgment delay on every exchange.
 
 ## What happens after a lost reply?
 
