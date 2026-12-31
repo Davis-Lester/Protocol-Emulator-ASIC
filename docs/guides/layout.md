@@ -1,10 +1,33 @@
-# From a program bit to a physical cell
+# Inside the routed ASIC
 
 [Project](../../README.md) / [Documentation](../README.md) / Layout
 
-The [main layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) occupies an 8 × 4 Tiny Tapeout macro on IHP CMOS5L. Its boundary measures 1,724.16 × 710.64 µm. Start with the routing, then follow a single bit of the program memory down to the devices that hold it.
+The [main layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) occupies an 8 × 4 Tiny Tapeout macro on IHP CMOS5L. Its boundary measures 1,724.16 × 710.64 µm. The design fits 36,320 standard cells and about **1.56 meters of routed wiring** inside that footprint.
 
 ![Overhead routing view of the protocol emulator](../images/renders/01-routed-chip.png)
+
+## What the layout checks established
+
+**The final design met its 20 ns clock period at all three timing corners.** The flow produced GDS, a second layout format called OASIS, a routed Verilog netlist and extracted wire data. All 25 functional gate jobs and all 10 Tiny Tapeout prechecks passed.
+
+| Physical check | Result | What it tells us |
+| --- | ---: | --- |
+| Routing and Magic design-rule checks | 0 errors each | The checked shapes and spacing passed the layout rules. |
+| Layout versus schematic (LVS) | 0 errors | The circuit extracted from the layout matched the reference circuit. |
+| Antenna checks | 0 violating nets | No checked net exceeded the fabrication antenna limits. |
+| Maximum fanout | 0 violations | The number of loads on each checked driver stayed within its limit. |
+
+The same circuit behaves differently with manufacturing variation, voltage and temperature. A **corner** is one combination of those conditions. Setup slack measures how early data arrives before its deadline. Hold slack measures how long the data stays stable beyond the required interval.
+
+| Timing corner | Voltage | Temperature | Worst setup | Worst hold |
+| --- | ---: | ---: | ---: | ---: |
+| Slow | 1.08 V | 125 °C | **+2.321 ns** | +0.747 ns |
+| Typical | 1.20 V | 25 °C | +8.872 ns | +0.374 ns |
+| Fast | 1.32 V | −40 °C | +12.061 ns | **+0.169 ns** |
+
+The slow corner set the setup limit. The fast corner set the hold limit. Total negative slack was zero for both checks. These are extracted static timing results at 50 MHz. Functional gate tests checked behavior without delay annotation. [FPGA measurements](../KV260_F5.md) cover a separate implementation.
+
+[Where the program lives](#where-the-program-lives) · [USB and Ethernet](#why-usb-and-ethernet-came-out) · [Timing repair](#how-a-passing-path-missed-its-deadline) · [Final critical path](#the-final-critical-path)
 
 ## Where the program lives
 
@@ -28,17 +51,70 @@ The exploded view separates four drawn metal layers so you can follow their patt
 
 ![Plan views at the same coordinates for M1, M2, M3 and M4](../images/renders/05-isolated-metal-layers.png)
 
-## What the layout checks established
+## Why USB and Ethernet came out
 
-| Routed result | Value |
+An earlier design used reset straps to select a dedicated low-speed USB HID device, an Ethernet interface using RMII, or the programmable engine. The fixed interfaces could handle specialized traffic, but their gates occupied space even when the chip was running a completely different program.
+
+How much room did those blocks take, and would removing them shorten the critical path? Two routed builds used the same flow, process library, 8 × 4 footprint and 20 ns clock constraint.
+
+| Routed design | Cell area excluding filler | Utilization | Slow setup slack |
+| --- | ---: | ---: | ---: |
+| [Engine with USB and Ethernet](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50549411687) | 898,790 µm² | 74.39% | +1.244 ns |
+| [Engine alone](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50574000258) | 424,415 µm² | 35.13% | +1.515 ns |
+
+Removing those modes freed **474,375 µm², or 52.8% of the original cell area**. The tile allocation stayed the same. That left room for features that multiple programs could use, including queued SPI transfers, data-dependent timing and host-loaded storage. The tradeoff is real. Programs on the current chip cannot select the old dedicated USB or Ethernet engines. Their [USB](../../src/usb_hid_device.v) and [Ethernet](../../src/rmii_mac.v) implementations remain in the repository as references.
+
+The timing gain was much smaller. Slow-corner setup improved by **0.271 ns**. The longest path still started at the program counter and passed through instruction control logic. The [matched physical comparison](../ENGINE_ONLY_GDS_REVIEW.md#routed-comparison) explains why the next round of work focused on how signals travel across the engine.
+
+## How a passing path missed its deadline
+
+During development of FOLD, an instruction that helps software turn data into timed pulses, an early timing estimate looked comfortable. [The routed build](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51670499066) then missed the 20 ns target. The same path lost nearly **4.89 ns** between two stages of that run.
+
+| Stage of the failed build | Slow setup slack | What the tools knew |
+| --- | ---: | --- |
+| Global routing, stage 44 | +2.762 ns | Estimated wire routes and electrical loads |
+| Post-route extraction, stage 58 | −2.125 ns | Detailed wire geometry and extracted resistance and capacitance |
+
+All 222 reported failing setup paths started at bit 5 of the program counter. The worst ended at bit 6 of a queued-transfer limit register. A single change of instruction address had to propagate through the logic that decides which state to update. The evidence pointed to shared control logic and its wiring. It did not isolate the new FOLD shifter as the cause.
+
+The electrical checks provided another clue. On one connection, the driver and load were about 178 µm apart. Extracted capacitance reached 0.153 pF against an estimate of 0.104 pF. The signal took about 3.05 ns to transition, exceeding its 2.51 ns limit.
+
+### What changed in the flow
+
+- **Repair long connections earlier.** Lowering the wire-repair threshold from 200 to 150 µm brought the 178 µm connection into range for repair. A buffer can split the electrical load so one gate need not drive the entire connection.
+- **Leave more margin for detailed routing.** The old 2.5 ns repair target skipped a path showing +2.762 ns. Raising the target to 5.5 ns made the tool work on paths that could lose several nanoseconds after extraction.
+
+The repair target guides optimization. The actual clock period stayed at **20 ns**. The change preserved the RTL, cycle behavior, reset, pins and footprint. The subsequent [FOLD main build](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51866173312) passed with **+2.090 ns setup and +0.161 ns hold**. Those are the worst margins across that build, which can come from different paths than the original failure.
+
+[Timing investigation](../FOLD_TIMING.md) · [Physical configuration](../../src/config.json)
+
+## The final critical path
+
+The final design added a way to change sensor data without reloading the program. A host command carries four bytes, but the [storage writer](../STORE_RTL.md) writes one byte per system clock. It writes the first byte when the command is accepted and the remaining three over the next three clocks. The host SPI interface allows at least eight clocks per half-period, so those writes fit inside the existing transaction without an extra busy poll.
+
+In the final storage build, the most timing-sensitive setup path ran from the engine’s running flag to **bit 4 of storage byte 13**. The control signal must reach the logic that decides what this bit will store on the next clock.
+
+| Slow-corner report | Value |
 | --- | ---: |
-| Clock period | 20 ns |
-| Worst setup slack | +2.321 ns |
-| Worst hold slack | +0.169 ns |
-| Standard-cell utilization | 43.196% |
-| Reported routing DRC errors, antenna violations and LVS errors | 0 each |
+| Data required time | 21.152273 ns |
+| Data arrival time | 18.831713 ns |
+| Remaining setup margin | **2.320560 ns** |
 
-Setup checks that data arrives early enough before a sampling edge. Hold checks that it stays stable long enough afterward. Both margins are positive for the reported run. These figures come from routed timing analysis. Measurements on a fabricated part are still unavailable.
+The report accounts for clock arrival and register timing, which is why the required time differs from the nominal 20 ns period. The tightest hold path was a separate feedback path on P3’s output-enable register. It passed with **0.168528 ns** at the fast corner.
+
+The final layout used **521,885 µm² of standard cells**, or **43.196%** of the core area. The detailed router reported 1,556,597 µm of wire and 216,573 vias, the vertical connections between layers. Its routing total excludes the pre-existing shapes inside individual cells. That distinction explains why the Metal1 panel above shows dense cell wiring even though the detailed router reported its wire length on Metals 2 through 4.
+
+## How to check the numbers
+
+In the main run’s `GDS_logs` archive, start in `runs/wokwi/`. The following paths identify the measurements for this specific build. Instance names can change on a rebuild.
+
+| File | What to look for |
+| --- | --- |
+| `final/metrics.csv` | Per-corner slack, cell count and area, utilization and physical checks |
+| `46-openroad-detailedrouting/openroad-detailedrouting.log` | Final wire length by layer and via count |
+| `58-openroad-stapostpnr/nom_slow_1p08V_125C/max.rpt` | First setup path, `_32835_` to `_34064_` |
+| `58-openroad-stapostpnr/nom_fast_1p32V_m40C/min.rpt` | First hold path, `_33741_` back to itself |
+| `final/nl/tt_um_davis_lester_protocol_emulator.nl.v` | The Q connections that identify those three registers |
 
 Dot generated these views from the [main GDS and placement data](../images/renders/render-provenance.json). The angled view uses illustrative lighting and thickness. The colors and vertical separation make layers easier to read. They do not describe the materials' appearance under a microscope.
 

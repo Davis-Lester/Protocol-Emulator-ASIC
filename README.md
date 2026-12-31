@@ -6,13 +6,24 @@ This is a small processor for controlling **eight digital pins**. A host loads a
 
 To see how far that idea goes, I wrote three entirely new wire protocols **after the layout was complete**. All three ran successfully on the same gate-level design and on one FPGA bitstream.
 
-[Architecture](#inside-the-engine) · [Protocol switching](#one-chip-four-runs) · [New protocols](#three-protocols-invented-after-layout) · [Layout](#physical-design) · [Results](#what-passed) · [Limits](#limits) · [Try it](#try-it-in-software) · [Documentation](docs/README.md)
+[Results](#what-passed) · [Architecture](#inside-the-engine) · [Protocol switching](#one-chip-four-runs) · [New protocols](#three-protocols-invented-after-layout) · [Layout](#physical-design) · [Limits](#limits) · [Try it](#try-it-in-software) · [Documentation](docs/README.md)
 
 | Technology | Layout | Clock target | Program memory | Data storage |
 | --- | --- | --- | --- | --- |
 | IHP CMOS5L | 8 × 4 Tiny Tapeout tiles | 50 MHz | 64 × 24 bits | 16 bytes |
 
-The opening image is a render of the [routed layout](docs/guides/layout.md). The lighting and thickness are illustrative. The project has reached GDS and FPGA validation. There are no measurements from fabricated silicon.
+## What passed
+
+**The ASIC passed physical verification at 50 MHz. The same protocol engine also ran on a KV260 FPGA.**
+
+| Milestone | Verified result |
+| --- | --- |
+| [GDS and physical layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) | The flow produced the final **GDS layout** with zero design-rule errors, zero layout-versus-schematic mismatches and zero antenna violations. |
+| [Timing after routing](docs/guides/layout.md#what-the-layout-checks-established) | **+2.321 ns setup** and **+0.169 ns hold** at a 20 ns clock period. Both checks passed at all three process corners. |
+| [Gate-level verification](docs/COMPETITION.md#evidence-by-revision) | **25/25 functional gate jobs** and **10/10 Tiny Tapeout prechecks** passed. In a separate [program stress test](docs/PROGRAM_COMBINATIONS.md), all 64 generated programs matched the model in RTL and all 24 selected for gate simulation matched there too. |
+| [FPGA demonstration](docs/KV260_SWAP.md) | One bitstream switched from SENT to NEC to UART/SPI and back to SENT **without a chip reset**. A [second FPGA test](docs/KV260_F5.md) passed **28/28 batches** and caught all 56 deliberately introduced comparison errors. |
+
+The opening render shows the routed layout with illustrative lighting. The 50 MHz result comes from static timing analysis. The FPGA ran at about 20 MHz with internal digital peers. External electrical compatibility and fabricated silicon remain untested.
 
 ## Inside the engine
 
@@ -81,17 +92,7 @@ Zoom in on one of those cyan dots. Both panels show the same 26 × 16 µm region
 
 ![The same instruction memory region at transistor level and with metal routing visible](docs/images/renders/04-transistor-and-routing-detail.png)
 
-[Explore the full layout and individual metal layers](docs/guides/layout.md)
-
-## What passed
-
-| Question | Evidence |
-| --- | --- |
-| Does the physical design meet 20 ns? | [Main GDS run](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) achieved +2.321 ns setup and +0.169 ns hold slack. All 25 functional gate jobs and 10 prechecks passed. |
-| Do the models predict the pins? | [64 generated programs](docs/PROGRAM_COMBINATIONS.md) matched RTL. A 24-program subset also matched functional gates. |
-| Does it work on an FPGA? | [Job 2443](docs/KV260_SWAP.md) switched protocols on one bitstream. [Job 2444](docs/KV260_F5.md) passed 28 batches with internal peers and rejected 56 altered observations. |
-
-Functional gate simulation checks logic. Routed static timing analysis checks timing. The FPGA exercises the design at about 20 MHz with internal peers. External electrical compatibility and operation on fabricated silicon remain untested.
+[Explore the layout, timing fixes and USB/Ethernet tradeoffs](docs/guides/layout.md)
 
 ## Limits
 
