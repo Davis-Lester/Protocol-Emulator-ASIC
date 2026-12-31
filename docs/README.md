@@ -8,7 +8,7 @@ The current design uses a single programmable engine. A host loads instructions 
 
 | I want to… | Read | Try |
 | --- | --- | --- |
-| Understand a single instruction | [From assembly to a wire](guides/engine.md) | [Pulse source](../programs/pulse.asm) |
+| See how two instructions change a protocol | [Engine architecture and limits](guides/engine.md) | [Bridge source](../programs/crc16_forward_spi.asm) |
 | Load a program from my own host | [Pins and command framing](info.md) | [Host helpers](../tools/README.md) |
 | Talk to an existing peripheral | [Protocol examples](guides/examples.md) | [Assembly library](../programs/) |
 | Switch protocols without a reset | [Four runs on one engine](PROTOCOL_SWAP.md) | [Recorded pin transitions](images/diagrams/protocol-swap.svg) |

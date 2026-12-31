@@ -8,9 +8,9 @@ To see how far that idea goes, I wrote three entirely new wire protocols **after
 
 [Results](#what-passed) · [Architecture](#inside-the-engine) · [Protocol switching](#one-chip-four-runs) · [New protocols](#three-protocols-invented-after-layout) · [Layout](#physical-design) · [Limits](#limits) · [Try it](#try-it-in-software) · [Documentation](docs/README.md)
 
-| Technology | Layout | Clock target | Program memory | Data storage |
-| --- | --- | --- | --- | --- |
-| IHP CMOS5L | 8 × 4 Tiny Tapeout tiles | 50 MHz | 64 × 24 bits | 16 bytes |
+| Technology | Layout | Transistors | Clock target | Program memory | Data storage |
+| --- | --- | ---: | --- | --- | --- |
+| IHP CMOS5L | 8 × 4 Tiny Tapeout tiles | [403,288](docs/guides/layout.md#how-the-transistors-were-counted) | 50 MHz | 64 × 24 bits | 16 bytes |
 
 ## What passed
 
