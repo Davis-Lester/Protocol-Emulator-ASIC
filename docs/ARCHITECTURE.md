@@ -1,5 +1,10 @@
 # Version-one architecture
 
+This document records the original 20 MHz profiles and loader. For the
+50 MHz storage design, use the [current pins and loading sequence](info.md),
+[storage commands](STORE_RTL.md) and [tested profiles](COMPETITION.md).
+The dedicated host SPI port is separate from program-controlled SPI.
+
 Decision date: 2026-11-19. This is the initial implementation contract, not a
 claim of working hardware. The UART RX milestone implements all 16 instructions
 and the host commands described under Host loading and control.

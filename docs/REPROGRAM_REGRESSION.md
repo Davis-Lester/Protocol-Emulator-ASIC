@@ -61,8 +61,9 @@ overlapping SPI samples and four early UART bytes. STOP-to-next-ingress is
 controlled service interruption, not uninterrupted hot swap. One payload and
 one-byte packets do not qualify arbitrary lengths or sustained operation.
 
-This is RTL simulation, not GL, physical 50MHz closure or board qualification.
-Queue extracted setup remains -1.276192ns without final full DRC/LVS; qualified
-main stays fallback. No GDS/KV260 is part of this runner. Local Codex promoted
-and reviewed programs, harness and independent checkers; server physical EDA
-ownership remains unchanged. This records AI contributions.
+This result covers RTL simulation. The early 2ec5b67 experiment measured
+-1.276192 ns extracted setup before final DRC/LVS. That figure applies
+only to the early candidate. The [current storage layout](COMPETITION.md)
+passed at 20 ns. The [three-program gate replay](PROTOCOL_SWAP.md)
+uses the 47-word forwarder in a different sequence. This runner does
+no physical or FPGA work. The independent checkers compare the pin traces of both policies.

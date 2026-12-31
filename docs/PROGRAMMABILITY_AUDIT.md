@@ -1,6 +1,7 @@
 # Post-fabrication programmability audit
 
-This audit covers source revision `9c8570a`, which includes the Ethernet
+For the current engine-only design see the [competition guide](COMPETITION.md).
+This historical audit covers source revision `9c8570a`, which includes the Ethernet
 reset repair at `9de4db3` and the KV260 host work through job 1816.
 The historical frozen pin-engine baseline is `a44dfb0`. Its source and
 routed artifact identities are recorded separately from the later USB
@@ -38,8 +39,8 @@ choosing ISA additions. Then measure area and timing against the current
 implementation. A new-protocol demonstration on frozen hardware provides
 the acceptance test for flexibility.
 
-Source is the user-supplied announcement and judging FAQ in
-[Pasted text(5).txt](https://chatgpt.com/library?file_id=libfile_3b851326253881919b4219651183878d&account_id=personal).
+This historical comparison reflects the competition materials available at the time.
+
 
 ## What a user can change
 
@@ -62,7 +63,7 @@ high for Ethernet. USB takes priority if both straps are high. The engine
 examples assume a 20 MHz external clock. USB uses 24 MHz. RMII uses a shared
 50 MHz PHY reference. Mode selection changes which block owns the shared
 protocol pins and receives SPI commands. Select the mode and its clock
-with reset asserted. [Top-level RTL](../src/protocol_emulator.v)
+with reset asserted. [Historical top](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/blob/9c8570a357e7b246a37beb599f310e0d6d40f286/src/protocol_emulator.v)
 [Mode and wiring guide](info.md)
 
 | Protocol | Changed with a program image | Changed while using that image or mode | Hardware and example limits |
@@ -74,7 +75,7 @@ with reset asserted. [Top-level RTL](../src/protocol_emulator.v)
 | JTAG | TCK edge timing, pin roles and one TCK pulse per FIFO token in a 14-word image. | FIFO tokens select TMS and TDI per clock. Host code selects TAP path, IR or DR, scan width and data, and extracts TDO from replies. | One FIFO token and one reply per TCK. The engine can wait with TCK low during host service. [JTAG guide](../README.md#scan-a-jtag-target) · [Token generator](../tools/jtag.py) |
 | SWD and SWJ | The 50-word direct image handles line reset, turnaround and DPIDR reads. A 64-word image adds JTAG-to-SWD selection. | Host tokens clock sample bits and end reception. Host software decodes ACK, checks parity and can retry WAIT up to its configured attempt limit. | The examples cover a single-drop DPIDR read with default turnaround. The request byte is embedded in the image. General DP/AP transactions, writes and multidrop would require new software and validation. [SWD guide](../README.md#read-a-serial-wire-debug-port-id) · [Host logic](../tools/swd.py) |
 | PS/2 | The 28-word receive image checks framing and odd parity. A 60-word image adds open-drain request-to-send, a literal Echo command and electrical ACK handling. | Scan codes and the Echo reply are read through the RX FIFO. The keyboard supplies the serial clock. | Transmitting a different command requires a new image and review of its parity and stop handling. The supplied image sends `EE`. [PS/2 receive guide](../README.md#receive-ps2-keyboard-scan-codes) · [Echo guide](../README.md#send-a-ps2-keyboard-echo) |
-| USB low-speed HID device | Uses the dedicated USB mode. The SPI front end exposes report staging and commit at `0x40` and `0x41`. | SPI controls the eight report bytes. The USB host can assign an address, select configuration, change HID idle rate, and set or clear interrupt endpoint halt within the implemented request set. | The USB serializer, timing, VID/PID, descriptors, single vendor-defined HID interface, eight-byte input-report format and 10 ms endpoint interval are compiled into RTL. A different device identity, report layout or USB class requires an RTL extension. An external transceiver provides electrical signaling. [USB SPI interface](../src/usb_report_spi.v) · [HID RTL](../src/usb_hid_device.v) · [Pinout](info.md#low-speed-usb-hid-mode) |
+| USB low-speed HID device | Uses the dedicated USB mode. The SPI front end exposes report staging and commit at `0x40` and `0x41`. | SPI controls the eight report bytes. The USB host can assign an address, select configuration, change HID idle rate, and set or clear interrupt endpoint halt within the implemented request set. | The USB serializer, timing, VID/PID, descriptors, single vendor-defined HID interface, eight-byte input-report format and 10 ms endpoint interval are compiled into RTL. A different device identity, report layout or USB class requires an RTL extension. An external transceiver provides electrical signaling. [USB SPI interface](../src/usb_report_spi.v) · [HID RTL](../src/usb_hid_device.v) · [Pinout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/blob/9c8570a357e7b246a37beb599f310e0d6d40f286/docs/info.md#low-speed-usb-hid-mode) |
 | 10 Mb/s Ethernet RMII MAC | Uses the dedicated RMII mode. SPI packet commands are `0x60` through `0x66`. | Host chooses TX header and payload bytes, including source and destination MAC fields, then commits 14–124 bytes before padding and FCS. Host can read, seek and release accepted RX frames and run higher-layer packet logic in software. | RTL fixes full duplex, ten 50 MHz clocks per dibit, padding, CRC-32, preamble, interframe gap, 64–128-byte on-wire length including FCS and excluding preamble, and one slot per direction. External PHY supplies synchronous RX_DV and needs its own link configuration. [RMII mode and commands](../experiments/ethernet_rmii/README.md#integrated-asic-mode) · [MAC RTL](../src/rmii_mac.v) |
 
 ## What the evidence supports

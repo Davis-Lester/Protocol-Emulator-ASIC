@@ -1,14 +1,23 @@
 # Programmable protocol emulator ASIC
 
-The default ASIC top enables [host storage](docs/STORE_RTL.md), FOLD
-and queued transfers (SERIAL_CAPS 0xFF). While stopped, upload up to
-16 bytes independently of the program for one-shot or cyclic playback.
-See the [release handoff](docs/HANDOFF.md) for qualification and limits.
+Load a sensor waveform generator, an NEC remote-control envelope and a
+UART-to-SPI bridge, then restore the first program with new data. One
+routed design ran all four phases in functional simulation without a
+chip reset. The host stopped the engine for each reload.
 
-This Tiny Tapeout project targets IHP CMOS5L and 8x4 tiles. The Python assembler
-and cycle model support all 16 instructions. The RTL loads 64 x 24-bit program
-memory over SPI. The example programs generate timed pulses, transmit or receive UART,
-drive an SPI peripheral, control a 7-bit I2C target, and scan a four-wire JTAG TAP. See [the architecture](docs/ARCHITECTURE.md).
+**[Demonstrations and measured results](docs/COMPETITION.md)**
+| [Pinout and loader](docs/info.md) | [FPGA validation](docs/KV260_F5.md)
+
+The Tiny Tapeout ASIC targets IHP CMOS5L, 8x4 tiles and 50 MHz. It has
+64 x 24-bit instruction memory, [16 bytes of host storage](docs/STORE_RTL.md),
+FOLD and queued transfers (SERIAL_CAPS flags FF). See the
+[base architecture](docs/ARCHITECTURE.md) for the original instruction set.
+The older 20 MHz examples below use clock-specific timing constants.
+
+Try the [retry demo](docs/TRANSACTION_GATE.md) with
+`python -m experiments.transactions.demo --export` or run the
+[invented wire protocols](docs/INVENTED_PROTOCOLS.md) with
+`python -m experiments.invented.run --model`. Both use software only.
 
 ## Reprogramming one instance
 
@@ -19,10 +28,13 @@ uses the original 64-word program with new data. The routed netlist
 reproduced the RTL trace. [KV260 job 2443](docs/KV260_SWAP.md#job-2443-review)
 checked the sequence on a single FPGA bitstream with internal peers.
 
-Run `python scripts/workflow.py test-model` for the software checks.
+Run `python -m docs.verify_entry` to verify the hardware inputs, assemble
+the four loads and check the host vectors. Run `python scripts/workflow.py test-model` for the software checks.
 The [CRC-16 SENT regression](docs/KV260_FULL_CRC.md) and switching demo
 include separate local Questa instructions for RTL and functional gate
-replay. Both use the archived storage netlist from run 51892101097.
+replay. Both use the netlist from [candidate 51892101097](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097).
+The [main GDS run 51979229600](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600)
+at 38cb31e produced the same routed Verilog and OASIS.
 The earlier [45/47-word comparison](docs/REPROGRAM_REGRESSION.md)
 isolates two UART/SPI policies on the same input. USB and Ethernet
 remain historical references at e907eeb.
@@ -328,8 +340,8 @@ These files describe the Python model.
 1. Run `python scripts/workflow.py check` and `python scripts/workflow.py doctor`.
 2. The official Tiny Tapeout template is already imported; its exact commit is recorded in `config/template-lock.json`. Do not rerun the importer over existing files.
 3. Read `test/README.md` and `info.yaml` for RTL simulation and the engine source list.
-4. The template adder reference is at commit `c9e002c`. Its physical results and the outstanding separate RTL simulation record are listed in the handoff.
-5. Follow [the environment setup](docs/SETUP.md), [milestones](docs/PLAN.md), and [handoff](docs/HANDOFF.md).
+4. The template adder at c9e002c is historical. The main storage layout is from run 51979229600.
+5. See the [environment setup](docs/SETUP.md) for tool requirements.
 
 The official Tiny Tapeout flow is authoritative for submission. Cadence provides custom-block design and characterization; Questa provides additional verification; Vivado is optional FPGA validation. No Cadence-only tapeout flow is substituted for Tiny Tapeout.
 
@@ -338,7 +350,7 @@ The official Tiny Tapeout flow is authoritative for submission. Cadence provides
 ```text
 python scripts/workflow.py check
 python scripts/workflow.py doctor
-python scripts/workflow.py bootstrap-template
+python scripts/check_fold_inputs.py --storage
 python scripts/workflow.py test-model
 python scripts/workflow.py demo
 ```
@@ -362,9 +374,8 @@ python scripts/workflow.py demo
 
 Keep PDKs, credentials and proprietary assets out of Git. Follow the template's license for imported materials; choose and document a compatible license for original project work before public submission.
 
-## Opt-in packet RTL experiment
+## Earlier packet experiment
 
-The isolated [35-word packet implementation](docs/PACKET_RTL.md) adds byte
-XOR/compare and recoverable timed receive. The standalone core defaults ENABLE_PACKET_OPS to zero; this physical-test
-branch enables it in the Tiny Tapeout top. See [the physical candidate](docs/PACKET_PHYSICAL.md);
-its behavioral verification is separate from prior physical checkpoints.
+The [35-word implementation](docs/PACKET_RTL.md) documents the original
+XOR/compare and timed receive extension. Its [physical study](docs/PACKET_PHYSICAL.md)
+predates the integrated storage design.
