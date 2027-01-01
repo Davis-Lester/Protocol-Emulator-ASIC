@@ -59,5 +59,5 @@ code as the Linux driver. In a separate simulation the last expected
 capability bit is deliberately wrong. Require rejection at clock 774.
 No such injection is compiled into the AArch64 transport.
 
-[Job 2444](../../docs/KV260_F5.md) passed attended validation and
+[Job 2444](../../docs/evidence/KV260_F5.md) passed attended validation and
 artifact verification. Timing results apply to that build only.

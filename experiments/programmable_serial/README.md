@@ -1,5 +1,7 @@
 # Programmable serial engine experiment
 
+> Historical experiment. See the [current engine](../../docs/guides/engine.md) and [50 MHz instruction set](../../docs/ARCHITECTURE.md) for the implemented design.
+
 The same Python engine interprets packed SPI, JTAG and SWD programs. Programs choose the clock and data pins, bit order, clock phase and polarity, number of bits, pin direction, and what happens after receiving data. The new branch lets a program act on input without a round trip to the host. The experiment uses the production v1 model for all existing instructions and host FIFO operations.
 
 ## Results

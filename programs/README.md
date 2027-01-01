@@ -1,24 +1,15 @@
-# Protocol programs
+# Choose a program
 
-## First runnable program: pulse.asm
+[First pulse](../docs/info.md) · [Assembler](../tools/README.md) · [Pin assignments](../docs/guides/examples.md)
 
-Run `python scripts/workflow.py demo` from the repository root. It creates
-`runs/pulse.hex`, `runs/pulse.csv`, and `runs/pulse.vcd`. Generated artifacts
-remain ignored by Git. Inspect the CSV as text or open the VCD in a waveform
-viewer if one is installed.
-
-| Event | Rising edge | Time at 20 MHz |
+| Goal | Source | What changes |
 | --- | --- | --- |
-| Set idle output value low, still released | 1 | 50 ns |
-| Enable P0 low | 2 | 100 ns |
-| Drive P0 high | 3 | 150 ns |
-| Drive P0 low | 23 | 1150 ns |
-| HALT and release all pins | 28 | 1400 ns |
+| See an edge | [Pulse](pulse.asm) | Seven words give 20 clocks high. |
+| Send or receive UART | [Transmit from a FIFO](uart_fifo_tx.asm) · [Receive](uart_rx.asm) | The program samples or drives one bit at a time. Check the example clock before using its delays. |
+| Talk to a peripheral | [SPI mode 0](spi_mode0.asm) · [I²C template](i2c.asm.in) · [PS/2](ps2_rx.asm) · [JTAG](jtag.asm) | Each image defines its own wiring. Files ending in `.in` need the corresponding host helper. |
+| Reply to a checked packet | [45 words](crc16_reply_only.asm) · [47 words](crc16_forward_spi.asm) | The second program also forwards the validated byte over SPI. |
+| Keep SPI moving | [56 words](crc16_forward_drain.asm) | Read completed transfers while forwarding 1–16-byte payloads. |
+| Suppress an immediate retry | [64 words](crc16_transaction.asm) | Retain the last transaction within a running session. See the [sender rules](../docs/evidence/TRANSACTIONS.md). |
+| Change pulse lengths with data | [SENT](../experiments/full_crc/sent.asm) · [NEC](../experiments/minimal_delay/nec.asm) | Use the [FOLD encoder](../docs/ARCHITECTURE.md#vary-a-pulse-with-data). |
 
-The high pulse is 20 cycles, or 1000 ns at an assumed 20 MHz. `DELAY 19` occupies
-19 edges; the following OUT adds one more cycle between the two output writes.
-The shared pin test compares this pulse program against the Python model.
-
-The [project README](../README.md) gives the wiring and host sequences for
-the UART, SPI and I2C programs. For I2C, `python -m tools.i2c --help` describes
-how to assemble the timing and direction templates and generate a transaction.
+The CRC programs use ISA 2. Loading the words alone leaves the engine stopped. [Configure the required peripherals](../docs/guides/host.md) before starting.

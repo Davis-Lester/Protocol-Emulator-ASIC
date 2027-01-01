@@ -1,5 +1,7 @@
 # Standalone low-speed USB device RTL
 
+> Historical experiment. See the [current engine](../../docs/guides/engine.md) and [50 MHz instruction set](../../docs/ARCHITECTURE.md) for the implemented design.
+
 The prototype runs at 24 MHz and handles the digital side of direct-link
 1.5 Mb/s USB with an external transceiver. The receiver checks SYNC, PID
 complements, stuffing, EOP, and CRC5 or CRC16. The transmitter streams DATA

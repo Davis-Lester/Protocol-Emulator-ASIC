@@ -4,7 +4,7 @@
 
 A sensor sends a valid packet over UART. The chip replies. Now suppose a second device needs the same reading over SPI. What has to change?
 
-In the [same-instance RTL experiment](../REPROGRAM_REGRESSION.md), **two extra instructions** turned a UART responder into a bridge. The host loaded the new program into the same running simulation, restored the serial settings and sent the same packets again. The chip stayed selected and the clock kept running.
+In the [same-instance RTL experiment](../evidence/REPROGRAM_REGRESSION.md), **two extra instructions** turned a UART responder into a bridge. The host loaded the new program into the same running simulation, restored the serial settings and sent the same packets again. The chip stayed selected and the clock kept running.
 
 | Program | Bad checksum | Valid packet carrying `FB` |
 | --- | --- | --- |
@@ -50,7 +50,7 @@ The key question for a new protocol is whether the program can service each wire
 | 64 instruction words | The 47-word bridge hands bit timing to hardware, leaving 17 words free. | The retry-aware program uses all 64. Another rule would require shorter code or more work on the host. |
 | 16 bytes of shared storage | The bridge buffers the payload while computing the CRC. It waits for a valid checksum before forwarding. | A larger payload needs chunking or a different buffering strategy if no output is allowed before validation. |
 | 20 ns per clock at 50 MHz | The UART and SPI units count clocks independently. All eight SPI samples fit inside the tested UART reply. | Direct pin control still has to budget time for branches, reads and writes. |
-| One active program | The host waits for a quiet interval, stops the engine and replaces the program without resetting the chip. | In the [45-to-47-word test](../REPROGRAM_REGRESSION.md), the pause from STOP to the next input was 1.1604 ms. A sender that cannot pause could lose data. |
+| One active program | The host waits for a quiet interval, stops the engine and replaces the program without resetting the chip. | In the [45-to-47-word test](../evidence/REPROGRAM_REGRESSION.md), the pause from STOP to the next input was 1.1604 ms. A sender that cannot pause could lose data. |
 
 ## When a queue fills
 
@@ -81,17 +81,17 @@ JMP reply
 
 If a result is ready, `collect_tx` runs `XFER_POP` before returning to `next_tx`. The order matters because the pop writes the receive register. The program discards that loopback result **before** loading the next payload byte into the same register. A program that needs the peripheral’s response would have to save or process it first.
 
-The forwarder also wakes for completions while waiting for a new UART packet. That lets it collect the last SPI results even when the sender goes silent. In the [16-byte test](../TRANSACTION_GATE.md), all 16 bytes reached SPI with only eight completion slots.
+The forwarder also wakes for completions while waiting for a new UART packet. That lets it collect the last SPI results even when the sender goes silent. In the [16-byte test](../evidence/TRANSACTION_GATE.md), all 16 bytes reached SPI with only eight completion slots.
 
 ### How much traffic can it absorb?
 
 The host has four bytes of buffering in each direction. The autonomous transmitter has a separate 32-byte queue. Those buffers absorb bursts. If incoming work consistently arrives faster than the output can carry it, the sender must slow down or risk losing data.
 
-The [transaction example](../TRANSACTIONS.md) uses stop-and-wait. The sender waits for an acknowledgment before sending the next request. That bounds the outstanding work to one request, at the cost of an acknowledgment delay on every exchange.
+The [transaction example](../evidence/TRANSACTIONS.md) uses stop-and-wait. The sender waits for an acknowledgment before sending the next request. That bounds the outstanding work to one request, at the cost of an acknowledgment delay on every exchange.
 
 ## What happens after a lost reply?
 
-If the sender repeats a 16-byte write, the forwarder sends another 16 bytes to the peripheral. The [64-word program](../TRANSACTION_GATE.md) recognizes an immediate retry and sends the acknowledgment again without repeating the SPI write. That protection depends on an ordered session with one outstanding request. A restart can erase the history of a successful write.
+If the sender repeats a 16-byte write, the forwarder sends another 16 bytes to the peripheral. The [64-word program](../evidence/TRANSACTION_GATE.md) recognizes an immediate retry and sends the acknowledgment again without repeating the SPI write. That protection depends on an ordered session with one outstanding request. A restart can erase the history of a successful write.
 
 ## Load a new behavior
 
@@ -107,14 +107,14 @@ The [switching test](../../experiments/protocol_swap/replay.py) also configures 
 
 The instruction memory holds the rules. A separate 16-byte store holds data. In the SENT demonstration, a list contains 24-bit sensor readings and a CRC-16. The same program can play different lists.
 
-The host writes the list while stopped, commits it and starts playback. The program verifies the uploaded list before it drives the pin. It then calculates a smaller CRC-4 for each outgoing sensor frame. These checks protect two different transfers. The [storage specification](../STORE_RTL.md) describes the block commands and cyclic playback. The [corruption test](../KV260_FULL_CRC.md) shows what happens when either upload check fails.
+The host writes the list while stopped, commits it and starts playback. The program verifies the uploaded list before it drives the pin. It then calculates a smaller CRC-4 for each outgoing sensor frame. These checks protect two different transfers. The [storage specification](host.md#replace-data-without-changing-instructions) describes the block commands and cyclic playback. The [corruption test](../evidence/KV260_FULL_CRC.md) shows what happens when either upload check fails.
 
 ## Read the implementation
 
 - [Host command decoder](../../src/protocol_core.v) and [SPI transport](../../src/protocol_spi.v)
 - [Instruction execution](../../src/protocol_core.v), [ASIC top](../../src/protocol_emulator.v) and [assembly syntax](../../tools/README.md)
 - [Timed receive](../../src/timed_rx.v), [autonomous transmit](../../src/autonomous_tx.v) and [queued transfers](../../src/queued_transfer.v)
-- [Original instruction contract](../ARCHITECTURE.md) and [later extensions](../README.md#instruction-reference)
+- [50 MHz instruction set](../ARCHITECTURE.md) and [SPI command reference](host.md)
 
 ## Change the pulse
 

@@ -1,11 +1,13 @@
 # Reference model
 
-`engine.py` executes all 16 instructions in `docs/ARCHITECTURE.md`, one system
+`engine.py` executes the 16 base instructions from the [current instruction set](../docs/ARCHITECTURE.md), one system
 clock edge at a time, with staged program loading, four-byte TX/RX FIFOs,
 two-stage protocol input synchronization, open-drain pin adaptation and sticky
 faults. Its decoder is separate from the assembler's encoder tables.
 
-Run from the repo root with Python 3.10+ (no third-party packages):
+For programs that use peripherals, storage or FOLD, use the [dedicated model examples](../docs/SETUP.md#try-a-larger-example). The base CLI alone does not configure those peripherals.
+
+Run from the repository root with Python 3.12.
 
 ```text
 python scripts/workflow.py demo
@@ -15,7 +17,7 @@ python scripts/workflow.py test-model
 Or run an existing hex image:
 
 ```text
-python -m model.engine runs/pulse.hex --trace runs/pulse.csv --vcd runs/pulse.vcd
+python -m model.engine runs/pulse.hex --clock-hz 50000000 --trace runs/pulse-50.csv --vcd runs/pulse-50.vcd
 ```
 
 CSV records post-edge state and time at an assumed 20 MHz by default. VCD uses
@@ -23,7 +25,7 @@ CSV records post-edge state and time at an assumed 20 MHz by default. VCD uses
 with released outputs at time zero. No clock waveform is included. Use
 `--clock-hz` to change time scaling; VCD needs an integer nanosecond period.
 An integer PC sentinel can reach 64 to expose an illegal fall-through without
-wrapping; this is diagnostic model state, not a proposed 7-bit hardware PC.
+wrapping; this is diagnostic model state, useful for debugging a fall-through.
 
 CLI exit codes: 0 = halted without fault, 1 = engine fault, 2 = invalid arguments,
 bad image/I/O, or cycle budget exhausted while still running. `--max-cycles`
@@ -36,7 +38,7 @@ Create `Engine()`, call `load_program(words)` or the staged
 `tick(pins=...)` accepts external input values; the execution logic reads the
 pre-edge second synchronizer stage. A level first sampled on edge 1 can affect
 execution on edge 3. The input argument is not a resolved electrical bus: tests
-or an eventual co-simulation harness must model external pull-ups/loopback.
+or a co-simulation harness must model external pull-ups/loopback.
 
 Host calls are atomic engine-boundary operations, not wire-level SPI transactions.
 For same-edge FIFO traffic, `tick(tx_write=byte, rx_read=True)` services the host
@@ -49,8 +51,7 @@ without clearing memory storage or the simulation cycle counter. Reset is alread
 conditioned at this boundary: reset-release synchronization, host SCK/MOSI/CS
 sampling, physical metastability, board timing, and wire-level host parsing are
 not implemented. Deselecting via `tick(ena=False)` invalidates state and blocks
-further work until reset and program reload. Use a future RTL harness to verify
-the actual wrapper reset/CDC behavior.
+further work until reset and program reload. See the [pin bench](../test/README.md) for wrapper tests.
 
 Fault diagnostics are `Fault.NONE=0`, `ILLEGAL_INSTRUCTION=1`, `PC_RANGE=2`,
 `WAIT_TIMEOUT=3`, `TX_TIMEOUT=4`, `RX_TIMEOUT=5`, `LOOP_UNDERFLOW=6`, and

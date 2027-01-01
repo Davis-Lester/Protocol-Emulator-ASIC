@@ -25,7 +25,7 @@ The same circuit behaves differently with manufacturing variation, voltage and t
 | Typical | 1.20 V | 25 °C | +8.872 ns | +0.374 ns |
 | Fast | 1.32 V | −40 °C | +12.061 ns | **+0.169 ns** |
 
-The slow corner set the setup limit. The fast corner set the hold limit. Total negative slack was zero for both checks. These are extracted static timing results at 50 MHz. Functional gate tests checked behavior without delay annotation. [FPGA measurements](../KV260_F5.md) cover a separate implementation.
+The slow corner set the setup limit. The fast corner set the hold limit. Total negative slack was zero for both checks. These are extracted static timing results at 50 MHz. Functional gate tests checked behavior without delay annotation. [FPGA measurements](../evidence/KV260_F5.md) cover a separate implementation.
 
 [Area budget](#why-stop-at-43-percent-utilization) · [Where the program lives](#where-the-program-lives) · [USB and Ethernet](#why-usb-and-ethernet-came-out) · [Timing repair](#how-a-passing-path-missed-its-deadline) · [Final critical path](#the-final-critical-path)
 
@@ -33,7 +33,7 @@ The slow corner set the setup limit. The fast corner set the hold limit. Total n
 
 The final design uses **521,885 µm² of standard cells**, or **43.196% of the core area**. The 8 × 4 tile allocation fixes the outer boundary. Inside that boundary, the placement tools can spread cells apart to give wiring and timing buffers room. The remaining percentage does not translate directly into space for another block.
 
-The design already meets the goals for this version. A host can replace a program, change its data independently and run two serial interfaces at once. The [three protocols written after layout](../INVENTED_PROTOCOLS.md) are the strongest test of that decision. They ran on the existing routed design without adding a single cell.
+The design already meets the goals for this version. A host can replace a program, change its data independently and run two serial interfaces at once. The [three protocols written after layout](../evidence/INVENTED_PROTOCOLS.md) are the strongest test of that decision. They ran on the existing routed design without adding a single cell.
 
 Adding another dedicated interface would bring new routing, timing and verification work. I would revisit that tradeoff if a required protocol could not fit the instruction memory or meet a wire deadline with the current engine. For the demonstrated workloads, there is no reason to add logic just to raise utilization.
 
@@ -72,7 +72,7 @@ How much room did those blocks take, and would removing them shorten the critica
 
 Removing those modes freed **474,375 µm², or 52.8% of the original cell area**. The tile allocation stayed the same. That left room for features that multiple programs could use, including queued SPI transfers, data-dependent timing and host-loaded storage. The tradeoff is real. Programs on the current chip cannot select the old dedicated USB or Ethernet engines. Their [USB](../../src/usb_hid_device.v) and [Ethernet](../../src/rmii_mac.v) implementations remain in the repository as references.
 
-The timing gain was much smaller. Slow-corner setup improved by **0.271 ns**. The longest path still started at the program counter and passed through instruction control logic. The [matched physical comparison](../ENGINE_ONLY_GDS_REVIEW.md#routed-comparison) explains why the next round of work focused on how signals travel across the engine.
+The timing gain was much smaller. Slow-corner setup improved by **0.271 ns**. The longest path still started at the program counter and passed through instruction control logic. The [matched physical comparison](../legacy/ENGINE_ONLY_GDS_REVIEW.md#routed-comparison) explains why the next round of work focused on how signals travel across the engine.
 
 ## How a passing path missed its deadline
 
@@ -94,11 +94,11 @@ The electrical checks provided another clue. On one connection, the driver and l
 
 The repair target guides optimization. The actual clock period stayed at **20 ns**. The change preserved the RTL, cycle behavior, reset, pins and footprint. The subsequent [FOLD main build](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51866173312) passed with **+2.090 ns setup and +0.161 ns hold**. Those are the worst margins across that build, which can come from different paths than the original failure.
 
-[Timing investigation](../FOLD_TIMING.md) · [Physical configuration](../../src/config.json)
+[Timing investigation](../legacy/FOLD_TIMING.md) · [Physical configuration](../../src/config.json)
 
 ## The final critical path
 
-The final design added a way to change sensor data without reloading the program. A host command carries four bytes, but the [storage writer](../STORE_RTL.md) writes one byte per system clock. It writes the first byte when the command is accepted and the remaining three over the next three clocks. The host SPI interface allows at least eight clocks per half-period, so those writes fit inside the existing transaction without an extra busy poll.
+The final design added a way to change sensor data without reloading the program. A host command carries four bytes, but the [storage writer](../legacy/STORE_RTL.md) writes one byte per system clock. It writes the first byte when the command is accepted and the remaining three over the next three clocks. The host SPI interface allows at least eight clocks per half-period, so those writes fit inside the existing transaction without an extra busy poll.
 
 In the final storage build, the most timing-sensitive setup path ran from the engine’s running flag to **bit 4 of storage byte 13**. The control signal must reach the logic that decides what this bit will store on the next clock.
 

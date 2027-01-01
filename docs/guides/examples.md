@@ -21,12 +21,10 @@ use the [host interface](../info.md) for loading and status.
 Most examples here assume 20 MHz. The current ASIC target is 50 MHz.
 Check the clock used by each example before connecting a device. A
 20-clock delay takes 1 microsecond at 20 MHz and 400 ns at 50 MHz.
-Commands below run from the repository root.
-
-From the repository root on Windows:
+Run from the repository root with Questa on PATH. If necessary, pass `--bin` followed by the directory containing its executables.
 
 ```powershell
-python scripts/questa_engine.py --bin "C:\intelFPGA\23.1std\questa_fse\win64"
+python scripts/questa_engine.py
 ```
 
 The runner assembles `programs/pulse.asm`, drives the physical SPI loading pins

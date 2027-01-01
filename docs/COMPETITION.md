@@ -20,7 +20,7 @@ between phases. The result is digital evidence for post-fabrication
 programmability. No fabricated device or external peripheral is claimed.
 
 A second FPGA demonstration changed the wire rules themselves.
-[Job 2444](KV260_F5.md) loaded three programs designed after layout
+[Job 2444](evidence/KV260_F5.md) loaded three programs designed after layout
 on one selected instance without another reset. Kite encoded four pulse
 widths, Rill answered timed challenges and Tern reversed two shared data
 lanes for selected tokens. A separate program swap changed how a repeated
@@ -29,8 +29,8 @@ request affected the peripheral. These tests used internal digital peers.
 ## Test a new behavior
 
 Read the [wire contracts](../experiments/invented/SPEC.md) before
-running the [invented protocols](INVENTED_PROTOCOLS.md). Compare the
-[retry policies](TRANSACTION_GATE.md) with the same request stream.
+running the [invented protocols](evidence/INVENTED_PROTOCOLS.md). Compare the
+[retry policies](evidence/TRANSACTION_GATE.md) with the same request stream.
 From the repository root, run these offline with Python 3.12.
 
 ```sh
@@ -41,7 +41,7 @@ python -m experiments.transactions.demo --export
 Expect 7,205 changes with eight detected mutations. A retry forwards
 another 16 bytes under the 56-word policy. The 64-word policy suppresses
 the adjacent duplicate within an ordered session. Restart can repeat a
-write. The [instruction study](PROGRAM_COMBINATIONS.md) compared 64
+write. The [instruction study](evidence/PROGRAM_COMBINATIONS.md) compared 64
 generated programs in RTL and 24 of them on functional gates.
 
 ## Follow the pins
@@ -64,10 +64,10 @@ this loader. STOP aborts work. Drain transfers first. See the
   mode 0 SPI at 1,280 clocks per half-cycle (19.53125 kHz). All eight
   SPI rising edges overlap the UART reply. These are tested settings.
   The bridge case covers one payload byte and digital loopback.
-- The [45/47-word policy test](REPROGRAM_REGRESSION.md) holds the input
+- The [45/47-word policy test](evidence/REPROGRAM_REGRESSION.md) holds the input
   constant. Both programs reply on UART. Only the 47-word image also
   forwards the validated byte on SPI. This is a separate RTL test.
-- The [64-word SENT program](KV260_FULL_CRC.md) checks a zero-seeded
+- The [64-word SENT program](evidence/KV260_FULL_CRC.md) checks a zero-seeded
   CRC-16/XMODEM residue on the uploaded list before driving P0, then
   generates SENT CRC4. The host checks list shape and packs one to four
   samples, duplicating a singleton. Across five functional gate suites
@@ -108,7 +108,7 @@ and rejects six mutations per trace. For either original submission, append --ar
 path to check the ZIP, embedded commit and run, physical inputs and
 routed Verilog. The original gate runner specifically requires the
 candidate ZIP from 51892101097. The traces are recorded evidence. For fresh simulations
-follow the [Questa replay](PROTOCOL_SWAP.md) with the original archive
+follow the [Questa replay](evidence/PROTOCOL_SWAP.md) with the original archive
 and matching functional CMOS5L models. No SDF was applied. Timing comes
 from the original routed static timing analysis.
 
@@ -118,9 +118,9 @@ from the original routed static timing analysis.
 | --- | --- |
 | [Candidate used for gate replay 51892101097](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097) | 142a12e05a88319ba3536bac69b55c3e46dbbf98, attempt 1, artifact 17893989347. IHP CMOS5L, 8x4, 20 ns, setup +2.321 ns, hold +0.169 ns, utilization 43.196%, 25 GL shards and 10 prechecks passed. |
 | [Storage main GDS 51979229600](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) | 38cb31e6b459d493d30bfd337c1a469901118155, attempt 1. Same 11 physical inputs and reported margins. All 25 functional shards and 10 prechecks passed on this run too. |
-| [Later program replay](PROTOCOL_SWAP.md#functional-gate-level-replay) | Software and verification head cd0ee558502e92863050afbb81aa2e70c6501ccb carries the tests with identical guarded physical inputs. Its evidence reuses the routed design. One RTL and one gate simulation each ran 3,980,576 clocks. Both produced the same 240 records including 225 driven-pin changes. Gate warnings concern unused outputs of 16 clock loads. |
-| [FPGA job 2443](KV260_SWAP.md#job-2443-review) | One bitstream at 20.003 MHz, 14,304 samples and 228 events, four comparator mutations caught. Internal peers ran at scaled wall-clock rates. This is separate from ASIC timing. |
-| [FPGA job 2444](KV260_F5.md) | F5 at 20.005 MHz. 28 batches matched 53,168 expected changes. The three invented protocols and 56/64/56 retry policy used separate no-reset sequences. The fixture reset between batches. |
+| [Later program replay](evidence/PROTOCOL_SWAP.md#functional-gate-level-replay) | Software and verification head cd0ee558502e92863050afbb81aa2e70c6501ccb carries the tests with identical guarded physical inputs. Its evidence reuses the routed design. One RTL and one gate simulation each ran 3,980,576 clocks. Both produced the same 240 records including 225 driven-pin changes. Gate warnings concern unused outputs of 16 clock loads. |
+| [FPGA job 2443](evidence/KV260_SWAP.md#job-2443-review) | One bitstream at 20.003 MHz, 14,304 samples and 228 events, four comparator mutations caught. Internal peers ran at scaled wall-clock rates. This is separate from ASIC timing. |
+| [FPGA job 2444](evidence/KV260_F5.md) | F5 at 20.005 MHz. 28 batches matched 53,168 expected changes. The three invented protocols and 56/64/56 retry policy used separate no-reset sequences. The fixture reset between batches. |
 
 Both attempt-1 archives contain byte-identical routed Verilog, OASIS
 and LEF. Raw ZIP and GDS bytes differ. The GDS streams match after
@@ -145,12 +145,12 @@ The [I2C baseline](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/action
 at 94f9c75 and [PS/2 Echo](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/46066892579)
 at 759216b used byte-identical routed Verilog and OASIS. The 60-word
 Echo program added keyboard behavior on the [frozen engine](../config/frozen-engine.json)
-at a44dfb0. The [gate-level results](HANDOFF.md#ps2-echo-gate-level-and-physical-review)
+at a44dfb0. The [gate-level results](legacy/README.md#the-first-layout-reuse-test)
 cover parity, acknowledgements, timeouts and recovery. This comparison
 spans two builds at 50 ns. It establishes layout reuse independently
 of the newer 20 ns storage design. Physical keyboard testing remains open.
 
 ## Attribution
 
-Dot produced the layout renders. Codex assisted with program design,
+ChatGPT 6.3 Astra produced the layout renders. Codex assisted with program design,
 testing, evidence verification, diagrams and documentation. See the [project license](../LICENSE).

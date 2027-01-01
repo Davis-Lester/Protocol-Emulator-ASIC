@@ -1,5 +1,7 @@
 # Independent timed receive experiment
 
+> Historical experiment. See the [current engine](../../docs/guides/engine.md) and [50 MHz instruction set](../../docs/ARCHITECTURE.md) for the implemented design.
+
 The workload is 115200 baud 8N1 UART receive on P2 while the existing
 FIFO transmit program sends on P1 at a 20 MHz engine clock. The receiver
 should keep two back-to-back bytes when the host leaves both unread.

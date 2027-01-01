@@ -1,10 +1,12 @@
 # 10 Mb/s Ethernet RMII model
 
+> Historical experiment. See the [current engine](../../docs/guides/engine.md) and [50 MHz instruction set](../../docs/ARCHITECTURE.md) for the implemented design.
+
 The model represents a full-duplex MAC connected to a PHY that exposes
 synchronous RX_DV separately from CRS_DV. Each tick represents a 50 MHz
 reference clock. One dibit spans ten ticks at 10 Mb/s. TX sends the least
 significant dibit of each byte first. See the PHY timing and pin contract
-in [the architecture review](../../docs/USB_ETHERNET_REVIEW.md#ethernet-target)
+in [the architecture review](../../docs/legacy/USB_ETHERNET_REVIEW.md#ethernet-target)
 and [the TI datasheet, sections 4.4 and 6.4.2](https://www.ti.com/lit/ds/symlink/dp83848i.pdf).
 
 | Operation | Model contract |

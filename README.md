@@ -20,8 +20,8 @@ To see how far that idea goes, I wrote three entirely new wire protocols **after
 | --- | --- |
 | [GDS and physical layout](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) | The flow produced the final **GDS layout** with zero design-rule errors, zero layout-versus-schematic mismatches and zero antenna violations. |
 | [Timing after routing](docs/guides/layout.md#what-the-layout-checks-established) | **+2.321 ns setup** and **+0.169 ns hold** at a 20 ns clock period. Both checks passed at all three process corners. |
-| [Gate-level verification](docs/COMPETITION.md#evidence-by-revision) | **25/25 functional gate jobs** and **10/10 Tiny Tapeout prechecks** passed. In a separate [program stress test](docs/PROGRAM_COMBINATIONS.md), all 64 generated programs matched the model in RTL and all 24 selected for gate simulation matched there too. |
-| [FPGA demonstration](docs/KV260_SWAP.md) | One bitstream switched from SENT to NEC to UART/SPI and back to SENT **without a chip reset**. A [second FPGA test](docs/KV260_F5.md) passed **28/28 batches** and caught all 56 deliberately introduced comparison errors. |
+| [Gate-level verification](docs/COMPETITION.md#evidence-by-revision) | **25/25 functional gate jobs** and **10/10 Tiny Tapeout prechecks** passed. In a separate [program stress test](docs/evidence/PROGRAM_COMBINATIONS.md), all 64 generated programs matched the model in RTL and all 24 selected for gate simulation matched there too. |
+| [FPGA demonstration](docs/evidence/KV260_SWAP.md) | One bitstream switched from SENT to NEC to UART/SPI and back to SENT **without a chip reset**. A [second FPGA test](docs/evidence/KV260_F5.md) passed **28/28 batches** and caught all 56 deliberately introduced comparison errors. |
 
 The opening render shows the routed layout with illustrative lighting. The 50 MHz result comes from static timing analysis. The FPGA ran at about 20 MHz with internal digital peers. External electrical compatibility and fabricated silicon remain untested.
 
@@ -41,15 +41,15 @@ The chip has a dedicated SPI port for loading programs. On the eight programmabl
 
 | Protocol | Demonstrated behavior |
 | --- | --- |
-| [SENT](docs/KV260_FULL_CRC.md) | Transmit sensor readings with a CRC-4 per frame. Verify the uploaded list with CRC-16. |
-| [NEC](docs/PROTOCOL_SWAP.md) | Generate the remote-control pulse envelope. An external circuit supplies the infrared carrier. |
+| [SENT](docs/evidence/KV260_FULL_CRC.md) | Transmit sensor readings with a CRC-4 per frame. Verify the uploaded list with CRC-16. |
+| [NEC](docs/evidence/PROTOCOL_SWAP.md) | Generate the remote-control pulse envelope. An external circuit supplies the infrared carrier. |
 | [I²C](docs/guides/examples.md#talk-to-an-i2c-target) | Read and write 7-bit targets as a controller with clock stretching. Requires pull-ups. |
 | [PS/2](docs/guides/examples.md#receive-ps2-keyboard-scan-codes) | Receive keyboard scan codes and [send an Echo command](docs/guides/examples.md#send-a-ps2-keyboard-echo). |
 | [JTAG](docs/guides/examples.md#scan-a-jtag-target) and [SWD](docs/guides/examples.md#read-a-serial-wire-debug-port-id) | Scan JTAG instruction and data registers or read an SWD debug port ID with host assistance. |
-| [WS2812B](docs/STORE_RTL.md) | Generate LED data pulses from a stored byte list in RTL simulation. |
+| [WS2812B](docs/legacy/STORE_RTL.md#pin-measurements) | Generate LED data pulses from a stored byte list in RTL simulation. |
 | [Kite, Rill and Tern](#three-protocols-invented-after-layout) | Encode pulse widths, answer timed challenges and share bidirectional wires. |
 
-The [software model](docs/SEVEN_RC1.md) also demonstrated a 1-Wire power query, a LIN publisher frame and a DALI forward frame. Those three examples have model-level evidence only. The listed roles describe specific digital behaviors. They do not establish full standards compliance or electrical compatibility. [USB and Ethernet](docs/guides/layout.md#why-usb-and-ethernet-came-out) belong to an earlier design.
+The [software model](docs/legacy/SEVEN_RC1.md) also demonstrated a 1-Wire power query, a LIN publisher frame and a DALI forward frame. Those three examples have model-level evidence only. The listed roles describe specific digital behaviors. They do not establish full standards compliance or electrical compatibility. [USB and Ethernet](docs/guides/layout.md#why-usb-and-ethernet-came-out) belong to an earlier design.
 
 ## Inside the engine
 
@@ -82,7 +82,7 @@ The bridge receives a packet over UART. A bad checksum leaves both outputs quiet
 
 All eight SPI sampling edges occurred during the UART reply. The diagram shows the data flow. The [recorded waveforms](docs/images/diagrams/protocol-swap.svg) show the timing.
 
-[Switching experiment](docs/PROTOCOL_SWAP.md) · [FPGA replay](docs/KV260_SWAP.md) · [Measured delays and archive hashes](docs/COMPETITION.md)
+[Switching experiment](docs/evidence/PROTOCOL_SWAP.md) · [FPGA replay](docs/evidence/KV260_SWAP.md) · [Measured delays and archive hashes](docs/COMPETITION.md)
 
 ## Three protocols invented after layout
 
@@ -96,7 +96,7 @@ Could the chip handle rules it was never specifically designed for? I created 3 
 
 ![Kite sends 1B hexadecimal using four progressively wider pulses, a delimiter and four check symbols](docs/images/diagrams/kite.svg)
 
-The checker tests the three programs and rejects eight intentionally damaged cases. The [wire rules](experiments/invented/SPEC.md) and [results](docs/INVENTED_PROTOCOLS.md) explain exactly what was tested.
+The checker tests the three programs and rejects eight intentionally damaged cases. The [wire rules](experiments/invented/SPEC.md) and [results](docs/evidence/INVENTED_PROTOCOLS.md) explain exactly what was tested.
 
 ## Physical design
 
@@ -136,8 +136,8 @@ python -m experiments.transactions.demo
 
 - **Protocol switching** assembles the four program loads and checks all 267 host commands.
 - **The invented-protocol test** checks Kite, Rill and Tern against their wire rules. Expect 7,205 pin and state changes and eight rejected test mutations.
-- **The lost-reply demo** shows what happens when a sender repeats a write. The 56-word program forwards another 16 bytes. The 64-word program recognizes the immediate retry and replies without repeating the write. Restarting the engine clears that history. [See the retry experiment.](docs/TRANSACTION_GATE.md)
+- **The lost-reply demo** shows what happens when a sender repeats a write. The 56-word program forwards another 16 bytes. The 64-word program recognizes the immediate retry and replies without repeating the write. Restarting the engine clears that history. [See the retry experiment.](docs/evidence/TRANSACTION_GATE.md)
 
-[First assembly example](docs/guides/engine.md#change-the-pulse) · [Assembler reference](tools/README.md) · [Wiring examples](docs/guides/examples.md)
+[First assembly example](docs/guides/engine.md#change-the-pulse) · [50 MHz instruction set](docs/ARCHITECTURE.md) · [Host SPI commands](docs/guides/host.md) · [Assembler](tools/README.md) · [Wiring examples](docs/guides/examples.md)
 
 [Documentation map](docs/README.md) · [Reproduce the results](docs/COMPETITION.md) · [Test suite](verification/README.md) · [License](LICENSE)

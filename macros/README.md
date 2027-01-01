@@ -1,3 +1,3 @@
-# Custom macros
+# Physical implementation
 
-One directory per portable macro. Document exact process revision, cell/pin and power contract, RTL simulation model, physical abstract, GDS, timing model and required DRC/LVS/PEX evidence. Establish a tiny integration test first. Keep live Cadence libraries in ignored cadence-work/ and licensed PDK data outside version control.
+The [current layout](../docs/guides/layout.md) uses the IHP CMOS5L standard-cell library. The instruction store and byte buffer are implemented in logic. No separate custom memory macro is required. See the [flow configuration](../src/config.json) for the active physical inputs.

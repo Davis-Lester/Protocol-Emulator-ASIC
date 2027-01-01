@@ -1,5 +1,9 @@
 # Protocol engine simulation
 
+[Current verification results](../docs/COMPETITION.md) · [Program tests](../docs/evidence/README.md)
+
+The original pin fixtures use a 20 MHz time scale. The [protocol swap](../docs/evidence/PROTOCOL_SWAP.md) uses 20 ns clocks for the 50 MHz design.
+
 The RTL and gate-level jobs use cocotb to assemble the pulse program, start the
 pin driver in `engine_checks.vh` and compare its CSV trace with the Python model.
 The driver accesses the DUT through its Tiny Tapeout pins. It also exercises
@@ -56,7 +60,7 @@ run directory and exits nonzero if compilation, simulation or comparison fails.
 
 ## How to run
 
-To run the RTL simulation:
+Run the RTL simulation from the `test/` directory.
 
 ```sh
 make -B
@@ -91,10 +95,3 @@ Using Surfer
 ```sh
 surfer tb.fst
 ```
-
-## Packet physical candidate
-
-The shared bench now runs packet_checks.vh with the exact 35-word image
-prepared by pulse_reference.py for both RTL and gate-level jobs. Capability
-07 is expected. The focused --packet-pins runner executes the same test.
-See ../docs/PACKET_PHYSICAL.md for results and physical acceptance criteria.

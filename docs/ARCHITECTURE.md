@@ -1,296 +1,181 @@
-# Version-one architecture
+# Programming the 50 MHz engine
 
-This document records the original 20 MHz profiles and loader. For the
-50 MHz storage design, use the [current pins and loading sequence](info.md),
-[storage commands](STORE_RTL.md) and [tested profiles](COMPETITION.md).
-The dedicated host SPI port is separate from program-controlled SPI.
+[Documentation](README.md) / Instruction set · [Host commands](guides/host.md) · [Pinout](info.md)
 
-Decision date: 2026-11-19. This is the initial implementation contract, not a
-claim of working hardware. The UART RX milestone implements all 16 instructions
-and the host commands described under Host loading and control.
-Memory size, clock frequency and protocol rates remain subject to synthesis,
-timing analysis and independent protocol tests. Change this document explicitly
-if those measurements require a different contract.
+A program tells eight pins **what to do and when to do it**. You can set a pin yourself, wait for a peer, or hand a stream of bytes to a hardware transmitter while the program does something else. All three approaches use the same 64 words of program memory.
 
-## Decisions and rationale
+At 50 MHz, **one clock is 20 ns**. Most instructions take one clock, including a taken branch. Delays, waits, serial transfers, CRC steps and operations waiting for data or space can take longer. The clock comes from outside the macro. A program that counts 20 clocks produces 400 ns here and 1 µs on a 20 MHz fixture.
 
-| Item | Decision | Reason |
-| --- | --- | --- |
-| Architecture | One programmable pin engine; one protocol program at a time | Keeps the first implementation small and testable |
-| Protocol logic | UART, SPI and I2C are programs, not fixed protocol peripherals | New protocols must remain possible after fabrication |
-| Implementation | Verilog, one rising-edge system clock, clock enables | Matches the imported flow and avoids generated clock domains |
-| System clock | Initially 20 MHz, 50 ns per cycle | Adequate cycle budget for the initial protocol targets |
-| Program memory | 64 words x 24 bits, reloadable while stopped | 192 bytes; masks, immediates and bounded waits fit simple instructions |
-| Memory technology | Synthesized registers and read mux for the first baseline | Establish a portable RTL baseline before custom SRAM or macros |
-| Datapath | 6-bit PC, separate 8-bit TX/RX shifters, 8-bit loop counter, 16-bit delay/timeout counter | Enough for serial byte loops without a general-purpose CPU |
-| Host access | Separate SPI target, mode 0, MSB first, initially at most 1 MHz | Loading/status never consumes the emulated protocol pins |
-| Data buffering | Separate four-byte TX and RX FIFOs | Small bursts can run without a host transfer on every bit |
-| Custom layout | Later repeated shift-register/counter macro experiment | Keep a verified standard-cell fallback |
+[Pins](#set-and-sample-pins) · [Timing and branches](#control-time-and-execution) · [Host data](#move-bytes-between-the-host-and-pins) · [Receive](#receive-a-packet) · [Storage and CRC](#count-store-and-check-bytes) · [UART](#send-a-uart-reply) · [SPI and events](#clock-a-peripheral) · [FOLD](#vary-a-pulse-with-data) · [Faults](#diagnose-a-stopped-program)
 
-These storage counts are budgets, not area estimates. Synthesize the complete
-memory/read path and engine before increasing capacity. The nominal 8x4 tile
-allocation is not proof that the design fits.
+## Read your first program
 
-## Protocol scope
+This [seven-word example](../programs/pulse.asm) starts with the pins released. Count from the first instruction after START.
 
-| Program | Initial supported behavior | Deferred behavior |
-| --- | --- | --- |
-| UART TX | 8N1, LSB first, 9600/19200/38400/57600/115200 baud | Parity, extra stop bits, hardware flow control |
-| UART RX | Separate receive program, start-bit qualification, center sampling, stop-bit check, same rates | Simultaneous TX/RX and oversampling receiver |
-| SPI controller | Modes 0-3, MSB first, 8-bit transfers, full-duplex shifting, one chip select, up to 1 MHz | SPI target, multiple chip selects, dual/quad I/O |
-| I2C controller | 7-bit addressing, reads/writes, START/STOP/repeated START, ACK/NACK, at most 100/400 kHz, bounded clock-stretch waits | I2C target, multi-controller arbitration, 10-bit addresses |
+```asm
+OUT 0x01, 0x00
+OE  0x01, 0x01
+OUT 0x01, 0x01
+DELAY 19
+OUT 0x01, 0x00
+DELAY 4
+HALT
+```
 
-UART transmit and receive are separate uses of the engine. SPI full duplex means
-sampling MISO while producing MOSI in one controller program, not two engines.
-Host SPI can operate while an engine program runs, subject to the access rules
-below. The supplied SPI images exchange one MSB-first byte per CS assertion.
-At 20 MHz they budget ten clocks for each SCK half-period, ten clocks for CS
-setup and ten clocks for CS hold. RXBIT executes two system clocks after the
-selected sample edge to read the MISO value captured on that edge by the first
-input synchronizer stage. GET_TX and PUT_RX can wait indefinitely with CS high.
-The [program and host instructions](guides/examples.md#talk-to-an-spi-peripheral)
-list the sampling edge and pin assignments for each mode.
+Clock 1 prepares a low value. Clock 2 connects the driver. P0 rises on clock 3 and falls on clock 23. The falling `OUT` accounts for one of the 20 clocks high. `HALT` releases P0 on clock 28. For 1 µs high at 50 MHz, use `DELAY 49`.
 
-The I2C controller uses P2/SCL and P3/SDA in open-drain mode and reserves
-P7 as a push-pull output with pad readback. The host supplies the address,
-data and transaction control bytes. Timed waits observe the resolved clock
-on every release. See the [I2C host example](guides/examples.md#talk-to-an-i2c-target).
+## Choose the decoder
 
-At 20 MHz a 1 MHz SPI bit has 20 system cycles. A 100 kHz I2C bit has at least
-200 cycles; a 400 kHz bit has at least 50. The assembler must budget instruction
-cycles, synchronized-input latency and protocol-specific high/low/setup/hold
-requirements, not just add a nominal half-period delay. Clock stretching and
-input synchronization can lengthen I2C periods. For UART use a rounded integer
-bit period and report its baud error; e.g. 174 cycles gives about 114943 baud
-at an actual 20 MHz clock. Programs must be assembled for the clock actually used.
+The chip starts in **ISA 1** after reset. It accepts the base instructions below. To use the whole chip, read `SERIAL_CAPS`, select **ISA 2** with `CONFIG_SERIAL` **before loading**, then assemble for the same mode. Both modes use the same clock and the same 24-bit words. The storage build reports capability flags `FF`.
 
-## Block responsibilities
+```sh
+python scripts/workflow.py demo
+python -m tools.assembler programs/crc16_forward_spi.asm --isa 2 -o runs/bridge.hex
+```
 
-The host SPI front end writes program memory and configuration, pushes TX bytes,
-reads RX bytes and reports status. The engine fetches instructions and controls
-eight output-value latches, eight output-enable latches, the shifters and counters.
-The pin adapter applies open-drain masking and reset/enable safety. All serial
-inputs, including host SCK/CS/MOSI and protocol pins, pass through two-flop
-synchronizers before use; host SCK is not an internal clock. Constrain and review
-these asynchronous inputs and synchronizers in the physical flow.
+The second image needs [peripheral setup](guides/host.md#configure-the-bridge) before START. The [SENT and NEC encoder](#vary-a-pulse-with-data) also handles FOLD.
 
-## Pin contract
+Each line encodes one word. Labels occupy no space. Put a label such as `again:` on its own line and use `JMP again` to return to it. Addresses are **word indices** from 0 to 63 within the loaded image. Falling off the end faults, even at 64 words. Use `HALT` or branch explicitly.
 
-The engine uses the host SPI and P0-P7 pin mapping below. TX_READY reports
-space in the four-byte TX FIFO while selected and out of reset. RX_VALID
-indicates at least one byte is available in the four-byte RX FIFO.
+## Set and sample pins
 
-| Tiny Tapeout pin | Engine meaning |
+In masks, bit 0 selects P0 and bit 7 selects P7. A zero mask bit leaves the corresponding pin alone. Set the output value before enabling a driver. For an open-drain pin, writing a one releases the wire to its pull-up.
+
+| Instruction | Effect |
 | --- | --- |
-| ui[0] | HOST_SCK, input |
-| ui[1] | HOST_MOSI, input |
-| ui[2] | HOST_CS_N, active-low input |
-| ui[3:7] | Unused; not engine inputs in version one |
-| uo[0] | HOST_MISO; driven zero outside host reads |
-| uo[1] | RUNNING, including instruction stalls |
-| uo[2] | Sticky FAULT |
-| uo[3] | RX_VALID: RX FIFO is not empty |
-| uo[4] | TX_READY: TX FIFO has free space |
-| uo[5:7] | Unused; drive zero |
-| uio[0] / P0 | General pin; SPI controller CS_N |
-| uio[1] / P1 | General pin; SPI MOSI or UART TX |
-| uio[2] / P2 | General pin; SPI MISO, UART RX or I2C SCL |
-| uio[3] / P3 | General pin; SPI SCK or I2C SDA |
-| uio[4:7] / P4-P7 | General programmable pins |
+| `OUT mask,value` | Update the selected output latches together. |
+| `OE mask,value` | Enable selected drivers where the value has ones and release them where it has zeros. |
+| `WAIT pin,level,n` | Check the synchronized input for up to n clocks. A match on the last check succeeds. |
+| `BRPIN pin,level,label` | Test once and jump on a match. |
+| `TXBIT pin,order` | Write one end bit of TX to the output latch, then shift TX toward that end. |
+| `RXBIT pin,order` | Shift a pin sample into RX. `MSB` shifts left into bit 0, `LSB` shifts right into bit 7. |
 
-The protocol examples share the upper bidirectional Pmod row, following Tiny
-Tapeout's recommended protocol pin positions. Only attach/enable the intended
-protocol peripheral. The host interface deliberately uses separate dedicated
-inputs/outputs. Its MISO is not tri-stated; do not tie it to another driver's MISO.
+TX and RX are separate eight-bit working registers. Use `P0` through `P7`, levels `0` or `1` and order `MSB` or `LSB`. Sampling sees the synchronized level, so a short asynchronous edge can escape detection. Leave time for turnaround before sampling a wire you just released.
 
-## Instruction and execution contract
+## Control time and execution
 
-Each word is opcode[23:20] plus operand[19:0]. The assembler zeros unused operand
-bits; the model and RTL reject nonzero reserved bits as an illegal instruction.
-P means pin index 0-7, L a logic level, A a word address 0-63, N a count and M an
-eight-bit pin mask. The operand fields below are numbered within operand[19:0].
+| Instruction | Effect |
+| --- | --- |
+| `DELAY n` | Occupy 1–65,535 clocks, up to 1.3107 ms at 50 MHz. |
+| `JMP label` | Continue at the target. |
+| `LOOP n`, `DJNZ label` | Load the single loop counter with 1–255. Decrement and jump if the result is nonzero. Decrementing zero faults. |
+| `HALT` | End execution and release pins. Drain outstanding work first if the last byte matters. |
+| `TRAP code` | Stop with a user fault code from 1 to 255. |
 
-| Opcode | Instruction | Operand fields | Effect |
-| --- | --- | --- | --- |
-| 0x0 | HALT | All zero | Stop and release all protocol pins |
-| 0x1 | OUT M,V | M[15:8], V[7:0] | Atomically replace selected output-value bits |
-| 0x2 | OE M,V | M[15:8], V[7:0] | Atomically replace selected output-enable bits |
-| 0x3 | DELAY N | N[15:0] | Occupy exactly N cycles; N=0 is illegal |
-| 0x4 | WAIT P,L,N | P[19:17], L[16], N[15:0] | Wait for synchronized pin to equal L |
-| 0x5 | JMP A | A[5:0] | Unconditional branch |
-| 0x6 | LOOP N | N[7:0] | Load loop counter; N=0 is illegal |
-| 0x7 | DJNZ A | A[5:0] | Fault if counter=0; otherwise decrement, branch if result is nonzero |
-| 0x8 | GET_TX N | N[15:0] | Wait for TX FIFO byte and pop into TX shifter |
-| 0x9 | TXBIT P,D | P[2:0], D[3] | Write current TX bit to output latch and shift TX; D=0 LSB first, D=1 MSB first |
-| 0xA | RXBIT P,D | P[2:0], D[3] | Shift synchronized sample into RX; D=0 shift right/inject bit 7, D=1 shift left/inject bit 0 |
-| 0xB | PUT_RX N | N[15:0] | Wait for RX FIFO space and push RX shifter |
-| 0xC | LOAD_TX V | V[7:0] | Load literal TX byte |
-| 0xD | BRPIN P,L,A | P[9:7], L[6], A[5:0] | Branch if synchronized pin equals L |
-| 0xE | CLEAR_RX | All zero | Clear RX shifter |
-| 0xF | TRAP V | V[7:0] | Stop, release pins and latch nonzero program fault code V |
+## Move bytes between the host and pins
 
-Nonblocking instructions retire on one rising edge with no branch delay slot.
-If OUT retires at edge k and the next instruction is OUT, the next write occurs
-at k+1. If DELAY N is between them, the next write occurs at k+N+1. TXBIT shifts
-zeros into the vacated end; it does not implicitly change OE or a clock pin.
+The four-byte host TX FIFO carries data **to** the engine. The four-byte host RX FIFO carries results **back**. For `WAIT`, `GET_TX` and `PUT_RX`, zero means wait indefinitely. A nonzero budget of up to 65,535 clocks ends in a fault if the condition never arrives.
 
-WAIT, GET_TX and PUT_RX check their condition on the first execution edge. Success
-on that edge consumes one cycle. N=0 means an unbounded wait; N>0 allows exactly N
-checks, one per edge, with success taking priority on the last permitted edge.
-Timeout stops and releases pins and sets a distinct sticky fault code. Only a
-host abort or reset can terminate an unbounded wait without satisfying it.
-Advance PC after successful retirement; fetching beyond the loaded word count
-faults rather than wrapping. A branch destination must be inside that count;
-validate a conditional destination only when the branch is taken.
+| Instruction | Effect |
+| --- | --- |
+| `LOAD_TX byte` | Put a literal in TX. |
+| `GET_TX n` | Pop a host byte into TX. During cyclic playback, read the next stored byte and wrap at the list length. |
+| `CLEAR_RX` | Zero RX and its parity accumulator. |
+| `PUT_RX n` | Copy RX into the host RX FIFO when space is available. |
 
-The host and engine service FIFOs on the system clock. For the initial model,
-arbitrate a host access before an engine access on the same edge. A full/empty
-host access returns an error without changing FIFO contents; an engine access
-waits. Model this ordering explicitly so simultaneous accesses have one result.
+## ISA 2
 
-## Host loading and control contract
+Everything above still works. The following operations use the extended decoder. The chip can run the timed receiver, autonomous transmitter and queued SPI controller alongside the instruction stream. Give each peripheral its own pins and select the engine as owner when the program services it.
 
-The ASIC is an SPI target for the host only: CPOL=0/CPHA=0, MSB first, at most
-1 MHz at a 20 MHz system clock. Keep CS high at least eight system cycles between
-transactions and each SCK high/low at least eight system cycles. Drive MOSI on
-falling edges and sample MISO on rising edges. Allow the same minimum settling
-time after CS assertion before the first rising SCK edge.
+**Pin ownership matters.** An `OUT` or `OE` mask that touches a reserved TX or SPI pin faults even if the value would stay the same. `TXBIT` also needs an unreserved output. While autonomous TX is configured, use the enqueue instructions instead of `GET_TX`. While queued SPI is configured, the blocking `SERIAL` instruction is unavailable. To return to direct control, stop the program and [disable those profiles](guides/host.md#configure-the-bridge).
 
-Use one framed request per CS assertion: command byte, payload-length byte,
-then that many payload bytes. Keep CS low and clock dummy bytes for the response:
-status byte, response-length byte and response data. The ASIC outputs zero while
-receiving a request. The falling edge after the last request bit launches the
-first response bit. Snapshot response data when accepting a complete request;
-commands commit once per complete request. Incomplete requests have no effect;
-extra clocks after the response return zero until CS rises. The numeric status
-and fault codes for the pulse engine are defined below.
+### Receive a packet
 
-| Command | Payload / response | Access rule |
-| --- | --- | --- |
-| 0x00 STATUS | No payload; return version=1, running/fault/FIFO flags, fault code, PC, TX count, RX count | Always readable |
-| 0x01 STOP | No payload; abort and release pins | Any state; does not clear fault |
-| 0x02 BEGIN_LOAD | One byte: word count 1-64; invalidate previous program and clear sequential load index | Stopped only |
-| 0x03 WRITE_WORD | Three bytes: word[23:16], word[15:8], word[7:0]; append one word | Stopped, load in progress |
-| 0x04 COMMIT_LOAD | No payload; mark valid only if exactly the declared word count was received | Stopped, load in progress |
-| 0x05 CONFIG_OD | One-byte open-drain mask | Stopped only |
-| 0x06 START | No payload; start valid program at PC=0 with cleared shifters/counters and released pins | Stopped, no fault; preserve FIFO data |
-| 0x07 WRITE_TX | One byte to enqueue | May run concurrently with engine |
-| 0x08 READ_RX | No payload; dequeue and return one byte if available | May run concurrently with engine |
-| 0x09 CLEAR | No payload; clear fault, shifters/counters, FIFO contents and output/OE latches | Stopped only; preserve committed program and OD mask |
-| 0x0A WRITE_TX_BURST | One to four bytes in FIFO order | May run concurrently with engine |
-| 0x0B READ_RX_BURST | One count byte (1–4). Return that many bytes in FIFO order | May run concurrently with engine |
+The timed receiver samples a configured serial input into a two-entry FIFO. The [bridge](../programs/crc16_forward_spi.asm) uses `RX_OR_IDLE` to wait for a header and `RX_OR` inside the frame. An idle sender can stay silent indefinitely. A sender that disappears halfway through a packet cannot hold up the parser forever.
 
-For the base commands above, the first response byte is 0
-for accepted, 1 for unsupported command, 2 for wrong payload length, 3 for
-invalid state, 4 for invalid word count, 5 for a full TX FIFO and 6 for an
-empty RX FIFO. A successful READ_RX returns one byte. Burst writes use status
-2 for lengths outside 1–4. Burst reads use status 2 for a payload length other
-than one and status 4 for a count outside 1–4. An empty read returns
-status 6 even if PUT_RX enqueues on that edge. With a full FIFO, an accepted
-read returns the oldest byte and frees its slot for a simultaneous PUT_RX. A full WRITE_TX is rejected even if GET_TX pops on that
-edge. With an empty queue, GET_TX can consume a simultaneous WRITE_TX directly.
-The next byte gives the response payload length. A successful STATUS returns six
-bytes: version (1), flags (bit 0 RUNNING, bit 1 FAULT, bit 2 RX_VALID, bit 3 TX_READY, other bits zero),
-fault code (0 clear, 1 illegal or unimplemented instruction, 2 PC out of range,
-3 WAIT timeout, 4 TX timeout, 5 RX timeout, 6 loop underflow, or the TRAP immediate),
-PC (including the diagnostic past-end value 64), TX count (0â€“4) and RX count (0-4).
-The other base commands return zero payload bytes. STATUS snapshots the state just
-before execution on the acceptance edge. START raises RUNNING on acceptance;
-instruction edge 1 is the next system clock edge. Hold reset low across at
-least one rising clock edge with ena high, then keep CS high for at least eight
-clocks after releasing reset before beginning a transaction.
+| Instruction | Effect |
+| --- | --- |
+| `GET_TIMED_RX n` | Pop into RX. Zero waits indefinitely. Timeout, framing error or overrun faults. |
+| `RX_OR label` | Pop into RX or branch on packet timeout or receiver error. |
+| `RX_OR_IDLE label` | Same error branch, with no deadline for the next byte. |
+| `RX_DISCARD` | Flush queued receive data and clear receiver errors. A recovery branch alone leaves them pending. |
+| `BRRX byte,label`, `BRPARITY bit,label` | Jump on RX equality or matching accumulated capture parity. |
+| `MOV_RX_TX`, `XOR_RX_IMM byte` | Copy RX to TX or XOR a literal into RX. |
+| `BR_TX_RX label` | Jump when TX equals RX. |
 
-Response status reports command acceptance, not engine completion. START never
-implicitly clears faults. Reject writes to program/configuration while running.
-Reject excess WRITE_WORD requests without altering memory or the load index.
-COMMIT_LOAD checks transfer completeness; it is not a checksum or an instruction
-validator. Fetch/decode validates instructions at execution. READ_RX pops once at
-complete-request acceptance; if its response is interrupted, that byte is consumed
-and cannot be recovered by retry. Use STATUS to poll before data transfers.
+### Count, store and check bytes
 
-Burst commands check the entire request against FIFO counts just before their
-acceptance edge. They then commit all requested bytes in order. A rejected burst
-has no FIFO effect. On the same edge, an engine GET_TX can consume the oldest
-new byte when TX was empty. An engine PUT_RX can use a slot freed by a burst
-read, but cannot supply bytes toward that read's requested count. RX responses
-hold a snapshot once accepted. If CS rises before the host reads all response
-bytes, the accepted read has already consumed them. A write interrupted before
-the final request bit has no effect. If acceptance is uncertain after a link
-failure, recover state before retrying.
+Keep the declared length, remaining count and read cursor separate. For example, after receiving a length of 5, `COUNT_RX` remembers 5 while five `COUNT_DEC` instructions take the remaining count to zero. `LEN_TX` can still recover the original 5.
 
-Burst commands are an optional host extension to ISA v1. STATUS keeps version
-1 and its six-byte response. Older hardware returns status 1 for these
-commands. A host can probe by sending READ_RX_BURST with count zero, which
-returns status 4 on hardware with the extension and leaves RX intact.
+| Instruction | Effect |
+| --- | --- |
+| `BR_RX_GT_CAP label` | Jump if RX exceeds 16. Check before accepting a length. |
+| `COUNT_RX` | Set length and remaining count from RX. Start a new ordinary receive buffer. Lengths over 16 fault. |
+| `BR_COUNT_ZERO label`, `COUNT_DEC` | Test remaining count or subtract one. Underflow faults. |
+| `BUF_APPEND_RX` | Append RX to the 16-byte store. A full or host-reserved store rejects the write. |
+| `BUF_REWIND`, `BR_BUF_END label` | Return to the first byte or test for the end of valid data. |
+| `BUF_READ_RX`, `LEN_TX` | Read and advance into RX, or copy the declared length to TX. |
+| `CRC_INIT 0` or `CRC_INIT 1` | Seed CRC-16 with `0000` or `FFFF` respectively. |
+| `CRC_FEED k`, `CRC_FEED_IMM byte` | XOR a byte into the high half. Select RX (0), original length (1), TX (2) or a literal. |
+| `CRC_STEP` | Process the fed byte in eight clocks, MSB first, polynomial `0x1021`. |
+| `CRC_TX 0` or `CRC_TX 1` | Copy the high or low CRC byte to TX respectively. |
+| `CALL label`, `RET` | Save one return address or return. Nested calls and unmatched returns fault. |
 
-Packed-serial commands use 0x0C and 0x0D. The independent timed receiver
-uses 0x0E through 0x10. See [the timed RX contract](TIMED_RX_INTEGRATION.md)
-for its separate FIFO, configuration and reset semantics.
+Feed and step once per byte. The chip does not automatically check a host upload. The [64-word SENT program](../experiments/full_crc/sent.asm) checks the list before driving the output and computes a different CRC-4 for each sensor frame.
+### Send a UART reply
 
-## Reset, pin safety and external hardware
+Configure the autonomous transmitter first. Its 32-byte queue lets the program return to parsing before the stop bit leaves the pin.
 
-Assert reset asynchronously and synchronize its release to clk. Mask protocol
-OE off during reset and while ena is low. Reset clears control state, OD mask,
-output/OE latches, FIFO valid/count state and the program-valid flag; memory
-contents need not be reset and must never execute before a complete load/commit.
-After selection or power loss, apply reset and reload the program. No nonvolatile
-program storage is assumed. Require reset after reselecting the design.
+| Instruction | Effect |
+| --- | --- |
+| `TX_PUT`, `TX_RX`, `TX_IMM byte` | Enqueue TX, RX or a literal. Wait if full. |
+| `TX_DRAIN` | Wait for the queue and transmitter to finish. |
 
-STOP, HALT and any fault release all protocol pins and clear output-value/OE
-latches. Programs establish safe idle values with OUT before enabling outputs
-with OE. With OD mask bit=1, the physical output value is always zero and physical
-OE is requested_OE AND NOT requested_value. Logical one releases the line;
-logical zero with OE set pulls it low. This prevents push-pull high drive in
-I2C mode. Configure OD mask=0x0C for SCL/SDA before an I2C program; UART/SPI
-examples use mask=0. Inactive protocol pins remain inputs.
+The transmit profile supplies the wait limit. Zero allows an indefinite wait. A missed nonzero deadline faults.
 
-Use external pull-ups on I2C SCL/SDA, and a pull-up on SPI CS_N if release must
-leave the peripheral deselected. UART TX should have a pull-up if idle-high is
-required while stopped/reset. Choose pull-up values and any level shifting for
-the actual board and bus loading; these are external hardware requirements.
+### Clock a peripheral
 
-## Implementation order and acceptance gates
+Choose `SERIAL` for a transfer that must finish before the next instruction. For example, `SERIAL P3,P4,P5,8,MSB,0,FIFO,CAPTURE` clocks eight bits on P3 in mode 0, sends a FIFO byte on P4 and captures P5 into RX. Set up pin directions and manage chip select yourself.
 
-### Executable software baseline
+The operands are clock, output, input, bit count (1–8), order, mode (0–3), source (`FIFO` or `LATCH`) and destination (`FIFO` or `CAPTURE`). A dash disables a data direction. Enable at least one direction and use distinct pins. The configured half-period sets the clock rate. Budget for admission and completion as well as the wire time.
 
-The assembler and cycle-level model now implement this ISA. Use
-`python scripts/workflow.py test-model` and `python scripts/workflow.py demo`.
-Model host operations are atomic calls at the engine boundary, not SPI waveforms.
-Reset input is already conditioned; wrapper reset-release synchronization and
-physical metastability are outside this model. Protocol inputs do use two
-modeled synchronizer stages: a value first sampled on edge 1 is first available
-to instruction execution on edge 3. See model/README.md for exact API boundaries.
+Choose the queue to work on another byte while SPI runs. The controller gives each byte its own chip-select interval and returns a byte even when the peripheral sends nothing useful.
 
-Sequential fall-through past the final loaded word faults on the next fetch
-edge, without wrapping the PC. HALT/TRAP retain the current PC for diagnostics.
-CLEAR cancels an in-progress load (which BEGIN_LOAD has already made invalid)
-while preserving a previously committed program if no new load has begun.
-Program TRAP code zero is illegal. These details are now explicit model contracts
-for future RTL comparison. They are not evidence of working hardware.
+| Instruction | Effect |
+| --- | --- |
+| `XFER_PUT`, `XFER_RX`, `XFER_IMM byte` | Queue TX, RX or a literal. Wait for a free slot if necessary. |
+| `XFER_POP` | Wait for a completed transfer and put its result in RX. |
+| `XFER_COUNT k` | Read into RX the pending count (0), completion count (1), free request slots (2) or active flag (3). |
+| `XFER_DRAIN` | Wait until no request is pending or active. Completed bytes remain queued. |
+| `EVENT_WAIT mask` | Wait for any selected event. |
+| `BR_EVENT mask,label` | Jump immediately if any selected event is present. |
+| `EVENT_TIMEOUT n` | Replace the initial queue deadline with 0–255 clocks. Zero disables it. |
+| `EVENT_ACK mask` | Clear latched timeout or error bits. Service the source of a persistent error too. |
 
-1. Preserve the original imported commit as a reference and obtain template
-   simulation/GDS/precheck results before implementing the engine. The metadata
-   change sets the intended 20 MHz constraint; no result is claimed here.
-2. Build the cycle model and assembler around this ISA. Prove instruction
-   encodings, exact delay/branch cycles, reset, load validity and wait timeouts.
-3. Implement host loading, minimal engine and pin safety. Load OUT/DELAY/HALT and
-   compare the observed waveform against the model, including pin release.
-4. Synthesize the complete register-memory baseline early. Measure mapped area
-   and timing; revise this contract if the 8x4 budget or 20 MHz target fails.
-5. Add UART TX, then RX, SPI modes 0-3 and I2C with independent protocol checkers,
-   error cases, FIFO starvation/overflow, clock stretching and timeout tests.
-6. Prove a small custom-macro integration separately before replacing a verified
-   engine block. USB, Ethernet, more engines and larger memories stay deferred.
+**Event masks** add together. Use 1 for a completed byte, 2 for request space, 4 for idle SPI, 8 for timeout, 16 for error and 32 for timed RX data. For example, `EVENT_WAIT 33` wakes for either incoming UART data or a completed SPI byte. Only bits 8 and 16 can be acknowledged.
 
-## Sources and provenance
+A queue timeout advances past a blocked instruction **without doing the transfer**. Test bit 8 before relying on the result. Eight unread completions can stop the next transfer from launching. Pop results while submitting work. Waiting for idle first can deadlock a long burst. See the [worked example](guides/engine.md#when-a-queue-fills).
 
-- [Competition architecture, CMOS5L and board requirements](https://tinytapeout.com/competitions/jane-street-tt-protocol-emulator/), checked 2026-11-19.
-- [Tiny Tapeout recommended protocol pinouts](https://tinytapeout.com/specs/pinouts/), checked 2026-11-19.
-- Imported template commit: 4b1204ab387b5ab94db1d57067051d8d89a2f83c.
+### Vary a pulse with data
 
-## Experimental packet extension
+`FOLD n` takes the old high bit of TX, shifts TX left with a zero entering, and shifts that bit into the low end of RX. A zero takes one clock. A one takes **1 + n** clocks. The output latch stays unchanged, so a program can stretch a pulse without reading its own pin. The extra delay ranges from 0 to 65,535.
 
-The opt-in packet extension retains the 64-word memory and existing shifters.
-It adds a 16-bit packet timeout configuration and the operations specified in
-[the packet RTL contract](PACKET_RTL.md). It is disabled by default and has
-separate behavioral verification; prior physical results do not qualify it.
+The hardware recognizes `0x940000 | n` in ISA 2. The general assembler does not parse this mnemonic. Use the encoder shared by the two examples below from the repository root.
+
+```python
+from pathlib import Path
+from experiments.minimal_delay.model import compile_image
+
+for name in ("full_crc/sent", "minimal_delay/nec"):
+    source = Path("experiments", name + ".asm").read_text(encoding="utf-8")
+    words = compile_image(source)
+    print(name, len(words))
+```
+
+Expect 64 words for SENT and 29 for NEC. The [switching test](evidence/PROTOCOL_SWAP.md) shows how to load both images and supply their data.
+
+## Diagnose a stopped program
+
+Read `STATUS` before issuing `CLEAR`. Command status describes the SPI request. The fault byte describes program execution. Both use hexadecimal codes.
+
+| Fault | Where to look |
+| --- | --- |
+| `01`, `02` | Invalid instruction, peripheral ownership or pin conflict (`01`), or address outside the loaded program (`02`). |
+| `03`, `04`, `05` | Pin wait, transmit or receive deadline expired. Check the peer and whether a FIFO needs service. |
+| `06` | Loop counter already zero at `DJNZ`. |
+| `81`, `82` | Timed receiver saw a framing error or overrun. |
+| `90`, `91` | Buffer bounds or remaining count underflow. |
+| `92`, `93` | Nested call or return without a saved address. |
+| `94`, `95` | Length above 16 or incompatible storage operation. |
+
+`TRAP` can also emit a code in this range. Inspect the instruction at the reported PC. The [decoder](../src/protocol_core.v) and [assembler](../tools/assembler.py) give the exact word fields.

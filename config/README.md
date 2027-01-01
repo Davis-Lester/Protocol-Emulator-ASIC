@@ -1,3 +1,3 @@
-# Configuration
+# Configuration records
 
-Template import writes template-lock.json with the exact upstream commit. Store machine-specific settings in ignored *.local.* files. Add explicit tool and PDK version records after validating the real environment.
+[Template lock](template-lock.json) identifies the upstream Tiny Tapeout template. [Frozen engine](frozen-engine.json) records the earlier I²C and PS/2 comparison. For the current storage design, use [the hardware guard](../scripts/check_fold_inputs.py) with `--storage` and the [build records](../docs/COMPETITION.md#evidence-by-revision).
