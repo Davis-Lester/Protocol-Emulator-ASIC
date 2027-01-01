@@ -19,6 +19,6 @@ mkdir "$stage"
 cp "$build"/{protocol_demo,protocol_demo.bin,SHA256SUMS} "$stage/"
 (cd "$stage" && sha256sum -c SHA256SUMS && cat SHA256SUMS)
 echo "Submit directory: $(basename "$stage")"
-scp -r "$stage" davislester@ece-b312-recon2.ad.ufl.edu:~/
+scp -r "$stage" ece-b312-recon2.ad.ufl.edu:~/
 printf '%s\n' "$build" > "$HOME/kv260-swap-last-build"
 echo "Build preserved at $build"

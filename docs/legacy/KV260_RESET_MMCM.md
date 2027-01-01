@@ -70,7 +70,7 @@ From that primary directory in Windows PowerShell:
 
 ```powershell
 $bundle = '.\runs\kv260-packet\kv260-packet-src.tar.gz'
-scp $bundle "${bundle}.sha256" davislester@linux.ece.ufl.edu:~/
+scp $bundle "${bundle}.sha256" <username>@linux.ece.ufl.edu:~/
 ```
 
 On ece-lnx-03, preserve the old extraction and create a fresh build:

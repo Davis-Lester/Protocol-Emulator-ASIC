@@ -2,27 +2,27 @@
   "result": "PASS mapping/STA analysis; timing criteria recorded separately",
   "source_commit": "668ad6f50415155a7ddd614cad98d0cf6afb438a",
   "source_sha256": {
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/autonomous_tx.v": "f1066a56a0448f1584cfa4aaac00ffd02c929ee6aed77a6925ee5f4a2548c8b5",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_core.v": "489ec938eab388843a56212c8dd72cd35033705ebe4f618dbc43f76fe679a47e",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_emulator.v": "a0740ae6d5ab3e4f216f56d90b29592cdf590af66381971b45b1233d5a620389",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
-    "/mnt/c/Users/Lester/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/experiments/autonomous_tx/run_mode_cost.py": "67e90b97aa57fbe2eff62849d739a8618859680e8479842ddebf443c5a9fe30b"
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/autonomous_tx.v": "f1066a56a0448f1584cfa4aaac00ffd02c929ee6aed77a6925ee5f4a2548c8b5",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_core.v": "489ec938eab388843a56212c8dd72cd35033705ebe4f618dbc43f76fe679a47e",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_emulator.v": "a0740ae6d5ab3e4f216f56d90b29592cdf590af66381971b45b1233d5a620389",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
+    "<home>/.codex/worktrees/tx-fifo-timing/protocol-emulator-asic/experiments/autonomous_tx/run_mode_cost.py": "67e90b97aa57fbe2eff62849d739a8618859680e8479842ddebf443c5a9fe30b"
   },
   "commands": [
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-V"
       ],
       "exit_status": 0,
@@ -30,7 +30,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
         "-c",
         "version"
       ],
@@ -39,7 +39,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-version"
       ],
       "exit_status": 0,
@@ -47,7 +47,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -58,7 +58,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "full.tcl"
       ],
@@ -67,7 +67,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -78,7 +78,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "engine-usb.tcl"
       ],
@@ -87,7 +87,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -98,7 +98,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "engine-rmii.tcl"
       ],
@@ -107,7 +107,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -118,7 +118,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "engine-only.tcl"
       ],

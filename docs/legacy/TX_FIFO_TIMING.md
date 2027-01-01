@@ -97,7 +97,7 @@ that alternate architecture is not implemented or physically qualified here.
 Push only the isolated candidate:
 
 ```powershell
-git -C "C:\Users\Lester\.codex\worktrees\tx-fifo-timing\protocol-emulator-asic" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/tx-fifo-timing
+git -C "<worktree>" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/tx-fifo-timing
 ```
 
 This branch enters the fresh official GDS path; the old netlist fails the

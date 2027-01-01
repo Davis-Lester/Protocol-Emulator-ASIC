@@ -117,22 +117,22 @@
           "-Iobj_tx_rtl_tb",
           "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
           "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0__Slow.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__1.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0__Slow.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__Slow.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__ConstPool_0.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__main.cpp",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__Syms.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__0__Slow.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_h87af1f43__1.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__DepSet_he3211443__0__Slow.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb___024root__Slow.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__ConstPool_0.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__main.cpp",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\obj_tx_rtl_tb\\Vtx_rtl_tb__Syms.cpp",
           "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
           "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
           "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
           "-lws2_32",
           "-o",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
         ],
         "exit_code": 0,
         "log": "tx_rtl_tb-build.log",
@@ -140,7 +140,7 @@
       },
       {
         "argv": [
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe"
         ],
         "exit_code": 0,
         "log": "model-simulate.log",
@@ -148,7 +148,7 @@
       },
       {
         "argv": [
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
           "+VECTORS=negative.txt"
         ],
         "exit_code": 3221226505,
@@ -157,8 +157,8 @@
       },
       {
         "argv": [
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
-          "+VECTORS=C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\tx-rtl\\burst-vectors.txt"
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\autonomous-tx-rtl-gs2n6v3m\\tx_rtl_tb.exe",
+          "+VECTORS=<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\tx-rtl\\burst-vectors.txt"
         ],
         "exit_code": 0,
         "log": "burst-model-simulate.log",
@@ -203,22 +203,22 @@
           "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
           "-sv",
           "+define+QUESTA_STANDALONE",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\variable_packet",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\autonomous_tx",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_core.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\autonomous_tx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\timed_rx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test\\tb.v"
+          "+incdir+<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test",
+          "+incdir+<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "+incdir+<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\experiments\\autonomous_tx",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\protocol_core.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\autonomous_tx.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\timed_rx.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\test\\tb.v"
         ],
         "log": "compile.log",
         "exit_code": 0
@@ -323,7 +323,7 @@
   },
   "workflow_lint": {
     "command": [
-      "C:/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-shards/actionlint/actionlint.exe",
+      "<home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-shards/actionlint/actionlint.exe",
       "-color",
       ".github\\workflows\\docs.yaml",
       ".github\\workflows\\fpga.yaml",
@@ -351,7 +351,7 @@
           "python",
           "-B",
           "scripts/check_gl_artifact.py",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\current"
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\current"
         ],
         "exit_status": 0,
         "expected_success": true,
@@ -363,7 +363,7 @@
           "python",
           "-B",
           "scripts/check_gl_artifact.py",
-          "C:\\Users\\Lester\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\older-disabled"
+          "<home>\\.codex\\worktrees\\autonomous-tx-gds\\protocol-emulator-asic\\runs\\artifact-guard-fixtures\\older-disabled"
         ],
         "exit_status": 1,
         "expected_success": false,

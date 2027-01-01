@@ -195,7 +195,7 @@ The next byte gives the response payload length. A successful STATUS returns six
 bytes: version (1), flags (bit 0 RUNNING, bit 1 FAULT, bit 2 RX_VALID, bit 3 TX_READY, other bits zero),
 fault code (0 clear, 1 illegal or unimplemented instruction, 2 PC out of range,
 3 WAIT timeout, 4 TX timeout, 5 RX timeout, 6 loop underflow, or the TRAP immediate),
-PC (including the diagnostic past-end value 64), TX count (0â€“4) and RX count (0-4).
+PC (including the diagnostic past-end value 64), TX count (0–4) and RX count (0–4).
 The other base commands return zero payload bytes. STATUS snapshots the state just
 before execution on the acceptance edge. START raises RUNNING on acceptance;
 instruction edge 1 is the next system clock edge. Hold reset low across at

@@ -56,14 +56,14 @@ test -s protocol_demo.bin
 sha256sum protocol_demo protocol_demo.bin > SHA256SUMS
 echo "Build passed. Transfer these files to the headnode:"
 if [[ "$profile" == usb ]]; then
-    echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo"
-    echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo.bin"
+    echo "scp '$out/protocol_demo' ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo"
+    echo "scp '$out/protocol_demo.bin' ece-b312-recon2.ad.ufl.edu:~/usb_hid_demo.bin"
 elif [[ "$profile" == rmii ]]; then
-    echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo"
-    echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo.bin"
+    echo "scp '$out/protocol_demo' ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo"
+    echo "scp '$out/protocol_demo.bin' ece-b312-recon2.ad.ufl.edu:~/ethernet_rmii_demo.bin"
 elif [[ "$profile" == packed ]]; then
-    echo "scp '$out/protocol_demo' davislester@ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo"
-    echo "scp '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo.bin"
+    echo "scp '$out/protocol_demo' ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo"
+    echo "scp '$out/protocol_demo.bin' ece-b312-recon2.ad.ufl.edu:~/packed_serial_demo.bin"
 else
-    echo "scp '$out/protocol_demo' '$out/protocol_demo.bin' davislester@ece-b312-recon2.ad.ufl.edu:~/"
+    echo "scp '$out/protocol_demo' '$out/protocol_demo.bin' ece-b312-recon2.ad.ufl.edu:~/"
 fi

@@ -1,6 +1,6 @@
 # How the design evolved
 
-[Current design](HANDOFF.md) · [Engineering history](legacy/README.md)
+[Current design](ARCHITECTURE.md) · [Engineering history](legacy/README.md)
 
 The original engine changed pin levels one instruction at a time. That made it flexible, but receiving a byte could occupy the whole instruction stream. The design evolved around the work each program needed to do concurrently.
 

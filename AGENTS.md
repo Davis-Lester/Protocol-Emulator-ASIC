@@ -2,7 +2,7 @@
 
 Read docs/PROJECT_GOALS.md, README.md, docs/SETUP.md, docs/PLAN.md and docs/HANDOFF.md first.
 
-This is an independent ASIC repository, not the surrounding Omni project. Do not modify the parent repository. Keep the official Tiny Tapeout flow authoritative. Target IHP CMOS5L and 8x4 tiles; verify current competition requirements before submission.
+This is an independent ASIC repository. Do not modify the parent repository. Keep the official Tiny Tapeout flow authoritative. Target IHP CMOS5L and 8x4 tiles; verify current competition requirements before submission.
 
 Do not invent tool success, timing results, licenses, PDK compatibility or completed RTL. Report absent tools and blocked runs explicitly. Start with the unchanged official template, then a functional RTL baseline, then custom macros.
 

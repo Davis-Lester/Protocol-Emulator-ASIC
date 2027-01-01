@@ -3,7 +3,7 @@
   "commands": [
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-V"
       ],
       "exit_code": 0,
@@ -11,7 +11,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-version"
       ],
       "exit_code": 0,
@@ -19,7 +19,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys-abc",
         "-c",
         "version"
       ],
@@ -28,7 +28,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -39,7 +39,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "core-disabled.tcl"
       ],
@@ -48,7 +48,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -59,7 +59,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "core-enabled.tcl"
       ],
@@ -68,7 +68,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -79,7 +79,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "chip-disabled.tcl"
       ],
@@ -88,7 +88,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/yosys",
         "-Q",
         "-T",
         "-s",
@@ -99,7 +99,7 @@
     },
     {
       "argv": [
-        "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
+        "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/runs/tool-env/root/usr/bin/sta",
         "-exit",
         "chip-enabled.tcl"
       ],
@@ -167,21 +167,21 @@
     "undriven_memory_holes": "zero"
   },
   "source_sha256": {
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_core.v": "c142caa8def27e65dee036e90fc84a2b5df0ca70fb156669333e16df47086a08",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_emulator.v": "5efe7e19357e90853298daf4a2d9bda4653c1e02010db1ab5c5e62fb7fb6c64e",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/project.v": "743b565c95299d3f7a7a36fbecf62573b495f52b96118d4db2e0656a24c35ef8",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_core.v": "c142caa8def27e65dee036e90fc84a2b5df0ca70fb156669333e16df47086a08",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_emulator.v": "5efe7e19357e90853298daf4a2d9bda4653c1e02010db1ab5c5e62fb7fb6c64e",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/protocol_spi.v": "efe818709181f13ba0c08e9a5d5e4a3d11d3d1fe065a717df76498c16c120aff",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_mac.v": "fb83d7bd4b1e75e67e80b8ddddd6fef38b259197339d93fe5a86d577f33551d1",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/rmii_packet_spi.v": "21cd6b349d8d7a7c4118375bf0d98202522c5e6810cd8bbbcba4bd3df394bdd4",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/timed_rx.v": "792de7d5b365a4639a3eb9808986adb8a6a40ff2e3dc6d834d4f90b7f5092869",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_hid_device.v": "59ebb8a303d5b13fe84f380f7971905097ed59157aee5d692d833cf21a780ba5",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_device.v": "68f7c6c564ff140f75c90638980dce3f9e5e22cddfc841c75e51e5a8db6a4d03",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_rx.v": "0cb4b56821eba15be63dd6c83e293502b3b6d1599c5cb0972ed2a25b2536c880",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_ls_tx.v": "ea13647f8e8f81eaeccca67a9e7dcd80f0fb3d76472abdec83b823ade7437714",
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/src/usb_report_spi.v": "de15b274f548f140218fba63548a9ea17b8107ee2fbe4438a530b79ec269c860",
     "runs/byte-synth-inputs/target.lib": "6f3008e464f55d3813b9d1caecda3ac9d64fcc4fe850e2d36f329b57fcfc45f5",
     "runs/tool-env/root/usr/share/yosys/techmap.v": "3f01d280a3104cd2f42ca8664f6bf3555b17c6a4485a7eee271a9caa13bd7e1d",
-    "/mnt/c/Users/Lester/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/experiments/variable_packet/run_synth.py": "9865bcf86e4d5a01cc3a802977227d69730e78ace99f37ba9b06060a4268a5da"
+    "<home>/.codex/worktrees/byte-crc-synthesis/protocol-emulator-asic/experiments/variable_packet/run_synth.py": "9865bcf86e4d5a01cc3a802977227d69730e78ace99f37ba9b06060a4268a5da"
   },
   "yosys": "Yosys 0.33 (git sha1 2584903a060)",
   "sta": "2.0.17",

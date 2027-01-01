@@ -150,7 +150,14 @@ cover parity, acknowledgements, timeouts and recovery. This comparison
 spans two builds at 50 ns. It establishes layout reuse independently
 of the newer 20 ns storage design. Physical keyboard testing remains open.
 
-## Attribution
+## AI-assisted workflow and attribution
 
-ChatGPT 6.3 Astra produced the layout renders. Codex assisted with program design,
-testing, evidence verification, diagrams and documentation. See the [project license](../LICENSE).
+I used Codex and ChatGPT 6.3 Astra to explore architecture choices, draft RTL, testbenches and assembly programs, and refine the diagrams and documentation. ChatGPT 6.3 Astra generated the [layout views](guides/layout.md) from routed design data. The lighting and layer separation are illustrative.
+
+I checked the design against evidence at several levels. Each check answers a different question.
+
+- **Program behavior.** Differential tests compared RTL pin activity with the software model and independent wire decoders. Negative controls changed expected bytes, timing or pin ownership to check that the scoreboards caught errors.
+- **Routed hardware.** The [official Tiny Tapeout GDS run](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600) passed all 25 functional gate-level shards and 10 prechecks. The routed timing reports support the 50 MHz claim. Functional simulation checks behavior separately.
+- **FPGA execution.** I ran [job 2442](evidence/KV260_FULL_CRC.md) to check corrupted uploads, [2443](evidence/KV260_SWAP.md) to switch programs without reset and [2444](evidence/KV260_F5.md) to exercise new protocols and retry policies. These tests used internal digital peers on a KV260. They do not establish external electrical compatibility or performance on fabricated silicon.
+
+See the [project license](../LICENSE).

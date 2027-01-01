@@ -53,7 +53,7 @@ The [software model](docs/legacy/SEVEN_RC1.md) also demonstrated a 1-Wire power 
 
 ## Inside the engine
 
-There are two ways to talk to the chip, the first way is using a dedicated SPI port for loading instructions and data. The second way is using eight separate dedicated pins to communicate with the outside world. That separation lets the program act as an SPI controller while the host remains connected.
+There are two ways to talk to the chip. First, a dedicated SPI port lets the host load instructions and data. Second, eight programmable pins communicate with external devices. That separation lets the program act as an SPI controller while the host remains connected.
 
 ![The host loads a 64-word program and data. The engine controls direct I/O, serial timing and SPI transfers on P0 through P7.](docs/images/diagrams/engine.svg)
 
@@ -86,7 +86,7 @@ All eight SPI sampling edges occurred during the UART reply. The diagram shows t
 
 ## Three protocols invented after layout
 
-Could the chip handle rules it was never specifically designed for? I created 3 protocols that do not exist and tested this theory.
+Could the chip handle rules it was never specifically designed for? I created three protocols after layout to find out.
 
 | New program | How it works | Test result |
 | --- | --- | --- |

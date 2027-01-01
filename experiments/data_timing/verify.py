@@ -6,7 +6,7 @@ from .study import CASES, ROOT, compare, run
 def assess():
     records={k:compare(k,values) for k,values in CASES.items()}
     old=json.loads((ROOT.parents[1]/'docs/SEVEN_RC1_RESULTS.json').read_text())['images']
-    dynamic=json.loads((ROOT.parents[1]/'docs/DYNAMIC_SENT_RESULTS.json').read_text())
+    dynamic=json.loads((ROOT.parents[1]/'docs/legacy/results/DYNAMIC_SENT_RESULTS.json').read_text())
     for k,arms in records.items():
         original=old[k] if k not in ("sent","compact") else dynamic['full' if k=='sent' else k]
         for key in ('words','sha256','cycles','retired'):

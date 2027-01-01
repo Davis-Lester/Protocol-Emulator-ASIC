@@ -112,6 +112,7 @@ Keep the declared length, remaining count and read cursor separate. For example,
 | `CALL label`, `RET` | Save one return address or return. Nested calls and unmatched returns fault. |
 
 Feed and step once per byte. The chip does not automatically check a host upload. The [64-word SENT program](../experiments/full_crc/sent.asm) checks the list before driving the output and computes a different CRC-4 for each sensor frame.
+
 ### Send a UART reply
 
 Configure the autonomous transmitter first. Its 32-byte queue lets the program return to parsing before the stop bit leaves the pin.

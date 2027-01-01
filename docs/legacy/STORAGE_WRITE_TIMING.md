@@ -111,7 +111,7 @@ guard rejects the old netlist because RTL and repair configuration changed.
 FPGA sources, source manifests and production SDC files are unchanged.
 
 ```powershell
-git -C "C:\Users\Lester\.codex\worktrees\storage-write-timing\protocol-emulator-asic" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/storage-write-timing
+git -C "<worktree>" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/storage-write-timing
 ```
 
 Review actual resolved repair commands, placed/routed area, utilization,

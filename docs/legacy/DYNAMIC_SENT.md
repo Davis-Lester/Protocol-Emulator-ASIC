@@ -87,7 +87,7 @@ feedback on the frozen design before adding hardware.
     python -m unittest verification.test_dynamic_sent
     python scripts/workflow.py test-model
 
-[Measurements and encoded hashes](../DYNAMIC_SENT_RESULTS.json).
+[Measurements and encoded hashes](results/DYNAMIC_SENT_RESULTS.json).
 The first command compares complete per-clock execution against the
 accelerated model on both primary sequences. The longer sweeps skip
 only constant DELAY interiors, retaining FIFO writes, the last three

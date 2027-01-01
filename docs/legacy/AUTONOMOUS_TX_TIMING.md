@@ -77,7 +77,7 @@ repair candidate, not a claim of measured routed timing improvement.
 Push only the isolated branch from any PowerShell window:
 
 ```powershell
-git -C "C:\Users\Lester\.codex\worktrees\autonomous-tx-timing\protocol-emulator-asic" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/autonomous-tx-timing
+git -C "<worktree>" push https://github.com/Davis-Lester/Protocol-Emulator-ASIC.git codex/autonomous-tx-timing
 ```
 
 No push, GDS, Vivado or KV260 execution was performed. KV260 remains on hold.

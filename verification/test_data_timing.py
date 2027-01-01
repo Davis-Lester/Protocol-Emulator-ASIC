@@ -18,7 +18,7 @@ def machine(source,engine=None):
 
 class BitTiming(unittest.TestCase):
     def test_profiles(self):
-        saved=json.loads((ROOT.parents[1]/'docs/DATA_TIMING_RESULTS.json').read_text())
+        saved=json.loads((ROOT.parents[1]/'docs/legacy/results/DATA_TIMING_RESULTS.json').read_text())
         for k,values in CASES.items():
             self.assertEqual(compare(k,values),saved['profiles'][k])
 

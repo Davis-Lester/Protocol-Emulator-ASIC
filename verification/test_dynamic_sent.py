@@ -8,7 +8,7 @@ from experiments.dynamic_sent.verify import report, stream
 
 class DynamicSent(unittest.TestCase):
     def test_measured_trains(self):
-        saved=ROOT.parents[1]/'docs/DYNAMIC_SENT_RESULTS.json'
+        saved=ROOT.parents[1]/'docs/legacy/results/DYNAMIC_SENT_RESULTS.json'
         self.assertEqual(report(False),json.loads(saved.read_text()))
 
     def test_service_window(self):

@@ -13,6 +13,6 @@ stage="$HOME/kv260-stress-submit"
 mkdir -p "$stage"
 cp "${builds[0]}"/{protocol_demo,protocol_demo.bin,SHA256SUMS} "$stage/"
 (cd "$stage" && sha256sum -c SHA256SUMS)
-scp -r "$stage" davislester@ece-b312-recon2.ad.ufl.edu:~/
+scp -r "$stage" ece-b312-recon2.ad.ufl.edu:~/
 echo "Build preserved at $root/${builds[0]}"
 echo 'Next: run the headnode commands in docs/KV260_AUTONOMOUS_STRESS.md'

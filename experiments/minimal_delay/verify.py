@@ -25,7 +25,7 @@ def compare(k, values, exact=False):
 
 
 def assess(exact=False):
-    saved = json.loads((ROOT.parents[1]/'docs/DATA_TIMING_RESULTS.json').read_text())
+    saved = json.loads((ROOT.parents[1]/'docs/legacy/results/DATA_TIMING_RESULTS.json').read_text())
     report = {}
     for k in ('sent', 'nec'):
         values = CASES[k]

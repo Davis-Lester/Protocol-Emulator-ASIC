@@ -109,7 +109,7 @@
     }
   },
   "model_reference_evidence": {
-    "source_report": "C:\\Users\\Lester\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\docs\\ENGINE_ONLY_RESULTS.json",
+    "source_report": "<home>\\.codex\\worktrees\\engine-only\\protocol-emulator-asic\\docs\\ENGINE_ONLY_RESULTS.json",
     "source_report_sha256": "b9c5b84fe911d7ec21f932591d5a4444bcfd6c2ca71e1f674ccae35576fdb87e",
     "model_cycles": 4113965,
     "frozen_reference_pin_cycles": 3995056,

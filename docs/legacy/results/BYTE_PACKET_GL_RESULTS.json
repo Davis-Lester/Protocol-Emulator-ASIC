@@ -152,13 +152,13 @@
           "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
           "-sv",
           "+define+GL_TEST+FUNCTIONAL+SIM+QUESTA_STANDALONE",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+          "+incdir+<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+          "+incdir+<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
         ],
         "exit_status": 0,
         "log": "compile.log"
@@ -178,11 +178,11 @@
       }
     ],
     "input_sha256": {
-      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
-      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
-      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
-      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5",
-      "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v": "3fce7ca4d6987ff7c12400993e598d4463c48505ee8efdf5c4bedc3a72f2817f"
+      "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_io.v": "ae986803821a9d6c3af9c221c33c3aa58ca23c283d3ad93ed4b3a2c45d6ccb4d",
+      "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_udp.v": "5491a3edf7468792b5222e7abe057e0583a407c01b2086d4fd44a55b6cf88055",
+      "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\models\\sg13cmos5l_stdcell.v": "485945f1b167daa68354548f46c95bdbff7d931516fc5b4edd47f2e2cd555735",
+      "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\runs\\gl-49873030226\\artifact\\tt_submission\\tt_um_davis_lester_protocol_emulator.v": "0a809289f0279d087e178ad626a712bd5cfafc62e4c3d9603d22ebce0178e7d5",
+      "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v": "3fce7ca4d6987ff7c12400993e598d4463c48505ee8efdf5c4bedc3a72f2817f"
     },
     "simulation_time_ms": 192.484303054,
     "reviewed_warnings": {
@@ -208,20 +208,20 @@
   },
   "commands": [
     {
-      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile.sh",
+      "command": "wsl -d Ubuntu-24.04 --exec bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile.sh",
       "before_exit_status": 2
     },
     {
-      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/run-full.sh",
+      "command": "wsl -d Ubuntu-24.04 --exec bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/run-full.sh",
       "exit_status": 0,
       "accepted_result": "GL compile and reset-mode checks; partial simulation interrupted"
     },
     {
-      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile-rtl.sh",
+      "command": "wsl -d Ubuntu-24.04 --exec bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/compile-rtl.sh",
       "exit_status": 0
     },
     {
-      "command": "wsl -d Ubuntu-24.04 --exec bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/diagnose-icarus.sh",
+      "command": "wsl -d Ubuntu-24.04 --exec bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/gl-49873030226/diagnose-icarus.sh",
       "exit_status": 124
     },
     {

@@ -69,8 +69,8 @@
     {
       "argv": [
         "C:\\msys64\\ucrt64\\bin\\python.exe",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_vectors.py",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda"
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_vectors.py",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda"
       ],
       "exit_code": 0,
       "log": "images.log"
@@ -129,25 +129,25 @@
         "-Iobj_dir",
         "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
         "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__2.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__3.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__ConstPool_0.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__Syms.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_h966b4daf__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__1__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__2.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__DepSet_hf7a2a308__3.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet___024root__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__ConstPool_0.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\obj_dir\\Vkv260_packet__Syms.cpp",
         "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
         "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\sim_main.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_demo.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\sim_main.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\fpga\\kv260\\packet_demo.cpp",
         "-lws2_32",
         "-o",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
       ],
       "exit_code": 0,
       "log": "build.log"
@@ -189,38 +189,38 @@
         "-Ireset_obj",
         "-IC:\\msys64\\ucrt64\\share\\verilator\\include",
         "-IC:\\msys64\\ucrt64\\share\\verilator\\include\\vltstd",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__main.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__Syms.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__DepSet_hea120749__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__DepSet_ha8725c9a__0__Slow.cpp",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hc176b6a2__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__DepSet_hcf5ccdb7__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb___024root__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__main.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb__Syms.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__DepSet_hea120749__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_protocol_core__pi2__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__DepSet_ha8725c9a__0__Slow.cpp",
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset_obj\\Vreset_tb_usb_hid_device__Slow.cpp",
         "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated.cpp",
         "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_threads.cpp",
         "C:\\msys64\\ucrt64\\share\\verilator\\include\\verilated_timing.cpp",
         "-lws2_32",
         "-o",
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
       ],
       "exit_code": 0,
       "log": "reset-build.log"
     },
     {
       "argv": [
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\reset.exe"
       ],
       "exit_code": 0,
       "log": "reset-simulate.log"
     },
     {
       "argv": [
-        "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
+        "<home>\\.codex\\worktrees\\byte-crc-kv260\\protocol-emulator-asic\\runs\\kv260-packet-p7e6adda\\packet.exe"
       ],
       "exit_code": 0,
       "log": "simulate.log"

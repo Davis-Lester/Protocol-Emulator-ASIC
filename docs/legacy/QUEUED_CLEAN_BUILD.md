@@ -71,11 +71,7 @@ See `precheck-explicit/results.xml` for all ten required checks.
 
 ## Isolated GitHub run
 
-A push to `main` or `queued-gds` selects `.github/workflows/queued-gds.yaml`.
-The ordinary GDS push workflow excludes both branches and `queue-integration`.
-Its manual dispatch
-still builds the default design. Do not dispatch it to validate the queue.
-No change to the production feature defaults or viewer deployment is needed.
+This earlier build used a dedicated queue workflow. That workflow has been retired. The [current GDS workflow](../../.github/workflows/gds.yaml) builds the integrated design.
 
 The isolated workflow uses the official Tiny Tapeout Ciel installer and
 8×4 DEF, mounts the pinned PDK read-only via QUEUED_PDK_ROOT and sets

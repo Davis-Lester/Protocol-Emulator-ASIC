@@ -6,7 +6,9 @@ The queue lets a loaded program start SPI work while the engine services UART.
 The 45-word program replies over UART. After a controlled STOP, a 47-word
 program also forwards the validated byte over SPI. Both reject bad CRCs.
 
-## Build selection
+## Historical build selection
+
+The separate queue workflow has since been retired. The current design uses the [official GDS workflow](../../.github/workflows/gds.yaml).
 
 | Event | Result |
 | --- | --- |

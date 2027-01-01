@@ -81,7 +81,7 @@ python scripts/workflow.py test-model
 python scripts/workflow.py check
 ~~~
 
-[Results](../DATA_TIMING_RESULTS.json) include image SHA-256 over big-endian
+[Results](results/DATA_TIMING_RESULTS.json) include image SHA-256 over big-endian
 24-bit words, OE masks, reads and representative timings. The verifier
 checks baseline identity and independent waveform oracles, then compares
 1156 paired frames including repeats (356 full, 32 compact, 256 each for

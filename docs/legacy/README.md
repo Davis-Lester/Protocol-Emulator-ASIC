@@ -25,4 +25,4 @@ The [queue build recipe](QUEUED_CLEAN_BUILD.md) and [release record](QUEUED_RELE
 
 ## Reading old results
 
-[Archived measurements](results/) preserve their original field names and revision identifiers. Four files remain one level up because the software comparisons and release guard read them by path. [Seven workloads](../SEVEN_RC1_RESULTS.json), [dynamic SENT](../DYNAMIC_SENT_RESULTS.json) and [data timing](../DATA_TIMING_RESULTS.json) supply historical comparisons. The [queue manifest](../QUEUED_RELEASE.json) identifies an earlier physical baseline.
+[Archived measurements](results/) preserve their original field names and revision identifiers. Local home directories in archived logs have been replaced with placeholders. Two files remain one level up because the software comparisons and release guard read them by path. [Seven workloads](../SEVEN_RC1_RESULTS.json), [dynamic SENT](results/DYNAMIC_SENT_RESULTS.json) and [data timing](results/DATA_TIMING_RESULTS.json) supply historical comparisons. The [queue manifest](../QUEUED_RELEASE.json) identifies an earlier physical baseline.

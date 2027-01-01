@@ -81,20 +81,20 @@
           "C:\\intelFPGA\\23.1std\\questa_fse\\win64\\vlog.exe",
           "-sv",
           "+define+QUESTA_STANDALONE",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
-          "+incdir+C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_core.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\timed_rx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
-          "C:\\Users\\Lester\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
+          "+incdir+<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test",
+          "+incdir+<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\experiments\\variable_packet",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_emulator.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_spi.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\protocol_core.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\timed_rx.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_hid_device.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_device.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_rx.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_ls_tx.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\usb_report_spi.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_mac.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\src\\rmii_packet_spi.v",
+          "<home>\\.codex\\worktrees\\byte-crc-gds\\protocol-emulator-asic\\test\\tb.v"
         ],
         "log": "compile.log",
         "exit_code": 0
@@ -171,7 +171,7 @@
   ],
   "reusable_harness_runs": [
     {
-      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=/mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=baseline bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
+      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=<home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=baseline bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
       "exit_status": 0,
       "log": "runs/openroad-replay/repro-baseline.log",
       "parsed_slacks": {
@@ -191,7 +191,7 @@
       "parsed_result": "Complete, no errors, all expected slacks matched"
     },
     {
-      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=/mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=candidate bash /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh /mnt/c/Users/Lester/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
+      "command": "wsl -d Ubuntu-24.04 --exec env REPLAY_DIR=<home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay REPLAY_DESIGN=fourth REPLAY_MODE=candidate bash <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/runs/openroad-replay/run.sh <home>/.codex/worktrees/byte-crc-gds/protocol-emulator-asic/verification/replay_static_mode_timing.tcl",
       "exit_status": 0,
       "log": "runs/openroad-replay/repro-candidate.log",
       "parsed_slacks": {
