@@ -14,7 +14,8 @@ UPSTREAM = "https://github.com/TinyTapeout/ttihp-verilog-template.git"
 
 def check():
     required = ["README.md", "AGENTS.md", ".gitignore", "docs/SETUP.md",
-                "docs/PLAN.md", "docs/HANDOFF.md", "scripts/workflow.py"]
+                "docs/README.md", "docs/ARCHITECTURE.md", "docs/COMPETITION.md",
+                "docs/info.md", "scripts/verify_entry.py", "scripts/workflow.py"]
     missing = [p for p in required if not (ROOT / p).is_file()]
     if missing:
         raise RuntimeError("Missing starter files: " + ", ".join(missing))

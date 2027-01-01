@@ -8,7 +8,7 @@ from build import ROOT, digest, prepare
 
 
 def check(tools):
-    reference = json.loads((ROOT / "docs/QUEUED_RELEASE.json").read_text())
+    reference = json.loads((ROOT / "docs/legacy/results/QUEUED_RELEASE.json").read_text())
     template = tools / "tech/ihp-sg13cmos5l/def/tt_block_8x4_pgvdd.def"
     with tempfile.TemporaryDirectory() as folder:
         out = Path(folder) / "release"

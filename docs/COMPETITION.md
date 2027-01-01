@@ -88,19 +88,19 @@ Use Python 3.12 from the repository root with assertions enabled.
 
 ~~~text
 python scripts/check_fold_inputs.py --storage
-python -m docs.verify_entry
+python -m scripts.verify_entry
 python scripts/workflow.py test-model
 ~~~
 
 Expect 11 guarded inputs, image lengths 64/29/47/64, 204 loaded words,
 267 host commands and 211 software tests including five transaction
-tests added to the 206-test baseline. The [checker](verify_entry.py) assembles the actual
+tests added to the 206-test baseline. The [checker](../scripts/verify_entry.py) assembles the actual
 programs and verifies the exact command stream. No simulated pins are
 inferred from this step. For saved traces, replace PACK with the directory containing the
 rtl and gate trace folders from the offline demonstration.
 
 ~~~text
-python -m docs.verify_entry --trace PACK/rtl --trace PACK/gate
+python -m scripts.verify_entry --trace PACK/rtl --trace PACK/gate
 ~~~
 
 This checks both saved Windows traces byte for byte, replays the models

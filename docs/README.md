@@ -23,4 +23,4 @@
 
 ## Check the evidence
 
-[Measured results](COMPETITION.md) identifies the routed design and separates simulation from FPGA tests. The [test records](evidence/README.md) give exact workloads, reproduction commands and limits. The [design goals](PROJECT_GOALS.md) and [architecture decisions](PLAN.md) explain how to evaluate a new feature. The [design history](legacy/README.md) covers earlier chips and experiments. Use the instruction set above for the current chip.
+[Measured results](COMPETITION.md) identifies the routed design and separates simulation from FPGA tests. The [test records](evidence/README.md) give exact workloads, reproduction commands and limits. The [design history](legacy/README.md) covers earlier chips and experiments. Use the instruction set above for the current chip.

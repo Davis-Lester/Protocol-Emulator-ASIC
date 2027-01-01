@@ -4,8 +4,7 @@
 
 Local implementation branch: `local/packet-rtl`, based on the reviewed
 software assessment at `c86ce9d8affbeb34b3878ddf1bf0d08eba830eb2`.
-This implements the 35-word candidate selected in [the assessment](PACKET_ASSESSMENT.md).
-Local Codex owns the RTL, software interfaces and behavioral verification.
+The selected program uses 35 words.
 GDS, FPGA builds and KV260 execution remain deferred.
 
 ## Build selection and compatibility

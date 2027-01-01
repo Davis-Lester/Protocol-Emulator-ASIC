@@ -14,7 +14,7 @@ The demo assembles [pulse.asm](../programs/pulse.asm) and creates `runs/`. The s
 ## Try a larger example
 
 ```sh
-python -m docs.verify_entry
+python -m scripts.verify_entry
 python -m experiments.invented.run --model
 python -m experiments.transactions.demo
 ```

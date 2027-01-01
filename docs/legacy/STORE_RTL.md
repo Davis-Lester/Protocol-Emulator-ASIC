@@ -2,25 +2,13 @@
 
 > Historical record · [Design history](README.md) · [Current 50 MHz reference](../ARCHITECTURE.md)
 
-Local Codex study on study/store-rtl at 4fd1a6dfb5b8aa5407b4154195c191b27daf127e
-based on main 920f5d6e44e47705ceefca3bd82093b9e991c64c (FOLD 32a7db9).
-This implements the stopped-upload proposal from 220ad3d and the padded
-wire format from d355d6e. The study initially disabled storage by default. The integrated ASIC top enables it. No changes
-were made to qualified branches, board builds, constraints or release hashes.
-
-**Original study decision.** Advance the serialized implementation with cyclic GET_TX to
-one separately prepared opt-in physical trial after reviewing main. A host
-can replace a data list independently of program instructions. The same
-store supplies raw byte sequences, counted reads, and changing sensor
-values with CRC generation. There is no protocol selector. This is useful
-for autonomous replay, with no increase in capacity beyond 16 bytes.
-There is no support for simultaneously editing a playing list.
+The host can change the data list independently of the program. The same 16 bytes support counted reads or cyclic replay. Editing a playing list is unsupported.
 
 ## Integration
 
 The ASIC top at 142a12e enables serialized writes, cyclic GET_TX, queue
 and FOLD. SERIAL_CAPS returns FF. The reusable core retains its opt-in
-parameter. See the [release handoff](../HANDOFF.md) for the matched GDS,
+parameter. See the [build evidence](../COMPETITION.md#evidence-by-revision) for the matched GDS,
 gate-level and KV260 checks. Use python scripts/check_fold_inputs.py
 --storage for this build. The unflagged guard targets the fallback.
 

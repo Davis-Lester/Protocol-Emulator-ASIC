@@ -16,4 +16,4 @@ cp "${builds[0]}"/{protocol_demo,protocol_demo.bin,SHA256SUMS} "$stage/"
 (cd "$stage" && sha256sum -c SHA256SUMS)
 scp -r "$stage" ece-b312-recon2.ad.ufl.edu:~/
 echo "Build preserved at $root/${builds[0]}"
-echo 'Next: run the headnode commands in docs/KV260_BYTE_CRC.md'
+echo 'Next: run the headnode commands in docs/legacy/KV260_BYTE_CRC.md'

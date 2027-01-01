@@ -9,7 +9,7 @@ from experiments.seven.oracle import check
 
 class SevenProtocols(unittest.TestCase):
     def test_profiles(self):
-        saved=ROOT.parents[1]/'docs/SEVEN_RC1_RESULTS.json'
+        saved=ROOT.parents[1]/'docs/legacy/results/SEVEN_RC1_RESULTS.json'
         self.assertEqual(assess(),json.loads(saved.read_text()))
 
     def test_boundaries(self):

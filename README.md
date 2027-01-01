@@ -129,7 +129,7 @@ One program must fit in 64 words. Data storage holds 16 bytes. Queues can fill, 
 Run these examples from the repository root with Python 3.12 and assertions enabled. They need no simulator, hardware or third-party packages.
 
 ```sh
-python -m docs.verify_entry
+python -m scripts.verify_entry
 python -m experiments.invented.run --model
 python -m experiments.transactions.demo
 ```

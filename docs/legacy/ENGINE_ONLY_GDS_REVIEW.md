@@ -6,7 +6,7 @@ Reviewed 2026-12-20 on isolated `codex/engine-only-gds`. Official
 [run 50574000258](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/50574000258)
 completed successfully at source `37d02fbd22eed99681529634e76d43ebba8ed630`.
 This establishes physical feasibility of the programmable engine profile while
-preserving USB/Ethernet as reference implementations. KV260 remains on hold.
+preserving USB/Ethernet as reference implementations.
 
 ## Evidence identity and acceptance
 
@@ -101,4 +101,4 @@ expected to be byte-identical. No design changes were needed for this review.
 
 Local Codex owns this evidence review/handoff; server EDA ownership is unchanged.
 AI assistance downloaded, parsed, checked and summarized the evidence. No new
-EDA/board run, remote push or merge was performed. KV260 remains on hold.
+EDA/board run, remote push or merge was performed.

@@ -1,6 +1,6 @@
 # Earlier autonomous receiver fixture
 
-The original stress build script points here for its submission instructions. It exercised the [receiver limits](legacy/AUTONOMOUS_RX_ENVELOPE.md) with simulated peers inside the FPGA. The [current evidence](evidence/README.md#fpga-tests) covers a later set of programs.
+The original stress build script points here for its submission instructions. It exercised the [receiver limits](AUTONOMOUS_RX_ENVELOPE.md) with simulated peers inside the FPGA. The [current evidence](../evidence/README.md#fpga-tests) covers a later set of programs.
 
 The earlier fixture used the following commands on its submission host with a matching build and checksum file.
 

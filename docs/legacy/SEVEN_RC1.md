@@ -6,7 +6,7 @@ The base is queue-v1.0-rc1 at f836a7217ee1b686746a577735406d408b306f35.
 All seven bounded profiles fit existing v2 instructions. The strongest
 bidirectional evidence is 1-Wire. The biggest application constraint is
 supplying changing frame data, particularly sample-dependent SENT timing.
-Keep RC1 unchanged. Test continuous service before budgeting new logic.
+The later [FOLD implementation](FOLD_RTL.md) addressed the pulse timing constraint.
 
 ## Measured one-shot results
 
@@ -27,7 +27,7 @@ host reads one result afterwards in the 1-Wire case.
 | DALI forward | 26 | 2 | 791663 | 15833.26 | 416.66 us nominal half-bit, 16 payload bits |
 
 [Programs and runner](../../experiments/seven/study.py) and
-[encoded hashes, retirements and inputs](../SEVEN_RC1_RESULTS.json).
+[encoded hashes, retirements and inputs](results/SEVEN_RC1_RESULTS.json).
 All times are digital model values. The table does not measure sustained
 throughput, clock tolerance, electrical compliance or physical margins.
 
