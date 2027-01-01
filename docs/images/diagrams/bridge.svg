@@ -1,42 +1,42 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" font-family="Arial,Helvetica,sans-serif">
 <title>One request, two outputs</title>
 <desc>After a valid packet, two hardware units drive different pins at the same time. The program consumes the SPI completion.</desc>
-<rect width="1120" height="410" fill="#101923"/>
-<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">One request, two outputs</text>
-<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">03   /   CONCURRENCY</text>
-<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<rect x="33" y="154" width="182" height="100" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="124" y="199" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">UART RX</text>
-<text x="124" y="227" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">P2  ·  input</text>
-<rect x="262" y="154" width="210" height="100" rx="9" fill="#192938" stroke="#b9b3ff" stroke-width="1.5"/>
-<text x="367" y="199" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">47 words</text>
-<text x="367" y="227" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Verify packet CRC</text>
-<path d="M215 204L261 204" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M251.45398902354586 209.4656815162811L261 204L251.45398902354586 198.5343184837189" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M472 204H508V147" stroke="#b9b3ff" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M508 147L547 147" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M537.4539890235459 152.4656815162811L547 147L537.4539890235459 141.5343184837189" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M508 204V282" stroke="#b9b3ff" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M508 282L547 282" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M537.4539890235459 287.4656815162811L547 282L537.4539890235459 276.5343184837189" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="548" y="99" width="250" height="97" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="673" y="142.5" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">UART transmitter</text>
-<text x="673" y="170.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">32-byte TX queue</text>
-<rect x="548" y="233" width="250" height="97" rx="9" fill="#192938" stroke="#ffce86" stroke-width="1.5"/>
-<text x="673" y="276.5" fill="#ffce86" font-size="22" font-weight="700" text-anchor="middle">SPI controller</text>
-<text x="673" y="304.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">8 requests · 8 results</text>
-<path d="M798 147L851 147" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M841.4539890235459 152.4656815162811L851 147L841.4539890235459 141.5343184837189" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M798 282L851 282" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M841.4539890235459 287.4656815162811L851 282L841.4539890235459 276.5343184837189" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="865" y="132" fill="#79e4d1" font-size="20" font-weight="700" text-anchor="start">P1   UART reply</text>
-<text x="865" y="165" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">5A 01 01 FB 96 E9</text>
-<text x="865" y="266" fill="#ffce86" font-size="20" font-weight="700" text-anchor="start">P3 – P6   SPI</text>
-<text x="865" y="298" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">FB on MOSI</text>
-<path d="M673 330V370H367" stroke="#ffce86" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M367 370L367 256" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M372.4656815162811 265.54601097645417L367 256L361.5343184837189 265.54601097645417" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="402" y="349" width="232" height="40" rx="9" fill="#101923" stroke="none" stroke-width="1.5"/>
-<text x="518" y="377" fill="#ffce86" font-size="19" font-weight="400" text-anchor="middle">Read completion</text>
-<text x="33" y="305" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Bad CRC?</text>
-<text x="33" y="333" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">No reply or SPI frame.</text></svg>
+<rect width="1120" height="410" fill="#ffffff"/>
+<text x="35" y="47" fill="#171b1e" font-size="29" font-weight="700" text-anchor="start">One request, two outputs</text>
+<text x="1085" y="45" fill="#275b80" font-size="17" font-weight="700" text-anchor="end">03   /   CONCURRENCY</text>
+<path d="M35 70H1085" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="33" y="154" width="182" height="100" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="124" y="199" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">UART RX</text>
+<text x="124" y="227" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">P2  ·  input</text>
+<rect x="262" y="154" width="210" height="100" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="367" y="199" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">47 words</text>
+<text x="367" y="227" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Verify packet CRC</text>
+<path d="M215 204L261 204" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M251.45398902354586 209.4656815162811L261 204L251.45398902354586 198.5343184837189" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M472 204H508V147" stroke="#171b1e" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M508 147L547 147" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M537.4539890235459 152.4656815162811L547 147L537.4539890235459 141.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M508 204V282" stroke="#171b1e" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M508 282L547 282" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M537.4539890235459 287.4656815162811L547 282L537.4539890235459 276.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="548" y="99" width="250" height="97" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="673" y="142.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">UART transmitter</text>
+<text x="673" y="170.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">32-byte TX queue</text>
+<rect x="548" y="233" width="250" height="97" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="673" y="276.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">SPI controller</text>
+<text x="673" y="304.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">8 requests · 8 results</text>
+<path d="M798 147L851 147" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M841.4539890235459 152.4656815162811L851 147L841.4539890235459 141.5343184837189" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M798 282L851 282" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M841.4539890235459 287.4656815162811L851 282L841.4539890235459 276.5343184837189" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="865" y="132" fill="#171b1e" font-size="20" font-weight="700" text-anchor="start">P1   UART reply</text>
+<text x="865" y="165" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">5A 01 01 FB 96 E9</text>
+<text x="865" y="266" fill="#171b1e" font-size="20" font-weight="700" text-anchor="start">P3 – P6   SPI</text>
+<text x="865" y="298" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">FB on MOSI</text>
+<path d="M673 330V370H367" stroke="#275b80" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M367 370L367 256" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M372.4656815162811 265.54601097645417L367 256L361.5343184837189 265.54601097645417" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="402" y="349" width="232" height="40" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="518" y="377" fill="#171b1e" font-size="19" font-weight="400" text-anchor="middle">Read completion</text>
+<text x="33" y="305" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">Bad CRC?</text>
+<text x="33" y="333" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">No reply or SPI frame.</text></svg>

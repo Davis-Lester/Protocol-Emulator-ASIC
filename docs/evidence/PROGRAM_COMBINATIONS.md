@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** All 64 generated programs matched in RTL and all 24 selected programs matched on gates.
+> This exercises interactions between instructions beyond the fixed demos.
+
 ## Result
 
 No observable discrepancy in this bounded campaign on the integrated storage
@@ -77,7 +80,11 @@ Each execution has a 160,000-clock model bound and each simulation a
 
 ## Reproduction and records
 
-Hardware baseline cd0ee558502e92863050afbb81aa2e70c6501ccb. The original run used Python 3.12.7 and Questa Intel Starter 2023.3 at a 20 ns clock period. For replay use Python with assertions enabled and [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. RTL uses no PDK. Gate simulation uses the
+The original run used Python 3.12.7 and Questa Intel Starter 2023.3 at a 20 ns clock period. For replay use Python with assertions enabled and [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. RTL uses no PDK.
+
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
+Hardware baseline cd0ee558502e92863050afbb81aa2e70c6501ccb. Gate simulation uses the
 [main storage archive](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600)
 from 38cb31e6b459d493d30bfd337c1a469901118155, attempt 1, LibreLane
 3.1.0, ihp-sg13cmos5l e73adb4045731ddec21634146d536380057f6a26.
@@ -87,6 +94,8 @@ All 11 guarded inputs match. SHA-256 identities follow.
     Verilog d8eeb1d9c6d35fd0526058e84ee1f5c96575cbfa689964bfc5e0d799924ba23c
     RTL trace c94b8cc7518567c1ee6c7ae6b85e5a7280abfc6f4326185d4d20890c6bcd754e
     Gate trace 7f709f43c7aa12d61badfb1d01a361707ec19f3562fb829515653aa67f7bb254
+
+</details>
 
 Run from the worktree root. Supply the existing ZIP and the directory
 containing sg13cmos5l_udp.v and sg13cmos5l_stdcell.v. Use the printed

@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** The transaction RTL matched the model in 637 windows, including interrupted transfers.
+> The tests show when a retry is safe and when a restart can repeat a write.
+
 **Use only in an ordered, uninterrupted stop-and-wait session.** The
 [64-word program](../../programs/crc16_transaction.asm) suppressed adjacent
 retransmissions and regenerated ACKs. It cannot prevent duplicate SPI
@@ -105,10 +108,14 @@ report.json (tool version, commands, exit codes and input hashes), sim.log,
 events.txt and model.txt. The main results.json records the cuts.
 All commands exited zero. The harness uses simulation files only.
 
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
 - Main suite, 3887342 clocks. Event SHA-256 (LF)
   1b6f4800303a5fdcf0c5a175f0eb94fa7a60a3a09c6b1a3b0c067c3c8f9d45b8
 - Gap suite, 509790 clocks. Event SHA-256 (LF)
   ec14a8390545394ca59e0201a3024f5b2c3b277bb7d79e7b53d46b47653a29e8
+
+</details>
 
 See the [archived gate comparison](TRANSACTION_GATE.md) for program
 identity, the no-reset policy swap and replay instructions.

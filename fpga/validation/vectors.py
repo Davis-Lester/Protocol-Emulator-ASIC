@@ -23,6 +23,7 @@ SOURCES={
 def read(ref,key):
     path,names,hashes=SOURCES[key]
     values=[]
+    # Verify the captured bytes before text mode normalizes line endings.
     for n,h in zip(names.split(),hashes.split(),strict=True):
         p=ref/path/n
         assert sha256(p.read_bytes()).hexdigest()==h,(key,n)

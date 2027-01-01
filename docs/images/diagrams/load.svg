@@ -1,40 +1,40 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 350" width="1120" height="350" font-family="Arial,Helvetica,sans-serif">
 <title>Replacing a program without reset</title>
 <desc>Wait for work to finish, stop, begin loading the word count, send one command per word, commit, then start or use playback.</desc>
-<rect width="1120" height="350" fill="#101923"/>
-<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">Replacing a program without reset</text>
-<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">05   /   HOST SPI</text>
-<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<rect x="30" y="125" width="184" height="91" rx="9" fill="#192938" stroke="#ffce86" stroke-width="1.5"/>
-<text x="122" y="165.5" fill="#ffce86" font-size="22" font-weight="700" text-anchor="middle">STOP</text>
-<text x="122" y="193.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">01</text>
-<path d="M215 170L247 170" stroke="#b3c3d5" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M237.45398902354586 175.4656815162811L247 170L237.45398902354586 164.5343184837189" stroke="#b3c3d5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="249" y="125" width="184" height="91" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="341" y="165.5" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">BEGIN_LOAD</text>
-<text x="341" y="193.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">02  +  count</text>
-<path d="M434 170L466 170" stroke="#b3c3d5" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M456.45398902354583 175.4656815162811L466 170L456.45398902354583 164.5343184837189" stroke="#b3c3d5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="468" y="125" width="184" height="91" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="560" y="165.5" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">WRITE_WORD</text>
-<text x="560" y="193.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">03  +  3 bytes</text>
-<path d="M653 170L685 170" stroke="#b3c3d5" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M675.4539890235459 175.4656815162811L685 170L675.4539890235459 164.5343184837189" stroke="#b3c3d5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="687" y="125" width="184" height="91" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="779" y="165.5" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">COMMIT_LOAD</text>
-<text x="779" y="193.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">04</text>
-<path d="M872 170L904 170" stroke="#b3c3d5" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M894.4539890235459 175.4656815162811L904 170L894.4539890235459 164.5343184837189" stroke="#b3c3d5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="906" y="125" width="184" height="91" rx="9" fill="#192938" stroke="#b9b3ff" stroke-width="1.5"/>
-<text x="998" y="165.5" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">START</text>
-<text x="998" y="193.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">06</text>
-<path d="M613 125V94H506V117" stroke="#79e4d1" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M506 104L506 124" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M500.5343184837189 114.45398902354586L506 124L511.4656815162811 114.45398902354586" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="632" y="102" fill="#79e4d1" font-size="18" font-weight="400" text-anchor="start">Once per word</text>
-<text x="34" y="260" fill="#ffce86" font-size="20" font-weight="700" text-anchor="start">Before STOP</text>
-<text x="34" y="289" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Wait for the last wire transfer.</text>
-<text x="411" y="260" fill="#79e4d1" font-size="20" font-weight="700" text-anchor="start">During load</text>
-<text x="411" y="289" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Check every response.</text>
-<text x="752" y="260" fill="#b9b3ff" font-size="20" font-weight="700" text-anchor="start">Stored SENT data</text>
-<text x="752" y="289" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Configure first, then use PLAY (26).</text></svg>
+<rect width="1120" height="350" fill="#ffffff"/>
+<text x="35" y="47" fill="#171b1e" font-size="29" font-weight="700" text-anchor="start">Replacing a program without reset</text>
+<text x="1085" y="45" fill="#275b80" font-size="17" font-weight="700" text-anchor="end">05   /   HOST SPI</text>
+<path d="M35 70H1085" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="30" y="125" width="184" height="91" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="122" y="165.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">STOP</text>
+<text x="122" y="193.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">01</text>
+<path d="M215 170L247 170" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M237.45398902354586 175.4656815162811L247 170L237.45398902354586 164.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="249" y="125" width="184" height="91" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="341" y="165.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">BEGIN_LOAD</text>
+<text x="341" y="193.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">02  +  count</text>
+<path d="M434 170L466 170" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M456.45398902354583 175.4656815162811L466 170L456.45398902354583 164.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="468" y="125" width="184" height="91" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="560" y="165.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">WRITE_WORD</text>
+<text x="560" y="193.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">03  +  3 bytes</text>
+<path d="M653 170L685 170" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M675.4539890235459 175.4656815162811L685 170L675.4539890235459 164.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="687" y="125" width="184" height="91" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="779" y="165.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">COMMIT_LOAD</text>
+<text x="779" y="193.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">04</text>
+<path d="M872 170L904 170" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M894.4539890235459 175.4656815162811L904 170L894.4539890235459 164.5343184837189" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="906" y="125" width="184" height="91" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="998" y="165.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">START</text>
+<text x="998" y="193.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">06</text>
+<path d="M613 125V94H506V117" stroke="#275b80" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M506 104L506 124" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M500.5343184837189 114.45398902354586L506 124L511.4656815162811 114.45398902354586" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="632" y="102" fill="#275b80" font-size="18" font-weight="400" text-anchor="start">Once per word</text>
+<text x="34" y="260" fill="#171b1e" font-size="20" font-weight="700" text-anchor="start">Before STOP</text>
+<text x="34" y="289" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">Wait for the last wire transfer.</text>
+<text x="411" y="260" fill="#171b1e" font-size="20" font-weight="700" text-anchor="start">During load</text>
+<text x="411" y="289" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">Check every response.</text>
+<text x="752" y="260" fill="#171b1e" font-size="20" font-weight="700" text-anchor="start">Stored SENT data</text>
+<text x="752" y="289" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">Configure first, then use PLAY (26).</text></svg>

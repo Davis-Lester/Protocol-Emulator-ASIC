@@ -6,7 +6,80 @@ A program tells eight pins **what to do and when to do it**. You can set a pin y
 
 At 50 MHz, **one clock is 20 ns**. Most instructions take one clock, including a taken branch. Delays, waits, serial transfers, CRC steps and operations waiting for data or space can take longer. The clock comes from outside the macro. A program that counts 20 clocks takes 400 ns.
 
-[Pins](#set-and-sample-pins) · [Timing and branches](#control-time-and-execution) · [Host data](#move-bytes-between-the-host-and-pins) · [Receive](#receive-a-packet) · [Storage and CRC](#count-store-and-check-bytes) · [UART](#send-a-uart-reply) · [SPI and events](#clock-a-peripheral) · [FOLD](#vary-a-pulse-with-data) · [Faults](#diagnose-a-stopped-program)
+## Signal paths
+
+```text
+ Fixed host port          Engine                   Pin functions
+                     +------------------+      +-----------------+
+ ui[2:0] --> Loader->| 64 x 24 program  |      | Direct I/O      |
+ uo[0]   <-- Reply   | Decode / execute |<---->| Timed RX and TX |<--> P7..P0
+ uo[4:1] <-- Status  | TX, RX registers |      | SPI controller  |     uio[7:0]
+                     | 16-byte store    |      +-----------------+
+                     +------------------+
+```
+
+The host supplies SCK, MOSI and active-low select on `ui[0]`, `ui[1]` and `ui[2]`. The chip returns MISO on `uo[0]`. Status outputs `uo[1]` through `uo[4]` indicate running, fault, RX data and TX space, in that order. Each programmable pin can drive, sample or release a wire. The [host interface](guides/host.md) remains available while a program uses its own SPI pins.
+
+[Encoding](#instruction-encoding) · [Pins](#set-and-sample-pins) · [Timing and branches](#control-time-and-execution) · [Host data](#move-bytes-between-the-host-and-pins) · [Receive](#receive-a-packet) · [Storage and CRC](#count-store-and-check-bytes) · [UART](#send-a-uart-reply) · [SPI and events](#clock-a-peripheral) · [FOLD](#vary-a-pulse-with-data) · [Faults](#diagnose-a-stopped-program)
+
+## Instruction encoding
+
+```text
+ 23        20 19                                          0
+ ┌───────────┬─────────────────────────────────────────────┐
+ │  Opcode   │                   Operand                   │
+ └───────────┴─────────────────────────────────────────────┘
+    [23:20]                       [19:0]
+```
+
+One word occupies three bytes, most significant byte first. Opcode values are hexadecimal. Set unused bits to zero. Pin indices are 0–7, direction 0 shifts LSB first and 1 shifts MSB first. A branch address selects a word in the loaded image.
+
+### Primary opcodes · ISA 1 and 2
+
+| Class | Hex | Instruction | Operand bits |
+| --- | --- | --- | --- |
+| Pins | `1` | `OUT` | mask [15:8], value [7:0] |
+| Pins | `2` | `OE` | mask [15:8], value [7:0] |
+| Pins | `4` | `WAIT` | pin [19:17], level [16], count [15:0] |
+| Pins | `D` | `BRPIN` | pin [9:7], level [6], address [5:0] |
+| Control | `0` | `HALT` | All zero |
+| Control | `3` | `DELAY` | count [15:0] |
+| Control | `5` | `JMP` | address [5:0] |
+| Control | `6` | `LOOP` | count [7:0] |
+| Control | `7` | `DJNZ` | address [5:0] |
+| Control | `F` | `TRAP` | value [7:0] |
+| Bytes | `8` | `GET_TX` | count [15:0] |
+| Bytes | `B` | `PUT_RX` | count [15:0] |
+| Bytes | `C` | `LOAD_TX` | value [7:0] |
+| Bytes | `E` | `CLEAR_RX` | All zero |
+| Bits | `9` | `TXBIT` | pin [2:0], direction [3] |
+| Bits | `A` | `RXBIT` | pin [2:0], direction [3] |
+
+### Extended encodings · ISA 2 only
+
+`E00000` still clears RX. Other `E` words select an operation by their low bits. `FOLD` instead uses a reserved part of the `9` space. For example, `900004` shifts one bit onto P4, while `940004` shifts internally and adds four clocks if the outgoing bit was one.
+
+| Selector | Operation | Remaining fields |
+| --- | --- | --- |
+| [23:16] = `94` | FOLD | Extra clocks [15:0] |
+| E, [0] = 1 | SERIAL | SCK [19:17], TX [16:14], RX [13:11], bit count minus one [10:8], MSB first [7], CPOL [6], CPHA [5], TX and RX enables [4] and [3], latch source [2], capture only [1] |
+| E, [2:0] = `100` binary | BRRX / BRPARITY | [17] = 0 compares byte [16:9], [17] = 1 compares parity [9]. Target [8:3] |
+| E, [3:0] = `2` | GET_TIMED_RX | Timeout [19:4] |
+| E, [7:0] = `06` / `1E` | MOV_RX_TX / RX_DISCARD | None |
+| E, [7:0] = `3A` | XOR_RX_IMM | Byte [15:8] |
+| E, [7:0] = `0E` / `4E` / `4A` | RX_OR / RX_OR_IDLE / BR_TX_RX | Target [13:8] |
+| E, [7:0] = `8A` | BR_EVENT | Mask [19:14], target [13:8] |
+
+Three more E families use **subopcode [19:16]**, **argument [15:8]** and **tag [7:0]**. The argument is zero for an operation without an operand. See the operation tables below for accepted values and blocking behavior.
+
+| Tag | Class | Subopcode and operation |
+| --- | --- | --- |
+| `5A` | Count and buffer | `0` COUNT_RX, `1` BR_RX_GT_CAP, `2` BR_COUNT_ZERO, `3` COUNT_DEC, `4` BUF_APPEND_RX, `5` BUF_REWIND, `6` BR_BUF_END, `7` BUF_READ_RX |
+| `5A` | Length, CRC and calls | `8` LEN_TX, `9` CRC_INIT, `A` CRC_FEED, `B` CRC_STEP, `C` CRC_TX, `D` CALL, `E` RET, `F` CRC_FEED_IMM |
+| `6A` | UART transmit | `0` TX_PUT, `1` TX_RX, `2` TX_IMM, `3` TX_DRAIN |
+| `7A` | Transfers and events | `0` XFER_PUT, `1` XFER_RX, `2` XFER_IMM, `3` XFER_POP, `4` XFER_COUNT, `5` XFER_DRAIN, `6` EVENT_WAIT, `7` EVENT_ACK, `8` EVENT_TIMEOUT |
+
+See the [assembler](../tools/assembler.py), [serial fields](../tools/isa_v2.py) and [hardware decoder](../src/protocol_core.v) for the encoding rules.
 
 ## Read your first program
 
@@ -143,9 +216,9 @@ Choose the queue to work on another byte while SPI runs. The controller gives ea
 | `EVENT_TIMEOUT n` | Replace the initial queue deadline with 0–255 clocks. Zero disables it. |
 | `EVENT_ACK mask` | Clear latched timeout or error bits. Service the source of a persistent error too. |
 
-**Event masks** add together. Use 1 for a completed byte, 2 for request space, 4 for idle SPI, 8 for timeout, 16 for error and 32 for timed RX data. For example, `EVENT_WAIT 33` wakes for either incoming UART data or a completed SPI byte. Only bits 8 and 16 can be acknowledged.
+**Event masks** add together. Use 1 for a completed byte, 2 for request space, 4 for idle SPI, 8 for timeout, 16 for error and 32 for timed RX data. For example, `EVENT_WAIT 33` wakes for either incoming UART data or a completed SPI byte. Only mask values 8 and 16 can be acknowledged.
 
-A queue timeout advances past a blocked instruction **without doing the transfer**. Test bit 8 before relying on the result. Eight unread completions can stop the next transfer from launching. Pop results while submitting work. Waiting for idle first can deadlock a long burst. See the [worked example](guides/engine.md#when-a-queue-fills).
+A queue timeout advances past a blocked instruction **without doing the transfer**. Test mask 8 before relying on the result. Eight unread completions can stop the next transfer from launching. Pop results while submitting work. Waiting for idle first can deadlock a long burst. See the [worked example](guides/engine.md#when-a-queue-fills).
 
 ### Vary a pulse with data
 

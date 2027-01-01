@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** Both images returned the same UART reply. Only the 47-word image also sent the byte over SPI.
+> With the input held fixed, changing the program changed the output policy.
+
 This maintained functional RTL regression demonstrates post-fabrication policy
 selection: load the 45-word CRC responder, run it, STOP, load the 47-word
 forwarder, restore RX ownership/arm, and START on the same continuously clocked

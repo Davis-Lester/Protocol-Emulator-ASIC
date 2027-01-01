@@ -26,7 +26,8 @@ def request(seq, payload):
 
 
 def expected_ack(seq, payload):
-    # Separate bitwise reference for the sender and scoreboard.
+    # Recompute the ACK with a bit loop so a bug in request packing cannot
+    # validate itself. The A5 sync byte is outside the protected body.
     crc = 65535
     for v in bytes([seq,len(payload)]) + payload:
         crc ^= v << 8

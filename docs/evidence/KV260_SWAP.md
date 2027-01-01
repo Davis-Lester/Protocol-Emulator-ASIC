@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** Job 2443 matched all 228 expected events on a single FPGA bitstream.
+> The host changed protocols and restored SENT without resetting the chip.
+
 This test replays the [four program loads](PROTOCOL_SWAP.md) from an
 ARM executable. The fixture has no protocol program ROM. The driver
 uploads 31,075 peer tokens to FPGA memory while the engine is held in
@@ -43,6 +46,8 @@ silence, six-byte valid UART reply, FB on MOSI with eight overlapping
 sample edges and three final SENT frames. This is internal peer evidence.
 The board does not independently expose the queued receive register.
 
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
 | Evidence | SHA-256 |
 |---|---|
 | Collected archive | 4df541d855326fef20295231093a03694a49926a76445c970efddbdca3e8daa3 |
@@ -60,6 +65,8 @@ match that bundle. SOURCE_REVISION identifies the pre-fixture baseline
 0d47d21b24b805cc5ba14fdbbcfeb9e4c952407c. This establishes consistency
 with the submitted files via the scheduler log and hashes. No independent
 readback of programmed FPGA configuration was performed.
+
+</details>
 
 The ECE packet build exited 0 with Vivado 2025.2.1 and GCC 13.4.0.
 Both physical placement and clock ancestry guards passed. The routed

@@ -120,6 +120,7 @@ After routing, the experiment reapplied the pinned fill recipe, corrected Metal2
 | Connectivity | All 41 used top-level ports checked, including the inverter path and its supplies |
 
 The checkpoint rebuild started with **already routed geometry**. Repeating the origin handling, fill corrections and well extension reproduced the passing GDS apart from its library and structure timestamps. That establishes repeatability of the finishing steps. It does not establish a fresh RTL-to-GDS build.
+
 ## Could the timing tool trust the model?
 
 The standalone test used 10 fF. The routed inverter saw a total output load of **47.6337 fF**. Using the single schematic delay for that path would have ignored both the extra load and the different speed of the incoming edge.

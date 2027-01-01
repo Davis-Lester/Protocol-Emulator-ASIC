@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** Kite, Rill and Tern passed the model, RTL and routed gate tests.
+> One layout handled three wire contracts defined after routing.
+
 Kite sends a byte using pulse widths. Rill waits for a challenge and
 must answer on time. Tern has to let another device finish driving two
 wires before it can respond. Each program exercises a different way to
@@ -18,8 +21,8 @@ The drawing uses a permitted fixed gap to illustrate the encoding.
 **All three contracts passed** in the cycle model, ASIC RTL and functional
 simulation of the archived routed design. The [wire contracts](../../experiments/invented/SPEC.md)
 were fixed before assembly. No wire rule
-was revised. Their SHA-256 over LF text is
-6e4d77f52563098ea30a1bb072ed9c4c7c6be39e597ebec44d6bd9df42f6e7f5.
+was revised.
+
 These protocols were invented for this test. Timing, pin and data constants
 come from the recorded seed. The rules were designed with knowledge of the
 architecture. This was neither independent external specification nor a
@@ -87,7 +90,6 @@ qualification, external electronics, fabrication or board results.
 
 ## Reproduction
 
-The hardware baseline is cd0ee558502e92863050afbb81aa2e70c6501ccb.
 Use Python 3.12 with assertions enabled. The first two commands require
 no EDA tools. For HDL use [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. For gates
 supply the [main GDS run 51979229600](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600)
@@ -103,6 +105,13 @@ python -m experiments.invented.run --archive "ZIP" --models "MODELS"
 python -m experiments.invented.audit MODEL_DIR RTL_DIR GATE_DIR
 ~~~
 
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
+The wire contracts’ SHA-256 over LF text is
+6e4d77f52563098ea30a1bb072ed9c4c7c6be39e597ebec44d6bd9df42f6e7f5.
+
+The hardware baseline is cd0ee558502e92863050afbb81aa2e70c6501ccb.
+
 All 11 inputs matched the archived main build at
 38cb31e6b459d493d30bfd337c1a469901118155. The library revision was
 ihp-sg13cmos5l e73adb4045731ddec21634146d536380057f6a26. No SDF.
@@ -114,6 +123,8 @@ SHA-256 identities follow, with program words packed MSB first.
     Rill     f069685bf455bc2123c430fbebebb42100932ebc2a971f9085e25f5e85cb3322
     Tern     1f9defa1cda28e2e86488fa43addf5c08c355f89933551f2d884639115008c89
     Trace LF d116f9d8a66595f0d1de650aa67d7bf747e00a9b1a00635b53564cef78a9f5a9
+
+</details>
 
 Each output directory contains report.json for command lines, exit codes,
 versions, hashes and results. stats.json records every list and duration.

@@ -2,7 +2,10 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
-RTL baseline 38cb31e6b459d493d30bfd337c1a469901118155. The public ASIC
+> **Takeaway:** Job 2442 rejected both damaged uploads before driving a pin and replayed valid SENT frames.
+> The 64-word image checks the host data and generates each frame’s CRC.
+
+The public ASIC
 top is unchanged. The board build selects synchronous FPGA reset, storage,
 queue and FOLD. Keep the F3 firmware and executable together. The older F2
 storage fixture cannot check the two admission failures.
@@ -25,8 +28,6 @@ and writes a tested source bundle and checksum under a new runs directory.
 The cyclic model starts at PLAY. The RTL regression checks actual SPI
 transactions. Neither depends on another checkout.
 
-[Program](../../experiments/full_crc/sent.asm) SHA-256 over 64 big-endian
-24-bit words is 277e2cde583fbfd672d7591174e99f946bd5dfc437ac0d5fc8d2d24a62569922.
 Use wire(values) from experiments.full_crc.study, load and PLAY cyclically.
 One to four samples, singleton duplicated, zero-seeded CRC-16/XMODEM
 residue across the full list. The two skipped check bytes are at offsets
@@ -75,6 +76,13 @@ The complete fixture used 3,795 CLB LUTs (3.24%) and 2,664 registers
 (1.14%), zero BRAM, URAM or DSP. The increase over job 2441 of 52 LUTs
 and one register includes a different capture fixture.
 
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
+RTL baseline 38cb31e6b459d493d30bfd337c1a469901118155.
+
+[Program](../../experiments/full_crc/sent.asm) SHA-256 over 64 big-endian
+24-bit words is 277e2cde583fbfd672d7591174e99f946bd5dfc437ac0d5fc8d2d24a62569922.
+
 All 88 collection hashes passed. The submitted manifest matches the build
 manifest, both archived binaries match those hashes and the firmware
 matches the routed wrapper BIN. All 23 source entries plus the manifest
@@ -89,6 +97,8 @@ c33cae4bbb6246bd3d5f1cb831af0e0125538ff6ce4b946c9bb6268217de405b  protocol_demo
 2897f1bdebe972f6d380fdfa7f9b9491f6af25393595f654f8acdcb931c6c56d  kv260-job-2442-build.tar.gz
 27cc67367c554f5992b669f530af4b202b17dc94474ec2f7a72c6ab215ccb0ef  full-crc-job.log
 ~~~
+
+</details>
 
 ## Functional gate replay of the CRC-16 SENT image
 

@@ -1,4 +1,4 @@
-"""Fast software checks only. The optional Questa regressions are separate."""
+"""Fast software checks only. HDL simulation runs separately."""
 import unittest
 from experiments.transactions.demo import packed, demo
 from experiments.transactions.link import Link, Sender, request, expected_ack, transact
@@ -8,6 +8,8 @@ from experiments.transactions.swap import workload
 class TransactionTests(unittest.TestCase):
     def test_loader_images(self):
         _,rows=workload()
+        # Rebuild each image from BEGIN_LOAD and WRITE_WORD traffic to catch
+        # swapped byte order or a missing reload in the host stimulus.
         images=[]
         for row in rows:
             tag,_,count,_,data,_=row.split()

@@ -1,52 +1,52 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 335" width="1120" height="335" font-family="Arial,Helvetica,sans-serif">
 <title>Kite   /   Sending one byte on P7</title>
 <desc>Example at 50 MHz. Byte 1B becomes digits 0 1 2 3. The delimiter is 98 clocks. The check byte F0 becomes digits 3 3 0 0.</desc>
-<rect width="1120" height="335" fill="#101923"/>
-<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">Kite   /   Sending one byte on P7</text>
-<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">04   /   WIRE FORMAT</text>
-<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<rect x="93" y="161" width="35.53412462908012" height="77" rx="0" fill="#15363b" stroke="none" stroke-width="1.5"/>
-<path d="M93 238v-77h35.53412462908012v77h31.270029673590503" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="110.76706231454006" y="147" fill="#79e4d1" font-size="19" font-weight="700" text-anchor="middle">25</text>
-<text x="110.76706231454006" y="207" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">0</text>
-<rect x="159.8041543026706" y="161" width="58.27596439169139" height="77" rx="0" fill="#15363b" stroke="none" stroke-width="1.5"/>
-<path d="M159.8041543026706 238v-77h58.27596439169139v77h31.270029673590503" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="188.9421364985163" y="147" fill="#79e4d1" font-size="19" font-weight="700" text-anchor="middle">41</text>
-<text x="188.9421364985163" y="207" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">1</text>
-<rect x="249.3501483679525" y="161" width="81.01780415430267" height="77" rx="0" fill="#15363b" stroke="none" stroke-width="1.5"/>
-<path d="M249.3501483679525 238v-77h81.01780415430267v77h31.270029673590503" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="289.85905044510383" y="147" fill="#79e4d1" font-size="19" font-weight="700" text-anchor="middle">57</text>
-<text x="289.85905044510383" y="207" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">2</text>
-<rect x="361.63798219584567" y="161" width="103.75964391691394" height="77" rx="0" fill="#15363b" stroke="none" stroke-width="1.5"/>
-<path d="M361.63798219584567 238v-77h103.75964391691394v77h31.270029673590503" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="413.51780415430267" y="147" fill="#79e4d1" font-size="19" font-weight="700" text-anchor="middle">73</text>
-<text x="413.51780415430267" y="207" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">3</text>
-<path d="M93 116H465.3976261127596" stroke="#79e4d1" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<text x="279.1988130563798" y="103" fill="#79e4d1" font-size="20" font-weight="700" text-anchor="middle">Data  ·  1B</text>
-<rect x="496.6676557863501" y="161" width="139.29376854599406" height="77" rx="0" fill="#3b3124" stroke="none" stroke-width="1.5"/>
-<path d="M496.6676557863501 238v-77h139.29376854599406v77h31.270029673590503" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="566.3145400593471" y="147" fill="#ffce86" font-size="19" font-weight="700" text-anchor="middle">98</text>
-<text x="566.3145400593471" y="207" fill="#ffce86" font-size="22" font-weight="700" text-anchor="middle">◆</text>
-<path d="M496.6676557863501 116H635.9614243323441" stroke="#ffce86" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<text x="566.3145400593472" y="103" fill="#ffce86" font-size="20" font-weight="700" text-anchor="middle">Delimiter</text>
-<rect x="667.2314540059347" y="161" width="103.75964391691394" height="77" rx="0" fill="#292941" stroke="none" stroke-width="1.5"/>
-<path d="M667.2314540059347 238v-77h103.75964391691394v77h31.270029673590503" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="719.1112759643917" y="147" fill="#b9b3ff" font-size="19" font-weight="700" text-anchor="middle">73</text>
-<text x="719.1112759643917" y="207" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">3</text>
-<rect x="802.2611275964391" y="161" width="103.75964391691394" height="77" rx="0" fill="#292941" stroke="none" stroke-width="1.5"/>
-<path d="M802.2611275964391 238v-77h103.75964391691394v77h31.270029673590503" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="854.1409495548961" y="147" fill="#b9b3ff" font-size="19" font-weight="700" text-anchor="middle">73</text>
-<text x="854.1409495548961" y="207" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">3</text>
-<rect x="937.2908011869436" y="161" width="35.53412462908012" height="77" rx="0" fill="#292941" stroke="none" stroke-width="1.5"/>
-<path d="M937.2908011869436 238v-77h35.53412462908012v77h31.270029673590503" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="955.0578635014837" y="147" fill="#b9b3ff" font-size="19" font-weight="700" text-anchor="middle">25</text>
-<text x="955.0578635014837" y="207" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">0</text>
-<rect x="1004.0949554896142" y="161" width="35.53412462908012" height="77" rx="0" fill="#292941" stroke="none" stroke-width="1.5"/>
-<path d="M1004.0949554896142 238v-77h35.53412462908012v77h31.270029673590503" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="1021.8620178041543" y="147" fill="#b9b3ff" font-size="19" font-weight="700" text-anchor="middle">25</text>
-<text x="1021.8620178041543" y="207" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">0</text>
-<path d="M667.2314540059347 116H1039.6290801186944" stroke="#b9b3ff" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<text x="853.4302670623146" y="103" fill="#b9b3ff" font-size="20" font-weight="700" text-anchor="middle">Check  ·  F0</text>
-<path d="M44 238H93" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="35" y="204" fill="#b3c3d5" font-size="20" font-weight="400" text-anchor="start">P7</text>
-<text x="35" y="296" fill="#b3c3d5" font-size="19" font-weight="400" text-anchor="start">Example waveform   /   Widths in clocks   ·   Low gap chosen for illustration: 22 clocks   ·   1B XOR EB = F0</text></svg>
+<rect width="1120" height="335" fill="#ffffff"/>
+<text x="35" y="47" fill="#171b1e" font-size="29" font-weight="700" text-anchor="start">Kite   /   Sending one byte on P7</text>
+<text x="1085" y="45" fill="#275b80" font-size="17" font-weight="700" text-anchor="end">04   /   WIRE FORMAT</text>
+<path d="M35 70H1085" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="93" y="161" width="35.53412462908012" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M93 238v-77h35.53412462908012v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="110.76706231454006" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">25</text>
+<text x="110.76706231454006" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">0</text>
+<rect x="159.8041543026706" y="161" width="58.27596439169139" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M159.8041543026706 238v-77h58.27596439169139v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="188.9421364985163" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">41</text>
+<text x="188.9421364985163" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">1</text>
+<rect x="249.3501483679525" y="161" width="81.01780415430267" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M249.3501483679525 238v-77h81.01780415430267v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="289.85905044510383" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">57</text>
+<text x="289.85905044510383" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">2</text>
+<rect x="361.63798219584567" y="161" width="103.75964391691394" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M361.63798219584567 238v-77h103.75964391691394v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="413.51780415430267" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">73</text>
+<text x="413.51780415430267" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<path d="M93 116H465.3976261127596" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="279.1988130563798" y="103" fill="#171b1e" font-size="20" font-weight="700" text-anchor="middle">Data  ·  1B</text>
+<rect x="496.6676557863501" y="161" width="139.29376854599406" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M496.6676557863501 238v-77h139.29376854599406v77h31.270029673590503" stroke="#275b80" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="566.3145400593471" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">98</text>
+<text x="566.3145400593471" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">◆</text>
+<path d="M496.6676557863501 116H635.9614243323441" stroke="#275b80" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="566.3145400593472" y="103" fill="#171b1e" font-size="20" font-weight="700" text-anchor="middle">Delimiter</text>
+<rect x="667.2314540059347" y="161" width="103.75964391691394" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M667.2314540059347 238v-77h103.75964391691394v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="719.1112759643917" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">73</text>
+<text x="719.1112759643917" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="802.2611275964391" y="161" width="103.75964391691394" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M802.2611275964391 238v-77h103.75964391691394v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="854.1409495548961" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">73</text>
+<text x="854.1409495548961" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">3</text>
+<rect x="937.2908011869436" y="161" width="35.53412462908012" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M937.2908011869436 238v-77h35.53412462908012v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="955.0578635014837" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">25</text>
+<text x="955.0578635014837" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">0</text>
+<rect x="1004.0949554896142" y="161" width="35.53412462908012" height="77" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M1004.0949554896142 238v-77h35.53412462908012v77h31.270029673590503" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="1021.8620178041543" y="147" fill="#171b1e" font-size="19" font-weight="700" text-anchor="middle">25</text>
+<text x="1021.8620178041543" y="207" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">0</text>
+<path d="M667.2314540059347 116H1039.6290801186944" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<text x="853.4302670623146" y="103" fill="#171b1e" font-size="20" font-weight="700" text-anchor="middle">Check  ·  F0</text>
+<path d="M44 238H93" stroke="#171b1e" stroke-width="2.4" fill="none" stroke-linejoin="round"/>
+<text x="35" y="204" fill="#40474b" font-size="20" font-weight="400" text-anchor="start">P7</text>
+<text x="35" y="296" fill="#40474b" font-size="19" font-weight="400" text-anchor="start">Example waveform   /   Widths in clocks   ·   Low gap chosen for illustration: 22 clocks   ·   1B XOR EB = F0</text></svg>

@@ -19,6 +19,7 @@ JMP seek
 a:
 CALL parse
 BR_BUF_END seek
+; A previous A decrements to zero. Reply again without touching the peripheral.
 DJNZ do_a
 JMP ack_a
 do_a:

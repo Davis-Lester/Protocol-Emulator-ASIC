@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** RTL and functional gates produced the same 240 records through four program launches.
+> The bridge clocked all eight SPI bits during the UART reply.
+
 The first and last runs use identical instructions. Only the sensor
 readings change. Between them the host loads two different programs
 without resetting the chip. The vertical markers in the bridge trace

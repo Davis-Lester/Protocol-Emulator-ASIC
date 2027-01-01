@@ -9,6 +9,7 @@ RX_READY,TX_SPACE,IDLE,TIMEOUT,ERROR,UART_RX=1,2,4,8,16,32
 
 def encode(name,arg=0,target=0):
     if type(arg) is not int or type(target) is not int:raise ValueError('integer operands')
+    # The branch uses all 12 payload bits for mask and target, leaving no subopcode.
     if name=='BR_EVENT':
         if not 1<=arg<=63 or not 0<=target<64:raise ValueError('branch fields')
         return BR_TAG|(arg<<14)|(target<<8)

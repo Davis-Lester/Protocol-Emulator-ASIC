@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** The routed design matched the model when the host switched retry policies.
+> The 64-word image suppressed a repeated write that the 56-word image forwarded.
+
 ## One-minute demo
 
 From the repository root with Python 3.12, run
@@ -69,6 +72,8 @@ request after truncation. 320 passed the sampled cases.
 
 ## Provenance and replay
 
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
 Base cd0ee558502e92863050afbb81aa2e70c6501ccb. The 11 normalized inputs
 in [the storage manifest](../../scripts/store_inputs.json) match the
 [archived submission](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51892101097)
@@ -79,6 +84,8 @@ from 142a12e05a88319ba3536bac69b55c3e46dbbf98. SHA-256 identities follow.
     mapped Verilog        d8eeb1d9c6d35fd0526058e84ee1f5c96575cbfa689964bfc5e0d799924ba23c
     56 words, packed      1f4fdb5c95bc0976df63343dc450c21851173f0fe9736a51530132702ea44ca2
     64 words, packed      96cf3c8746cbed6771072f72f10767808da747826a67258290bcbf7fd784559a
+
+</details>
 
 Run with assertions enabled. First follow the [RTL commands](TRANSACTION_RTL.md)
 and run the swap command below. For gate replay, use the existing ZIP and

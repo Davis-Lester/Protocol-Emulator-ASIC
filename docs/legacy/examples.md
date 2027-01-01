@@ -1,6 +1,6 @@
 # Earlier 20 MHz examples and wiring
 
-These programs use the original timing profiles. For the current design, see [50 MHz examples](examples.md).
+These programs use the original timing profiles. For the current design, see [50 MHz examples](../guides/examples.md).
 
 [Project](../../README.md) / [Documentation](../README.md) / Examples
 

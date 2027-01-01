@@ -242,6 +242,7 @@ class Engine:
                 self.oe = (self.oe & ~mask) | (value & mask)
         elif opcode == 3:
             if self._remaining is None:
+                # The issue edge counts toward DELAY, so even DELAY 1 retires here.
                 self._remaining = operand
             self._remaining -= 1
             if self._remaining:

@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Build identities and measured margins](../COMPETITION.md#evidence-by-revision)
 
+> **Takeaway:** The model, RTL and routed gate replay agreed on the four-phase protocol switch.
+> Separate FPGA jobs confirmed that a host can change behavior by reloading instructions.
+
 A model tests the intended behavior. RTL simulation exercises the implemented logic. Functional gate simulation repeats the test on the routed netlist. Timing reports answer whether the layout meets 20 ns. An FPGA runs the digital logic on a separate device with its own clock.
 
 | Experiment | What to look for |

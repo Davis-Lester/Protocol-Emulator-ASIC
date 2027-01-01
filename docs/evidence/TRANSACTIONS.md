@@ -2,6 +2,9 @@
 
 [Documentation](../README.md) · [Verification results](../COMPETITION.md)
 
+> **Takeaway:** The software model suppressed an adjacent duplicate after a lost acknowledgment.
+> The guarantee depends on an ordered session and ends when the engine restarts.
+
 If an acknowledgment is lost, the sender cannot tell whether the write
 reached the peripheral. Sending the same request again can repeat the
 write. This program remembers the last accepted request while the
@@ -101,7 +104,13 @@ length. A repeated 16-byte frame launched 32 bytes on that control and
 The study assembles and disassembles both images, runs the existing
 QueuedEngine model and independently decodes UART transitions, CS, SCK,
 MOSI and CRC. It asserts the counterexamples too. The Python 3.12 run passed and wrote results.json in the generated run directory.
+
+<details><summary>SHA-256 provenance and archive hashes</summary>
+
 Packed program SHA-256 (three bytes per word, big-endian)
 96cf3c8746cbed6771072f72f10767808da747826a67258290bcbf7fd784559a.
+
+</details>
+
 See [RTL verification](TRANSACTION_RTL.md) and the
 [gate-level replay and policy demo](TRANSACTION_GATE.md).

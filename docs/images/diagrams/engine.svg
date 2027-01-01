@@ -1,69 +1,69 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 494" width="1120" height="494" font-family="Arial,Helvetica,sans-serif">
 <title>How a program reaches the pins</title>
 <desc>A dedicated SPI host configures memory and the engine. The engine controls the shared protocol pins directly or through timed engines.</desc>
-<rect width="1120" height="494" fill="#101923"/>
-<text x="35" y="47" fill="#f4f7fd" font-size="29" font-weight="700" text-anchor="start">How a program reaches the pins</text>
-<text x="1085" y="45" fill="#79e4d1" font-size="17" font-weight="700" text-anchor="end">01   /   ARCHITECTURE</text>
-<path d="M35 70H1085" stroke="#374657" stroke-width="1" fill="none" stroke-linejoin="round"/>
-<rect x="36" y="100" width="214" height="86" rx="9" fill="#192938" stroke="#79e4d1" stroke-width="1.5"/>
-<text x="143" y="138" fill="#79e4d1" font-size="22" font-weight="700" text-anchor="middle">Host SPI</text>
-<text x="143" y="166" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Mode 0  ·  fixed pins</text>
-<rect x="326" y="100" width="240" height="86" rx="9" fill="#192938" stroke="#b9b3ff" stroke-width="1.5"/>
-<text x="446" y="138" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">Program memory</text>
-<text x="446" y="166" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">64 × 24-bit words</text>
-<rect x="643" y="100" width="195" height="86" rx="9" fill="#192938" stroke="#ffce86" stroke-width="1.5"/>
-<text x="740.5" y="138" fill="#ffce86" font-size="22" font-weight="700" text-anchor="middle">Data store</text>
-<text x="740.5" y="166" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">16 bytes</text>
-<rect x="872" y="100" width="212" height="86" rx="9" fill="#192938" stroke="#ffce86" stroke-width="1.5"/>
-<text x="978" y="138" fill="#ffce86" font-size="22" font-weight="700" text-anchor="middle">Host FIFOs</text>
-<text x="978" y="166" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">4 bytes each way</text>
-<path d="M250 143L324 143" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M314.45398902354583 148.4656815162811L324 143L314.45398902354583 137.5343184837189" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M285 143V83H978" stroke="#79e4d1" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M740 83L740 99" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M734.534318483719 89.45398902354586L740 99L745.465681516281 89.45398902354586" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M978 83L978 99" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M972.534318483719 89.45398902354586L978 99L983.465681516281 89.45398902354586" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<rect x="326" y="240" width="758" height="81" rx="9" fill="#192938" stroke="#b9b3ff" stroke-width="1.5"/>
-<text x="705" y="275.5" fill="#b9b3ff" font-size="22" font-weight="700" text-anchor="middle">Instruction engine</text>
-<text x="705" y="303.5" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Fetch a word, test a condition, update pins or start a transfer</text>
-<path d="M446 186L446 239" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M440.5343184837189 229.45398902354586L446 239L451.4656815162811 229.45398902354586" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M740 186L740 239" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M734.534318483719 229.45398902354586L740 239L745.465681516281 229.45398902354586" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M740 224L740 187" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M745.465681516281 196.54601097645414L740 187L734.534318483719 196.54601097645414" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M978 186L978 239" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M972.534318483719 229.45398902354586L978 239L983.465681516281 229.45398902354586" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M978 224L978 187" stroke="#ffce86" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M983.465681516281 196.54601097645414L978 187L972.534318483719 196.54601097645414" stroke="#ffce86" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M143 186V280" stroke="#79e4d1" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M143 280L325 280" stroke="#79e4d1" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M315.45398902354583 285.4656815162811L325 280L315.45398902354583 274.5343184837189" stroke="#79e4d1" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<text x="160" y="223" fill="#b3c3d5" font-size="18" font-weight="400" text-anchor="start">Configure</text>
-<text x="160" y="247" fill="#b3c3d5" font-size="18" font-weight="400" text-anchor="start">Start / stop</text>
-<rect x="36" y="369" width="214" height="88" rx="9" fill="#192938" stroke="#8acaff" stroke-width="1.5"/>
-<text x="143" y="408" fill="#8acaff" font-size="22" font-weight="700" text-anchor="middle">P0 – P7</text>
-<text x="143" y="436" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Bidirectional pins</text>
-<rect x="327" y="369" width="212" height="88" rx="9" fill="#192938" stroke="#8acaff" stroke-width="1.5"/>
-<text x="433" y="408" fill="#8acaff" font-size="22" font-weight="700" text-anchor="middle">Direct I/O</text>
-<text x="433" y="436" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Drive or sample</text>
-<rect x="567" y="369" width="252" height="88" rx="9" fill="#192938" stroke="#8acaff" stroke-width="1.5"/>
-<text x="693" y="408" fill="#8acaff" font-size="22" font-weight="700" text-anchor="middle">Serial I/O</text>
-<text x="693" y="436" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Timed RX · queued TX</text>
-<rect x="846" y="369" width="238" height="88" rx="9" fill="#192938" stroke="#8acaff" stroke-width="1.5"/>
-<text x="965" y="408" fill="#8acaff" font-size="22" font-weight="700" text-anchor="middle">SPI transfers</text>
-<text x="965" y="436" fill="#f4f7fd" font-size="18" font-weight="400" text-anchor="middle">Send and collect</text>
-<path d="M433 321L433 368" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M427.5343184837189 358.45398902354583L433 368L438.4656815162811 358.45398902354583" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M433 457V475H143" stroke="#8acaff" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M693 321L693 368" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M687.534318483719 358.45398902354583L693 368L698.465681516281 358.45398902354583" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M693 457V475H143" stroke="#8acaff" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M965 321L965 368" stroke="#b9b3ff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M959.534318483719 358.45398902354583L965 368L970.465681516281 358.45398902354583" stroke="#b9b3ff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M965 457V475H143" stroke="#8acaff" stroke-width="2" fill="none" stroke-linejoin="round"/>
-<path d="M143 475L143 458" stroke="#8acaff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M148.4656815162811 467.54601097645417L143 458L137.5343184837189 467.54601097645417" stroke="#8acaff" stroke-width="3" fill="none" stroke-linejoin="round"/>
-<path d="M143 463L143 474" stroke="#8acaff" stroke-width="2.5" fill="none" stroke-linejoin="round"/>
-<path d="M137.5343184837189 464.45398902354583L143 474L148.4656815162811 464.45398902354583" stroke="#8acaff" stroke-width="3" fill="none" stroke-linejoin="round"/></svg>
+<rect width="1120" height="494" fill="#ffffff"/>
+<text x="35" y="47" fill="#171b1e" font-size="29" font-weight="700" text-anchor="start">How a program reaches the pins</text>
+<text x="1085" y="45" fill="#275b80" font-size="17" font-weight="700" text-anchor="end">01   /   ARCHITECTURE</text>
+<path d="M35 70H1085" stroke="#171b1e" stroke-width="1" fill="none" stroke-linejoin="round"/>
+<rect x="36" y="100" width="214" height="86" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="143" y="138" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Host SPI</text>
+<text x="143" y="166" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Mode 0  ·  fixed pins</text>
+<rect x="326" y="100" width="240" height="86" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="446" y="138" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Program memory</text>
+<text x="446" y="166" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">64 × 24-bit words</text>
+<rect x="643" y="100" width="195" height="86" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="740.5" y="138" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Data store</text>
+<text x="740.5" y="166" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">16 bytes</text>
+<rect x="872" y="100" width="212" height="86" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="978" y="138" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Host FIFOs</text>
+<text x="978" y="166" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">4 bytes each way</text>
+<path d="M250 143L324 143" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M314.45398902354583 148.4656815162811L324 143L314.45398902354583 137.5343184837189" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M285 143V83H978" stroke="#275b80" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M740 83L740 99" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M734.534318483719 89.45398902354586L740 99L745.465681516281 89.45398902354586" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M978 83L978 99" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M972.534318483719 89.45398902354586L978 99L983.465681516281 89.45398902354586" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<rect x="326" y="240" width="758" height="81" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="705" y="275.5" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Instruction engine</text>
+<text x="705" y="303.5" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Fetch a word, test a condition, update pins or start a transfer</text>
+<path d="M446 186L446 239" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M440.5343184837189 229.45398902354586L446 239L451.4656815162811 229.45398902354586" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M740 186L740 239" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M734.534318483719 229.45398902354586L740 239L745.465681516281 229.45398902354586" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M740 224L740 187" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M745.465681516281 196.54601097645414L740 187L734.534318483719 196.54601097645414" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M978 186L978 239" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M972.534318483719 229.45398902354586L978 239L983.465681516281 229.45398902354586" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M978 224L978 187" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M983.465681516281 196.54601097645414L978 187L972.534318483719 196.54601097645414" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M143 186V280" stroke="#275b80" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M143 280L325 280" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M315.45398902354583 285.4656815162811L325 280L315.45398902354583 274.5343184837189" stroke="#275b80" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<text x="160" y="223" fill="#40474b" font-size="18" font-weight="400" text-anchor="start">Configure</text>
+<text x="160" y="247" fill="#40474b" font-size="18" font-weight="400" text-anchor="start">Start / stop</text>
+<rect x="36" y="369" width="214" height="88" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="143" y="408" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">P0 – P7</text>
+<text x="143" y="436" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Bidirectional pins</text>
+<rect x="327" y="369" width="212" height="88" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="433" y="408" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Direct I/O</text>
+<text x="433" y="436" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Drive or sample</text>
+<rect x="567" y="369" width="252" height="88" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="693" y="408" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">Serial I/O</text>
+<text x="693" y="436" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Timed RX · queued TX</text>
+<rect x="846" y="369" width="238" height="88" fill="#ffffff" stroke="#171b1e" stroke-width="1.5"/>
+<text x="965" y="408" fill="#171b1e" font-size="22" font-weight="700" text-anchor="middle">SPI transfers</text>
+<text x="965" y="436" fill="#171b1e" font-size="18" font-weight="400" text-anchor="middle">Send and collect</text>
+<path d="M433 321L433 368" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M427.5343184837189 358.45398902354583L433 368L438.4656815162811 358.45398902354583" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M433 457V475H143" stroke="#171b1e" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M693 321L693 368" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M687.534318483719 358.45398902354583L693 368L698.465681516281 358.45398902354583" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M693 457V475H143" stroke="#171b1e" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M965 321L965 368" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M959.534318483719 358.45398902354583L965 368L970.465681516281 358.45398902354583" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M965 457V475H143" stroke="#171b1e" stroke-width="2" fill="none" stroke-linejoin="round"/>
+<path d="M143 475L143 458" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M148.4656815162811 467.54601097645417L143 458L137.5343184837189 467.54601097645417" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M143 463L143 474" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+<path d="M137.5343184837189 464.45398902354583L143 474L148.4656815162811 464.45398902354583" stroke="#171b1e" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
