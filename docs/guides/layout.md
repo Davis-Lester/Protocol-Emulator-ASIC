@@ -51,6 +51,8 @@ Both panels show the same 26 × 16 µm window around a flip-flop named `_34132_`
 
 ![The same instruction-memory window with and without overlying metal](../images/renders/04-transistor-and-routing-detail.png)
 
+In a separate experiment we designed a [custom CMOS inverter](custom-macros.md) and traced it from the schematic to a routed test layout. That work also measured how much area the instruction memory used in an earlier build.
+
 ## Separate the wiring
 
 The exploded view separates four drawn metal layers so you can follow their patterns. The actual spacing is much smaller. The process also offers TopMetal1, which has no drawn geometry in this macro.

@@ -20,6 +20,7 @@
 - [Add three invented protocols after routing](evidence/INVENTED_PROTOCOLS.md). The peers check timing, direction changes and recovery.
 - [Handle a lost reply](evidence/TRANSACTION_GATE.md). Compare two programs that receive an identical retry and decide whether to repeat the write.
 - [Explore the physical layout](guides/layout.md). See where the instructions live, why two fixed interfaces came out and how the design reached 50 MHz.
+- [Build a custom cell](guides/custom-macros.md). Follow two transistors from schematic through layout, extraction and timing, then see why instruction memory was the larger design question.
 
 ## Check the evidence
 

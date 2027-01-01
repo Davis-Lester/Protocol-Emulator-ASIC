@@ -118,7 +118,7 @@ Zoom in on one of those cyan dots. Both panels show the same 26 × 16 µm region
 
 ![The same instruction memory region at transistor level and with metal routing visible](docs/images/renders/04-transistor-and-routing-detail.png)
 
-[Explore the layout, timing fixes and USB/Ethernet tradeoffs](docs/guides/layout.md)
+[Explore the layout, timing fixes and USB/Ethernet tradeoffs](docs/guides/layout.md) · [Inside the custom CMOS inverter experiment](docs/guides/custom-macros.md)
 
 ## Limits
 
