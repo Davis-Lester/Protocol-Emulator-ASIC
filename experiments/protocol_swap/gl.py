@@ -15,6 +15,10 @@ from .score import audit
 TRACE = '93094d6028e38ebd80db1a0433bca337626e31a82b20a0d353ba6c8624a80548'
 
 
+# Same 240 records, archived Windows CRLF and native Linux LF respectively.
+TRACE_HASHES = {TRACE, '264b2f0a8d90a225c05f575936076c664de16bb910a011639546fc9100995544'}
+
+
 def mapped_bench():
     """Bind monitors to the preserved state of this exact flattened netlist."""
     text = (here/'swap_tb.sv').read_text()
@@ -66,7 +70,7 @@ def main(archive, models, reference):
     if not __debug__:
         raise RuntimeError('run without -O')
     ref = json.loads((reference/'report.json').read_text())
-    assert ref['passed'] and ref['evidence']['trace.txt']==TRACE
+    assert ref['passed'] and ref['evidence']['trace.txt'] in TRACE_HASHES
     for name,h in ref['evidence'].items():
         assert sha((reference/name).read_bytes())==h, name
     verify_inputs(ref, here, ('swap_tb.sv','replay.py','score.py'))
@@ -96,7 +100,7 @@ def main(archive, models, reference):
     def run(name,*args):
         start=time.monotonic()
         with (out/(name+'.log')).open('wb') as stream:
-            p=subprocess.run(args,cwd=out,stdout=stream,stderr=subprocess.STDOUT,timeout=600)
+            p=subprocess.run(args,cwd=out,stdout=stream,stderr=subprocess.STDOUT,timeout=14400)
         report['commands'].append([name,p.returncode,round(time.monotonic()-start,2),*args])
         log=(out/(name+'.log')).read_text(errors='replace')
         if p.returncode or '** Fatal:' in log or '** Error:' in log:
@@ -104,12 +108,10 @@ def main(archive, models, reference):
         return log
 
     try:
-        report['version']=run('version','vsim','-version')
-        run('library','vlib','work')
-        run('compile','vlog','-sv','+define+FUNCTIONAL','+define+SIM',*cells,TOP,'mapped.sv')
-        log=run('sim','vsim','-c','-do','onerror {quit -code 1}; run -all; quit -f',
-                '-onfinish','exit','swap_tb')
-        assert 'PASS swap 3980576 cycles 267 commands' in log and 'Errors: 0,' in log
+        from experiments.simulator import Simulator
+        sim = Simulator(run, report, 'swap_tb', [*cells,TOP,'mapped.sv'], functional=True)
+        log=sim.simulate('sim', allow_gate_warnings=True)
+        assert 'PASS swap 3980576 cycles 267 commands' in log
         assert (out/'trace.txt').read_text()==(reference/'trace.txt').read_text()
         report['result']=audit(out)
         assert report['result']==ref['result']

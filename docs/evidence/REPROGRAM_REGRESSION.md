@@ -7,16 +7,17 @@ selection: load the 45-word CRC responder, run it, STOP, load the 47-word
 forwarder, restore RX ownership/arm, and START on the same continuously clocked
 ASIC instance. Both programs use the same RTL and feature settings.
 
-From the repo root with Python 3.10+ and installed Questa:
+Run from the repo root with Python 3.10+ and Icarus on PATH.
 
 ```powershell
-python -B scripts/questa_reprogram.py
+python -B scripts/questa_reprogram.py --icarus
 ```
 
-Use --bin to specify the directory containing vlib, vlog and vsim if they are outside PATH. Missing tools, timeout, missing
-completion marker or failed semantics return nonzero and retain failure logs.
-Do not use Python -O: the checkers use assertions. Each tool is capped at 300s;
-overall execution admission cap 20min; simulation watchdog 500000 clocks.
+Use `--bin` to point to the directory containing `iverilog` and `vvp` if they are outside PATH.
+Omit `--icarus` only for the optional Questa run. Missing tools, timeout, a
+missing completion marker or failed checks return nonzero and retain logs.
+Keep Python assertions enabled. The watchdog limits simulation to 500,000 clocks.
+The wall-clock limits are 5,400 seconds for `vvp` and 300 seconds for other tools.
 No PDK, network, ignored source reports or old absolute local path is needed.
 
 Programs are programs/crc16_reply_only.asm and crc16_forward_spi.asm. The runner

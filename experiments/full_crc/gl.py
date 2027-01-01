@@ -85,16 +85,15 @@ def replay(archive, models, reference, *groups):
     def run(name,*args):
         t=time.monotonic()
         with (out/(name+'.log')).open('wb') as log:
-            p=subprocess.run(args,cwd=out,stdout=log,stderr=subprocess.STDOUT,timeout=3600)
+            p=subprocess.run(args,cwd=out,stdout=log,stderr=subprocess.STDOUT,timeout=28800)
         log=(out/(name+'.log')).read_text(errors='replace')
         report['commands'].append([name,p.returncode,round(time.monotonic()-t,2),*args])
         save()
         if p.returncode or '** Fatal:' in log or '** Error:' in log:
             raise RuntimeError(log[-800:])
         return log
-    report['version']=run('version','vsim','-version')
-    run('library','vlib','work')
-    run('compile','vlog','-sv','+define+FUNCTIONAL','+define+SIM',*map(str,paths),TOP,'bench.sv')
+    from experiments.simulator import Simulator
+    sim = Simulator(run, report, 'store_tb', [*map(str,paths),TOP,'bench.sv'], functional=True)
     for g in groups or ['smoke','abort','timing','syndrome','bits']:
         suite=abort if g=='abort' else rtl
         f=suite.make(g)
@@ -102,12 +101,12 @@ def replay(archive, models, reference, *groups):
         assert vectors==(ref/(g+'.vec')).read_text()
         (out/'frames.vec').write_text(vectors)
         (out/(g+'.vec')).write_text(vectors)
-        log=run(g,'vsim','-c','-do','onerror {quit -code 1}; run -all; quit -f','-onfinish','exit','store_tb')
+        log=sim.simulate(g, allow_gate_warnings=True)
         def events(text):
-            return re.findall(r'^# (?:CMD|DONE|START|DRIVE|EDGE|END|REJECT|ABORT|PASS) .*$',text,re.M)
+            return re.findall(r'^(?:CMD|DONE|START|DRIVE|EDGE|END|REJECT|ABORT|PASS) .*$',re.sub(r'^# ', '', text, flags=re.M),re.M)
         actual=events(log)
         expected=events((ref/(g+'.log')).read_text())
-        assert actual and actual[-1].startswith('# PASS ') and actual==expected, (actual[-3:],expected[-3:])
+        assert actual and actual[-1].startswith('PASS ') and actual==expected, (actual[-3:],expected[-3:])
         result=suite.score(f,log)
         assert result==base['results'][g][1] or json.loads(json.dumps(result))==base['results'][g][1]
         report['results'][g]=[len(actual),actual[-1],result,rtl.digest(log.encode())]

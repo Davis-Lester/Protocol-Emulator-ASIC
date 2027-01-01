@@ -83,7 +83,7 @@ def main():
     assert identities[2] == [47,json.loads((root/'test/reprogram/images.json').read_text())['forward']['encoded_sha256']]
     (out/'images.hex').write_text(''.join((out/f'{i}.hex').read_text() for i in range(1,5)))
     def run(name,*args):
-        p=subprocess.run(args,cwd=out,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
+        p=subprocess.run(args,cwd=out,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=1200)
         (out/(name+'.log')).write_bytes(p.stdout)
         report['commands'].append([name,p.returncode,*args])
         log=p.stdout.decode(errors='replace')
@@ -91,11 +91,10 @@ def main():
             raise RuntimeError(log[-700:])
         return log
     try:
-        report['version']=run('version','vsim','-version')
-        run('library','vlib','work')
-        run('compile','vlog','-sv',*map(str,paths))
-        log=run('sim','vsim','-c','-do','onerror {quit -code 1}; run -all; quit -f','-onfinish','exit','swap_tb')
-        assert 'PASS swap 3980576 cycles 267 commands' in log and 'Errors: 0, Warnings: 0' in log
+        from experiments.simulator import Simulator
+        sim = Simulator(run, report, 'swap_tb', [*map(str,paths)], functional=False)
+        log=sim.simulate('sim')
+        assert 'PASS swap 3980576 cycles 267 commands' in log
         from .score import audit
         report['result']=audit(out)
         report['evidence']={p.name:sha(p.read_bytes()) for p in out.iterdir()

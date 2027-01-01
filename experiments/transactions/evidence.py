@@ -1,4 +1,4 @@
-"""Recheck saved Questa pairs offline without modifying either record."""
+"""Recheck saved RTL and gate pairs offline without modifying either record."""
 from experiments.source_record import matches_source
 import json
 from pathlib import Path
@@ -26,8 +26,10 @@ def verify(suite, rtl, gate):
         report = json.loads((folder/"report.json").read_text())
         reports.append(report)
         assert report["passed"] and report["version"].strip()
-        assert [c[0] for c in report["commands"]] == [
-            "version", "library" if folder == rtl else "lib", "compile", "sim"]
+        setup = "runtime" if report.get("simulator") == "icarus" else "library"
+        if folder == gate and "simulator" not in report:
+            setup = "lib"  # original Questa gate records
+        assert [c[0] for c in report["commands"]] == ["version", setup, "compile", "sim"]
         assert all(c[1] == 0 for c in report["commands"])
         for name, expected in report["files"].items():
             directory = folder
@@ -46,7 +48,12 @@ def verify(suite, rtl, gate):
         assert gl.sha((folder/"bench.vec").read_text().encode()) == gl.VECTORS[suite]
         assert gl.sha((folder/"events.txt").read_text().encode()) == gl.TRACES[suite]
         log = (folder/"sim.log").read_text(errors="replace")
-        assert f"PASS limits {len(rows)} rows {cycles} cycles" in log and "Errors: 0," in log
+        assert f"PASS limits {len(rows)} rows {cycles} cycles" in log
+        if report.get("simulator") == "icarus":
+            from experiments.simulator import check_icarus
+            check_icarus(log)
+        else:
+            assert "Errors: 0," in log
         assert "** Fatal:" not in log and "** Error:" not in log
     assert gl.sha((rtl/"model.txt").read_text().encode()) == gl.TRACES[suite]
     r, g = reports

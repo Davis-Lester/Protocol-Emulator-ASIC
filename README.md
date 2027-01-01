@@ -140,4 +140,4 @@ python -m experiments.transactions.demo
 
 [First assembly example](docs/guides/engine.md#change-the-pulse) · [50 MHz instruction set](docs/ARCHITECTURE.md) · [Host SPI commands](docs/guides/host.md) · [Assembler](tools/README.md) · [Wiring examples](docs/guides/examples.md)
 
-[Documentation map](docs/README.md) · [Reproduce the results](docs/COMPETITION.md) · [Test suite](verification/README.md) · [License](LICENSE)
+[Tech stack](docs/TECH_STACK.md) · [Documentation map](docs/README.md) · [Reproduce the results](docs/COMPETITION.md) · [Test suite](verification/README.md) · [License](LICENSE)

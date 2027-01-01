@@ -108,7 +108,7 @@ and rejects six mutations per trace. For either original submission, append --ar
 path to check the ZIP, embedded commit and run, physical inputs and
 routed Verilog. The original gate runner specifically requires the
 candidate ZIP from 51892101097. The traces are recorded evidence. For fresh simulations
-follow the [Questa replay](evidence/PROTOCOL_SWAP.md) with the original archive
+follow the [functional gate replay](evidence/PROTOCOL_SWAP.md) with the original archive
 and matching functional CMOS5L models. No SDF was applied. Timing comes
 from the original routed static timing analysis.
 

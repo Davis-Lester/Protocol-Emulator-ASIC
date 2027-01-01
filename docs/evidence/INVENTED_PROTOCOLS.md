@@ -89,7 +89,7 @@ qualification, external electronics, fabrication or board results.
 
 The hardware baseline is cd0ee558502e92863050afbb81aa2e70c6501ccb.
 Use Python 3.12 with assertions enabled. The first two commands require
-no EDA tools. For HDL use Questa Intel Starter 2023.3 on PATH. For gates
+no EDA tools. For HDL use [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. For gates
 supply the [main GDS run 51979229600](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600)
 attempt-1 tt_submission.zip and a directory with the pinned functional
 sg13cmos5l_udp.v and sg13cmos5l_stdcell.v. Substitute the three printed

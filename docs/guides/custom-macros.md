@@ -14,23 +14,25 @@ An inverter has an easy truth table. That made it a good way to find out whether
 
 We drew the schematic and testbench in Xschem and built the physical cell in Magic using the IHP SG13CMOS5L process. Both transistors share a gate signal, `IN`. Their drains meet at `OUT`. Each source connects to its own supply, with a physical contact for the well or substrate.
 
-![CMOS inverter schematic with a shared input, joined drains and separate body ties to VDD and VSS](../images/diagrams/inverter-schematic.svg)
+```text
+                     VDD
+                      │
+               ┌──────┴──────┐
+ IN ──────┬────┤    PMOS     │  W = 0.60 µm
+          │    └──────┬──────┘
+          │           ├──────── OUT
+          │    ┌──────┴──────┐
+          └────┤    NMOS     │  W = 0.30 µm
+               └──────┬──────┘
+                      │
+                     VSS
+```
 
-*Redrawn from `inverter.sch` using the Xschem wire coordinates and device dimensions. The horizontal connections on the right of each transistor tie its body to its supply.*
+*Simplified connectivity. Both devices have one finger and a 0.13 µm channel length. The drawing omits the body connections and is not a mask view.*
 
 When IN is low, the PMOS pulls OUT up. When IN is high, the NMOS pulls it down. The PMOS is twice as wide as the NMOS. One way to judge that sizing is to compare how long the output takes to rise and fall under the same load.
 
 The testbench drove the input between 0 and 1.2 V with 50 ps rising and falling edges. It placed a 10 fF capacitor on the output. A DC sweep located the switching point at **0.618684 V**, close to the midpoint of the supply. A transient simulation measured both directions of propagation delay.
-
-## From the schematic to the layout
-
-![Two views of the inverter GDS at the same scale. The PMOS sits above the NMOS. Metal1 joins the gates in the center and the drains on the right.](../images/diagrams/inverter-layout.svg)
-
-*Both views come from the original `inverter.gds`. The left view hides Metal1. The right view shows all six drawing layers. The colors, labels and dashed cell boundary are annotations.*
-
-On the left, look for the two places where orange polysilicon crosses green active silicon. Each crossing forms a transistor channel. The upper crossing is twice as tall as the lower one, matching the 0.60 µm and 0.30 µm widths in the schematic. The isolated green regions at the far left are the well and substrate taps.
-
-On the right, follow **IN** along the center blue trace to the two gate contacts. The blue trace on the right joins the drains at **OUT**. The short horizontal runs from **VDD** and **VSS** connect each source to its tap. The white squares mark contacts between layers.
 
 ## The first layout failed
 
@@ -175,8 +177,6 @@ The following identifiers refer to the archived engineering records. The source 
 
 | Record | SHA-256 |
 | --- | --- |
-| Xschem source `inverter.sch` | `6ec9b13e57cd9e627d3703aad79737996463072a96d275f1d5abb20088b5390c` |
-| Standalone Magic export `inverter.gds` | `69243f73816b1c4587d3b0059de4828988fc91c44f624bf570cab3481a9de54c` |
 | `inverter-handoff-89d42ee6-dev6.tar.gz`, 928 verified payload files | `a7edb88f46b0aa5d51a132cc3f847ddd52a5986c737ff4599f1de788a3114701` |
 | Experimental full-chip `pdn-fix/nwell-spacing/final.gds` | `9394778b6a5c14f37360a20f5c3be9e7603b74c305bf1f3c66d02145ea5f3492` |
 | Earlier JTAG synthesis log archive, source `e43fd6c627526a69138462fc3dcaabd901254c45` | `42c31404ac169b8fc05ece862a7df30d14e0ecfea9c635841893202788b147f0` |

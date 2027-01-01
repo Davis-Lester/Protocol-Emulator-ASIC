@@ -140,19 +140,17 @@ def run(archive,models,suite):
         start=time.monotonic()
         log=out/(name+'.log')
         with log.open('wb') as fp:
-            p=subprocess.run(args,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=900)
+            p=subprocess.run(args,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=14400)
         report['commands'].append([name,p.returncode,round(time.monotonic()-start,2),*args])
         text=log.read_text(errors='replace')
         if p.returncode or '** Fatal:' in text or '** Error:' in text:
             raise RuntimeError(text[-1200:])
         return text
     try:
-        report['version']=execute('version','vsim','-version')
-        execute('lib','vlib','work')
-        execute('compile','vlog','-sv','+define+FUNCTIONAL','+define+SIM',*map(str,paths),TOP,'mapped.sv')
-        log=execute('sim','vsim','-c','-onfinish','exit','-do',
-                    'onerror {quit -code 1}; run -all; quit -f','limits_tb')
-        assert f'PASS limits {len(rows)} rows' in log and 'Errors: 0,' in log
+        from experiments.simulator import Simulator
+        sim = Simulator(execute, report, 'limits_tb', [*map(str,paths),TOP,'mapped.sv'], functional=True)
+        log=sim.simulate('sim', allow_gate_warnings=True)
+        assert f'PASS limits {len(rows)} rows' in log
         report['clock_load_warnings']=check_warnings(log,design)
         audit(out,suite,cases,words)
         report['passed']=True

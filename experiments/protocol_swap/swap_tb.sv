@@ -45,7 +45,7 @@ module swap_tb;
     repeat(count) begin
       #10; clk=1; #10; clk=0; #0;
       if(locked) begin
-        if({rst_n,ena,dut.active,dut.fault}!==4'b1110 || $isunknown({pins,uo_out[4:1]}))
+        if({rst_n,ena,dut.active,dut.fault}!==4'b1110 || (^{pins,uo_out[4:1]} === 1'bx))
           $fatal(1,"fault/reset/X cycle %d phase %d row %d",cycles,phase,row);
         if(start_at<0 && {uio_oe,dut.running}!==0) $fatal(1,"swap leak");
         if(start_at>=0 && phase!=3 && uio_oe[7:1]!==0) $fatal(1,"wrong pins");
@@ -60,9 +60,9 @@ module swap_tb;
     if(!fd || !trace) $fatal(1,"files");
     $readmemh("images.hex",expected_words);
     tick(6);rst_n=1;tick(8);locked=1;
-    while(!$feof(fd)) begin
+    while(!$feof(fd)) begin : read_frame
       n=$fscanf(fd,"%d %d %d %d %h %h\n",tag,h,bits,req_bits,frame,expected);
-      if(n==-1) break;
+      if(n==-1) disable read_frame;
       if(n!=6) $fatal(1,"format");
       row=row+1;
       if(tag!=0 && ui_in!==4) $fatal(1,"host active in workload");

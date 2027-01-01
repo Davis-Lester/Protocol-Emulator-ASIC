@@ -55,7 +55,7 @@ module store_tb #(parameter ENABLE=1, SERIAL=1);
   end
   always @(negedge clk) begin
     if (rst_n && ena && dut.active) begin
-      if ($isunknown({line,uio_oe,uo_out[4:1]}) || uio_oe[7:1]!==0)
+      if ((^{line,uio_oe,uo_out[4:1]} === 1'bx) || uio_oe[7:1]!==0)
         $fatal(1,"unknown or extra output at row %d",row);
       if(line!==prev) $display("EDGE %0d %b",cycles-start_at-1,line);
       if (cycles-last_write<4 && written<valid_lanes) begin
@@ -85,9 +85,9 @@ module store_tb #(parameter ENABLE=1, SERIAL=1);
     fd=$fopen("frames.vec","r");
     if(!fd) $fatal(1,"missing frames");
     reset_chip();
-    while(!$feof(fd)) begin
+    while(!$feof(fd)) begin : read_frame
       n=$fscanf(fd,"%d %d %d %d %h %h\n",tag,h,bits,req_bits,frame,expected);
-      if(n==-1) break;
+      if(n==-1) disable read_frame;
       if(n!=6) $fatal(1,"vector");
       row=row+1;
       case(tag)

@@ -14,7 +14,7 @@ show where SPI sampled data during the UART reply.
 ## Reproduce the RTL experiment
 
 Run `python -m experiments.protocol_swap.replay` from the repository root
-with Python assertions enabled and Questa on PATH. No PDK is used.
+with Python assertions enabled and [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. No PDK is used.
 The [driver](../../experiments/protocol_swap/replay.py) assembles the images,
 checks the 11 physical input hashes, and generates the host transactions.
 The [bench](../../experiments/protocol_swap/swap_tb.sv) instantiates the ASIC

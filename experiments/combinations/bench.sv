@@ -15,7 +15,7 @@ module combinations_tb;
       cycle=cycle+1;
       if(cycle>12000000) $fatal(1,"cycle limit");
       if(cycle>8) begin
-        if($isunknown({observed,uo_out}) || uo_out[2]!==0 || uo_out[7:5]!==0)
+        if((^{observed,uo_out} === 1'bx) || uo_out[2]!==0 || uo_out[7:5]!==0)
           $fatal(1,"fault/X at cycle %0d row %0d status %h",cycle,row,uo_out);
         if(due==cycle && !uo_out[1]) $fatal(1,"missing launch");
         if(uo_out[1] && !prev_value[16]) begin
@@ -32,9 +32,9 @@ module combinations_tb;
     fd=$fopen("cases.vec","r");logfd=$fopen("trace.txt","w");
     if(!fd || !logfd) $fatal(1,"files");
     tick(6);rst_n=1;tick(8);
-    while(!$feof(fd)) begin
+    while(!$feof(fd)) begin : read_frame
       n=$fscanf(fd,"%d %d %d %d %h %h\n",tag,h,bits,req,frame,expected);
-      if(n==-1) break;
+      if(n==-1) disable read_frame;
       row=row+1;
       if(n!=6) $fatal(1,"bad row");
       case(tag)

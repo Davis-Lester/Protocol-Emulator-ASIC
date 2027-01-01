@@ -38,7 +38,7 @@ module limits_tb;
     end
     #1;
     if(watch) begin
-      if($isunknown({pins,uio_oe,uo_out}) || uo_out[2]) $fatal(1,"fault or X");
+      if((^{pins,uio_oe,uo_out} === 1'bx) || uo_out[2]) $fatal(1,"fault or X");
       if((!kind || cycle-origin<cutoff) && (!uo_out[1] || uio_oe!==8'h5a))
         $fatal(1,"drive lost");
       if(kind && cycle-origin>=cutoff && (uo_out[1] || uio_oe!==0 || pins!==0))
@@ -51,9 +51,9 @@ module limits_tb;
     fd=$fopen("bench.vec","r");logfd=$fopen("events.txt","w");
     if(!fd || !logfd) $fatal(1,"files");
     clocks(6);rst_n=1;clocks(8);
-    while(!$feof(fd)) begin
+    while(!$feof(fd)) begin : read_frame
       rc=$fscanf(fd,"%d %d %d %d %h %h\n",tag,h,n,k,data,expected);
-      if(rc==-1) break;
+      if(rc==-1) disable read_frame;
       if(rc!=6) $fatal(1,"format");
       row=row+1;
       case(tag)

@@ -6,6 +6,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 from experiments.protocol_swap import replay, score
+from experiments.protocol_swap.gl import TRACE_HASHES
 from experiments.full_crc.gl import TOP, ZIP, NET
 
 ARCHIVES = {
@@ -18,7 +19,6 @@ PROGRAMS = (
     "794751ef1f79c163ca4f8fd66320bfdacac75534e2b4242d271bb86fbdaeb411",
     "42497a795fd456b59456e3eb0c9dd45d96796d473b23f58b17f59212c259c6f8",
 )
-TRACE = "93094d6028e38ebd80db1a0433bca337626e31a82b20a0d353ba6c8624a80548"
 VECTORS = "1ca21d33f08f0c150781b81990c854800def2064d0cce411f8fc358bf37ef502"
 
 
@@ -52,7 +52,7 @@ def check(args):
         print("PASS archived ZIP, inputs and routed Verilog", run, commit)
     for folder in args.trace:
         path = folder / "trace.txt"
-        assert sha256(path.read_bytes()).hexdigest() == TRACE, path
+        assert sha256(path.read_bytes()).hexdigest() in TRACE_HASHES, path
         result = score.audit(folder)
         assert result["swaps"] == [33840, 57296, 71120]
         assert result["phases"][2]["overlap"] == 8

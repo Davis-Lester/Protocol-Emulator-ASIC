@@ -66,7 +66,7 @@ def run(args):
     def execute(name,*cmd):
         log=out/(name+'.log')
         with log.open('wb') as fp:
-            p=subprocess.run(cmd,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=600)
+            p=subprocess.run(cmd,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=7200)
         report['commands'].append([name,p.returncode,*cmd])
         text=log.read_text(errors='replace')
         if p.returncode or '** Fatal:' in text or '** Error:' in text:
@@ -93,13 +93,11 @@ def run(args):
                 assert digest(path)==h
                 paths.append(path)
             paths.append(out/TOP)
-        report['version']=execute('version','vsim','-version')
-        execute('library','vlib','work')
-        compile_log=execute('compile','vlog','-sv','+define+SIM','+define+FUNCTIONAL',*map(str,paths),str(HERE/'bench.sv'))
-        assert 'Errors: 0, Warnings: 0' in compile_log
-        log=execute('sim','vsim','-c','-onfinish','exit','-do','onerror {quit -code 1}; run -all; quit -f','combinations_tb')
+        from experiments.simulator import Simulator
+        sim = Simulator(execute, report, 'combinations_tb', [*map(str,paths),str(HERE/'bench.sv')], functional=True)
+        log=sim.simulate('sim', allow_gate_warnings=True)
         m=re.search(r'PASS combinations (\d+) launches (\d+) commands (\d+) cycles',log)
-        assert m and 'Errors: 0,' in log,log[-650:]
+        assert m,log[-650:]
         launches,commands,cycles=map(int,m.groups())
         assert launches==len(stats['launches']) and commands==stats['commands']
         warnings=[l for l in log.splitlines() if '** Warning:' in l]

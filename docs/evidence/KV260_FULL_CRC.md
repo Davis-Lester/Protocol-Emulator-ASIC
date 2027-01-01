@@ -20,7 +20,7 @@ python -m fpga.full_crc.prepare
 
 Replace the audit path with the printed RTL run directory. The three
 model tests run automatically under test-model. The five RTL suites use
-Questa locally. The last command uses the Windows UCRT64 Verilator setup
+Icarus locally. The last command uses the Windows UCRT64 Verilator setup
 and writes a tested source bundle and checksum under a new runs directory.
 The cyclic model starts at PLAY. The RTL regression checks actual SPI
 transactions. Neither depends on another checkout.
@@ -98,7 +98,7 @@ merged main a117d3c. Only the routed Verilog from the tt_submission
 subdirectory is compiled alongside the CMOS5L functional models and the
 bench. No ASIC RTL files from the ZIP are compiled.
 
-To reproduce, use Python with assertions enabled and Questa on PATH.
+To reproduce, use Python with assertions enabled and [Icarus 13](../TECH_STACK.md#simulate-the-rtl) on PATH.
 Use the exact archived ZIP and a directory containing sg13cmos5l_udp.v
 and sg13cmos5l_stdcell.v (hashes pinned in [the driver](../../experiments/full_crc/gl.py)).
 Keep the cell models and archive outside version control. Set $rtl to the

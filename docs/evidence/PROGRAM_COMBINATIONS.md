@@ -77,8 +77,7 @@ Each execution has a 160,000-clock model bound and each simulation a
 
 ## Reproduction and records
 
-Hardware baseline cd0ee558502e92863050afbb81aa2e70c6501ccb. Python 3.12.7, assertions enabled, Questa Intel Starter 2023.3
-on PATH, 20 ns clock. RTL uses no PDK. Gate simulation uses the
+Hardware baseline cd0ee558502e92863050afbb81aa2e70c6501ccb. The original run used Python 3.12.7 and Questa Intel Starter 2023.3 at a 20 ns clock period. For replay use Python with assertions enabled and [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. RTL uses no PDK. Gate simulation uses the
 [main storage archive](https://github.com/Davis-Lester/Protocol-Emulator-ASIC/actions/runs/51979229600)
 from 38cb31e6b459d493d30bfd337c1a469901118155, attempt 1, LibreLane
 3.1.0, ihp-sg13cmos5l e73adb4045731ddec21634146d536380057f6a26.

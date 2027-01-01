@@ -1,4 +1,4 @@
-"""Run the unchanged ASIC top through Mode 0 SPI with Questa."""
+"""Run the unchanged ASIC top through Mode 0 SPI."""
 from .study import code,wire,play,capture,image,sent_period,validate,crc_hqx,root
 from experiments.store_rtl.vectors import Frames
 from pathlib import Path
@@ -118,24 +118,23 @@ def main(groups):
  rev=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
  m=dict(commit=rev,image=sha,pdk='none, RTL',commands=[],results={},sources={p.name:digest(p.read_bytes()) for p in files+[tb]+list(Path(__file__).parent.glob('*.py'))})
  def execute(name,*args):
-  p=subprocess.run(list(map(str,args)),cwd=out,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=300)
+  p=subprocess.run(list(map(str,args)),cwd=out,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,timeout=2400)
   (out/(name+'.log')).write_bytes(p.stdout)
   m['commands'].append([name,p.returncode,*map(str,args)])
   if p.returncode:raise RuntimeError(p.stdout[-700:])
   return p.stdout.decode(errors='replace')
  try:
-  m['version']=execute('version','vsim','-version')
-  execute('library','vlib','work')
-  execute('compile','vlog','-sv',*files,tb)
+  from experiments.simulator import Simulator
+  sim = Simulator(execute, m, 'store_tb', [*files,tb], functional=False)
   for group in groups:
    from . import abort
    suite=abort.make if group=='abort' else make
    f=suite(group);vec='\n'.join(f.rows)+'\n'
    for name in ('frames',group):(out/(name+'.vec')).write_text(vec)
    (out/(group+'.json')).write_text(json.dumps(f.cases))
-   log=execute(group,'vsim','-c','-do','onerror {quit -code 1}; run -all; quit -f','-onfinish','exit','store_tb')
+   log=sim.simulate(group)
    passed=re.search(r'PASS (\d+) rows (\d+) requests (\d+) byte checks (\d+) cycles',log)
-   assert passed and 'Fatal:' not in log and 'Errors: 0, Warnings: 0' in log,log[-700:]
+   assert passed and 'Fatal:' not in log,log[-700:]
    result=(abort.score if group=='abort' else score)(f,log)
    if group=='timing':assert result['crc4']==list(range(16))
    m['results'][group]=[passed.groups(),result]

@@ -1,6 +1,6 @@
 # Run a program locally
 
-[Documentation](README.md) · [Instruction set](ARCHITECTURE.md)
+[Documentation](README.md) · [Tech stack and RTL demos](TECH_STACK.md) · [Instruction set](ARCHITECTURE.md)
 
 Use Python 3.12 with assertions enabled. Run these commands from the repository root. The first example needs only the standard library.
 

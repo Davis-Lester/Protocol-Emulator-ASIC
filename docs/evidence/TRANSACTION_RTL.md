@@ -92,8 +92,7 @@ is a tested point for these inputs, not a general minimum or ACK deadline.
 
 ## Reproduce
 
-Integration runner 54033b4. Python 3.12 and Questa
-Intel Starter 2023.3 on PATH. Run from the worktree root. Substitute the
+The original run used 54033b4 and Questa Intel Starter 2023.3. For replay use Python 3.12 and [Icarus](../TECH_STACK.md#simulate-the-rtl) on PATH. Run from the worktree root. Substitute the
 directory printed by the first command in the next two commands.
 
     python -m experiments.transactions.rtl

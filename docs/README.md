@@ -1,6 +1,6 @@
 # Protocol Emulator documentation
 
-[Project](../README.md) · [Pinout](info.md) · [Instruction set](ARCHITECTURE.md) · [Host SPI](guides/host.md) · [Results](COMPETITION.md)
+[Project](../README.md) · [Pinout](info.md) · [Instruction set](ARCHITECTURE.md) · [Host SPI](guides/host.md) · [Tech stack](TECH_STACK.md) · [Results](COMPETITION.md)
 
 **Start with [the engine](guides/engine.md)** to see how adding two instructions turns a UART responder into a UART-to-SPI bridge. Both programs run on the same 50 MHz design. The host changes the program through a dedicated SPI port, leaving all eight programmable pins available.
 

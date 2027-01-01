@@ -53,18 +53,17 @@ def simulate(out,cases,rows,bench,options):
                 pdk='none, RTL',commands=[],passed=False)
     def run(name,*args):
         with (out/(name+'.log')).open('wb') as fp:
-            p=subprocess.run(args,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=480)
+            p=subprocess.run(args,cwd=out,stdout=fp,stderr=subprocess.STDOUT,timeout=1200)
         report['commands'].append([name,p.returncode,*args])
         text=(out/(name+'.log')).read_text(errors='replace')
         if p.returncode or '** Fatal:' in text or '** Error:' in text:
             raise RuntimeError(text[-800:])
         return text
     try:
-        report['version']=run('version','vsim','-version')
-        run('library','vlib','work')
-        run('compile','vlog','-sv',*map(str,paths))
-        text=run('sim','vsim','-c','-onfinish','exit','-do','onerror {quit -code 1}; run -all; quit -f','limits_tb')
-        assert 'PASS limits %d rows'%len(rows) in text and 'Errors: 0, Warnings: 0' in text
+        from experiments.simulator import Simulator
+        sim = Simulator(run, report, 'limits_tb', [*map(str,paths)], functional=False)
+        text=sim.simulate('sim')
+        assert 'PASS limits %d rows'%len(rows) in text
         report['passed']=True
         print(text[-360:])
     finally:

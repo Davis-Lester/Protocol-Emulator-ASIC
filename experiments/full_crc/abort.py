@@ -24,12 +24,13 @@ def make(group):
  return f
 
 def score(f,log):
- assert [(int(t),int(n)) for t,n in re.findall(r'^# ABORT (\d+) (\d+)',log,re.M)]==f.aborts
+ log=re.sub(r"^# ", "", log, flags=re.M)
+ assert [(int(t),int(n)) for t,n in re.findall(r'^ABORT (\d+) (\d+)',log,re.M)]==f.aborts
  # An aborted PLAY must never reach the first output or any fault.
- chunks=re.split(r'(?=^# START )',log,flags=re.M)
+ chunks=re.split(r'(?=^START )',log,flags=re.M)
  completed=[]
  for chunk in chunks:
-  if '# ABORT ' in chunk:
-   assert not any(s in chunk for s in ('# DRIVE ','# EDGE ','# REJECT '))
+  if re.search(r'^ABORT ',chunk,re.M):
+   assert not re.search(r'^(DRIVE|EDGE|REJECT) ',chunk,re.M)
   else:completed.append(chunk)
  return dict(interrupts=len(f.aborts),recovery=basescore(f,''.join(completed)))
