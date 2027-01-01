@@ -23,7 +23,7 @@ To see how far that idea goes, I wrote three entirely new wire protocols **after
 | [Gate-level verification](docs/COMPETITION.md#evidence-by-revision) | **25/25 functional gate jobs** and **10/10 Tiny Tapeout prechecks** passed. In a separate [program stress test](docs/evidence/PROGRAM_COMBINATIONS.md), all 64 generated programs matched the model in RTL and all 24 selected for gate simulation matched there too. |
 | [FPGA demonstration](docs/evidence/KV260_SWAP.md) | One bitstream switched from SENT to NEC to UART/SPI and back to SENT **without a chip reset**. A [second FPGA test](docs/evidence/KV260_F5.md) passed **28/28 batches** and caught all 56 deliberately introduced comparison errors. |
 
-The opening render shows the routed layout with illustrative lighting. The 50 MHz result comes from static timing analysis. The FPGA ran at about 20 MHz with internal digital peers. External electrical compatibility and fabricated silicon remain untested.
+The opening render shows the routed layout with illustrative lighting. The 50 MHz result comes from static timing analysis. The [FPGA tests](docs/evidence/README.md#fpga-tests) used internal digital peers and a separate clock. External electrical compatibility and fabricated silicon remain untested.
 
 ## Protocol support
 
@@ -43,9 +43,9 @@ The chip has a dedicated SPI port for loading programs. On the eight programmabl
 | --- | --- |
 | [SENT](docs/evidence/KV260_FULL_CRC.md) | Transmit sensor readings with a CRC-4 per frame. Verify the uploaded list with CRC-16. |
 | [NEC](docs/evidence/PROTOCOL_SWAP.md) | Generate the remote-control pulse envelope. An external circuit supplies the infrared carrier. |
-| [I²C](docs/guides/examples.md#talk-to-an-i2c-target) | Read and write 7-bit targets as a controller with clock stretching. Requires pull-ups. |
-| [PS/2](docs/guides/examples.md#receive-ps2-keyboard-scan-codes) | Receive keyboard scan codes and [send an Echo command](docs/guides/examples.md#send-a-ps2-keyboard-echo). |
-| [JTAG](docs/guides/examples.md#scan-a-jtag-target) and [SWD](docs/guides/examples.md#read-a-serial-wire-debug-port-id) | Scan JTAG instruction and data registers or read an SWD debug port ID with host assistance. |
+| [I²C](docs/legacy/examples.md#talk-to-an-i2c-target) | Read and write 7-bit targets as a controller with clock stretching. Requires pull-ups. |
+| [PS/2](docs/legacy/examples.md#receive-ps2-keyboard-scan-codes) | Receive keyboard scan codes and [send an Echo command](docs/legacy/examples.md#send-a-ps2-keyboard-echo). |
+| [JTAG](docs/legacy/examples.md#scan-a-jtag-target) and [SWD](docs/legacy/examples.md#read-a-serial-wire-debug-port-id) | Scan JTAG instruction and data registers or read an SWD debug port ID with host assistance. |
 | [WS2812B](docs/legacy/STORE_RTL.md#pin-measurements) | Generate LED data pulses from a stored byte list in RTL simulation. |
 | [Kite, Rill and Tern](#three-protocols-invented-after-layout) | Encode pulse widths, answer timed challenges and share bidirectional wires. |
 

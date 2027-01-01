@@ -5,11 +5,11 @@
 Use Python 3.12 with assertions enabled. Run these commands from the repository root. The first example needs only the standard library.
 
 ```sh
-python scripts/workflow.py demo
+python -m tools.assembler programs/pulse.asm -o runs/pulse.hex
 python -m model.engine runs/pulse.hex --clock-hz 50000000 --trace runs/pulse-50.csv --vcd runs/pulse-50.vcd
 ```
 
-The demo assembles [pulse.asm](../programs/pulse.asm) and creates `runs/`. The second command writes a separate trace with the ASIC clock. P0 is bit zero of `uio_out`. Check `uio_oe` too. A zero there means the driver has released the pin. Clock 3 to clock 23 is 400 ns at 50 MHz. The original demo uses a 20 MHz time scale, so the same 20 clocks appear as 1 µs.
+The demo assembles [pulse.asm](../programs/pulse.asm) and creates `runs/`. The second command writes a separate trace with the ASIC clock. P0 is bit zero of `uio_out`. Check `uio_oe` too. A zero there means the driver has released the pin. Clock 3 to clock 23 is 400 ns at 50 MHz. Pass `--clock-hz 50000000` explicitly because the model defaults to an earlier clock profile.
 
 ## Try a larger example
 

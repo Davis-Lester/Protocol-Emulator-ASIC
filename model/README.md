@@ -10,7 +10,7 @@ For programs that use peripherals, storage or FOLD, use the [dedicated model exa
 Run from the repository root with Python 3.12.
 
 ```text
-python scripts/workflow.py demo
+python -m tools.assembler programs/pulse.asm -o runs/pulse.hex
 python scripts/workflow.py test-model
 ```
 
@@ -20,7 +20,7 @@ Or run an existing hex image:
 python -m model.engine runs/pulse.hex --clock-hz 50000000 --trace runs/pulse-50.csv --vcd runs/pulse-50.vcd
 ```
 
-CSV records post-edge state and time at an assumed 20 MHz by default. VCD uses
+CSV records post-edge state. Use the explicit clock above for ASIC timing. VCD uses
 1 ns units, timestamps state changes at rising edges, and assumes a fresh START
 with released outputs at time zero. No clock waveform is included. Use
 `--clock-hz` to change time scaling; VCD needs an integer nanosecond period.

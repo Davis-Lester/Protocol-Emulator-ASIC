@@ -118,7 +118,7 @@ The host writes the list while stopped, commits it and starts playback. The prog
 
 ## Change the pulse
 
-For a small timing exercise, run `python scripts/workflow.py demo` from the repository root. Open `runs/pulse.csv` and look at `uio_out` and `uio_oe`. Bit zero of each field belongs to P0.
+For a small timing exercise, follow the [50 MHz model example](../SETUP.md). Open `runs/pulse-50.csv` and look at `uio_out` and `uio_oe`. Bit zero of each field belongs to P0.
 
 | Cycle | Value | Enable | What an observer sees |
 | ---: | ---: | ---: | --- |

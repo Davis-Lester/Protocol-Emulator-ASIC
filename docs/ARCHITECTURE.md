@@ -4,7 +4,7 @@
 
 A program tells eight pins **what to do and when to do it**. You can set a pin yourself, wait for a peer, or hand a stream of bytes to a hardware transmitter while the program does something else. All three approaches use the same 64 words of program memory.
 
-At 50 MHz, **one clock is 20 ns**. Most instructions take one clock, including a taken branch. Delays, waits, serial transfers, CRC steps and operations waiting for data or space can take longer. The clock comes from outside the macro. A program that counts 20 clocks produces 400 ns here and 1 µs on a 20 MHz fixture.
+At 50 MHz, **one clock is 20 ns**. Most instructions take one clock, including a taken branch. Delays, waits, serial transfers, CRC steps and operations waiting for data or space can take longer. The clock comes from outside the macro. A program that counts 20 clocks takes 400 ns.
 
 [Pins](#set-and-sample-pins) · [Timing and branches](#control-time-and-execution) · [Host data](#move-bytes-between-the-host-and-pins) · [Receive](#receive-a-packet) · [Storage and CRC](#count-store-and-check-bytes) · [UART](#send-a-uart-reply) · [SPI and events](#clock-a-peripheral) · [FOLD](#vary-a-pulse-with-data) · [Faults](#diagnose-a-stopped-program)
 
@@ -29,7 +29,7 @@ Clock 1 prepares a low value. Clock 2 connects the driver. P0 rises on clock 3 a
 The chip starts in **ISA 1** after reset. It accepts the base instructions below. To use the whole chip, read `SERIAL_CAPS`, select **ISA 2** with `CONFIG_SERIAL` **before loading**, then assemble for the same mode. Both modes use the same clock and the same 24-bit words. The storage build reports capability flags `FF`.
 
 ```sh
-python scripts/workflow.py demo
+python -m tools.assembler programs/pulse.asm -o runs/pulse.hex
 python -m tools.assembler programs/crc16_forward_spi.asm --isa 2 -o runs/bridge.hex
 ```
 

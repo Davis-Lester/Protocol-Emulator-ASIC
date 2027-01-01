@@ -76,8 +76,8 @@ this loader. STOP aborts work. Drain transfers first. See the
   the sender or protect the instruction memory.
 - Earlier programs include standalone SPI controller modes 0-3, UART,
   7-bit I2C controller, JTAG, SWD and PS/2. Their own pin maps, clock
-  budgets and test records apply. [Legacy examples](guides/examples.md#run-the-pin-tests)
-  commonly use 20 MHz. Recompute delays before changing the clock.
+  budgets and test records apply. Recalculate the [earlier timing profiles](legacy/examples.md#run-the-pin-tests)
+  before using them at 50 MHz.
   I2C needs pull-ups and lacks multi-controller arbitration. NEC is an
   envelope without an optical carrier. USB and Ethernet are historical
   reference designs and cannot be selected on this top.

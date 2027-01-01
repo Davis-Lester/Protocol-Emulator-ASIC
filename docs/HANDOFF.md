@@ -13,6 +13,6 @@ The earlier candidate and main have matching routed Verilog. Later program tests
 - [Switch protocols](evidence/PROTOCOL_SWAP.md) on one selected instance, with a pause to reload.
 - [Change retry behavior](evidence/TRANSACTION_GATE.md) without changing the pins or the hardware.
 - [Run new wire formats](evidence/INVENTED_PROTOCOLS.md) on the routed netlist.
-- [Compare FPGA results](evidence/README.md#fpga-tests) with simulation. Jobs 2442–2444 used internal peers at approximately 20 MHz. Neither the FPGA nor simulation establishes fabricated silicon or external electrical compatibility.
+- [Compare FPGA results](evidence/README.md#fpga-tests) with simulation. Jobs 2442–2444 used internal peers on a separate FPGA clock. Neither the FPGA nor simulation establishes fabricated silicon or external electrical compatibility.
 
 Local work covers programs, documentation, model and evidence review. The official Tiny Tapeout flow remains the physical reference. [Earlier revisions](legacy/README.md) used different clocks, feature sets and test fixtures.

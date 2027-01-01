@@ -5,7 +5,7 @@
 Run from the repository root. The first command creates the output directory and assembles the pulse. The last two commands show the binary format and extended instructions.
 
 ```sh
-python scripts/workflow.py demo
+python -m tools.assembler programs/pulse.asm -o runs/pulse.hex
 python -m tools.assembler programs/pulse.asm -o runs/pulse.bin --format bin
 python -m tools.assembler programs/crc16_forward_spi.asm --isa 2 -o runs/bridge.hex
 ```
