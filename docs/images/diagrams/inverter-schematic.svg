@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="650" viewBox="0 0 1120 650" font-family="Arial,Helvetica,sans-serif">
+<title>CMOS inverter schematic</title>
+<rect width="1120" height="650" fill="#101923"/>
+<text x="35" y="46" font-size="29" font-weight="bold" fill="#f4f7fd">CMOS inverter schematic</text>
+<text x="1085" y="45" font-size="18" text-anchor="end" fill="#79e4d1">Xschem  /  inverter.sch</text>
+<path d="M35 70H1085" stroke="#374657"/>
+<g transform="translate(100 24) scale(1.65)" stroke-width="2" fill="none">
+<path d="M200 60L200 90" stroke="#ff9f9f"/>
+<path d="M200 150L200 200" stroke="#ffe0a1"/>
+<path d="M200 200L200 250" stroke="#ffe0a1"/>
+<path d="M200 310L200 340" stroke="#a8caff"/>
+<path d="M200 200L290 200" stroke="#ffe0a1"/>
+<path d="M80 120L160 120" stroke="#79e4d1"/>
+<path d="M80 120L80 200" stroke="#79e4d1"/>
+<path d="M80 200L80 280" stroke="#79e4d1"/>
+<path d="M80 280L160 280" stroke="#79e4d1"/>
+<path d="M40 200L80 200" stroke="#79e4d1"/>
+<path d="M200 120L280 120" stroke="#ff9f9f"/>
+<path d="M200 280L280 280" stroke="#a8caff"/>
+<g transform="translate(180 120)" stroke="#f3f6fb">
+<path d="M20 -30V-19H1M20 30V19H1M1 -24V-14M1 -5V5M1 14V24M-6 -22V22M1 0H20M-20 0H-14"/>
+<circle cx="-10" cy="0" r="4"/>
+<path d="M14 0L6 -4V4Z" stroke="none" fill="#f3f6fb"/></g>
+<g transform="translate(180 280)" stroke="#f3f6fb">
+<path d="M20 -30V-19H1M20 30V19H1M1 -24V-14M1 -5V5M1 14V24M-6 -22V22M1 0H20M-20 0H-6"/>
+
+<path d="M4 0L12 -4V4Z" stroke="none" fill="#f3f6fb"/></g>
+<circle cx="80" cy="200" r="3.2" fill="#79e4d1"/>
+<circle cx="200" cy="200" r="3.2" fill="#ffe0a1"/>
+<circle cx="40" cy="200" r="3.2" fill="#79e4d1"/>
+<circle cx="290" cy="200" r="3.2" fill="#ffe0a1"/>
+<circle cx="200" cy="60" r="3.2" fill="#ff9f9f"/>
+<circle cx="200" cy="340" r="3.2" fill="#a8caff"/>
+<circle cx="280" cy="120" r="3.2" fill="#ff9f9f"/>
+<circle cx="280" cy="280" r="3.2" fill="#a8caff"/>
+</g>
+<text x="116" y="361" fill="#79e4d1" font-size="23" font-weight="bold">IN</text>
+<text x="597" y="361" fill="#ffe0a1" font-size="23" font-weight="bold">OUT</text>
+<text x="400" y="110" fill="#ff9f9f" font-size="23" font-weight="bold">VDD</text>
+<text x="402" y="617" fill="#a8caff" font-size="23" font-weight="bold">VSS</text>
+<text x="580" y="229" fill="#ff9f9f" font-size="23" font-weight="bold">VDD</text>
+<text x="580" y="493" fill="#a8caff" font-size="23" font-weight="bold">VSS</text>
+<path d="M697 108V593" stroke="#374657"/>
+<g transform="translate(746 222)">
+<text y="-38" font-size="24" fill="#ff9f9f" font-weight="bold">MP  /  PMOS</text>
+<text y="0" font-size="21" fill="#f4f7fd">W = 0.60 µm   ·   L = 0.13 µm</text>
+<text y="40" font-size="20" fill="#bacbda">Pulls OUT high when IN is low.</text>
+</g>
+<g transform="translate(746 486)">
+<text y="-38" font-size="24" fill="#a8caff" font-weight="bold">MN  /  NMOS</text>
+<text y="0" font-size="21" fill="#f4f7fd">W = 0.30 µm   ·   L = 0.13 µm</text>
+<text y="40" font-size="20" fill="#bacbda">Pulls OUT low when IN is high.</text>
+</g>
+</svg>
